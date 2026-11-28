@@ -109,6 +109,7 @@ part of the OSMF specification.
 | B20 | Simple releases are stored as `releases_i` and `releases_j`, objects with local DOF keys `x` … `zz` and values `connected` or `released`; a missing key means connected. | Agreed |
 | B21 | Releases on `bar`, `strut` and `tie` are ignored with a warning. | Agreed |
 | B22 | Releasing `x` or `xx` at both ends of a Beam is reported as a mechanism with a warning. | Agreed |
+| B23 | The Beam axis passes through the Section origin; the centroid may differ from it. A replaced Section in a Structural State therefore keeps its position. | Agreed |
 
 ## 7. Materials and libraries
 
@@ -119,6 +120,16 @@ part of the OSMF specification.
 | M3 | Density stored; self-weight derived as γ = ρ·g from project gravity; self-weight not stored separately. | Agreed |
 | M4 | Damping belongs to analysis, not Material. Design codes are not part of the base Material. | Agreed |
 | M5 | All library items (Materials, Sections, Properties, etc.) are copied into the project on import as standalone objects with provenance metadata (library, version, item ID); never live-linked. | Agreed |
+| M6 | Library provenance is stored as `provenance` with required `library`, `version` and `item_id`. | Agreed |
+| M7 | The four Material parts are nested objects `general`, `properties`, `strength` and `additional`. | Agreed |
+| M8 | Material categories: `concrete`, `steel`, `reinforcement`, `prestressing_steel`, `cable`, `timber`, `aluminium`, `masonry`, `glass`, `frp`, `other`. | Agreed |
+| M9 | The core Material is isotropic; `shear_modulus` is optional and defaults to E / (2(1 + ν)). Orthotropic and anisotropic materials use an extension. | Agreed |
+| M10 | `strength` holds characteristic values in Pa under fixed names (`f_y`, `f_u`, `f_p01`, `f_ck`, `f_ctm`, `f_m`) plus optional extra keys; code-specific values go in an extension. | Agreed |
+| M11 | Section properties are about centroidal axes parallel to the Section y and z axes, with `i_yz`; not about principal axes. | Agreed |
+| M12 | A Section without shear areas has no shear deformation; a Beam of element type `beam` with such a Section gives a warning. | Agreed |
+| M13 | Parametric shapes: `rectangle`, `circle`, `circular_hollow`, `rectangular_hollow`, `i_section`, `i_section_asymmetric`, `t_section`, `channel`, `angle`. | Agreed |
+| M14 | Geometry Sections have `parts` (outline, holes, optional material) and optional `bars` (position, area, material). A bar outside every part gives a warning. | Agreed |
+| M15 | Parts and bars of a geometry Section may have `active_from` (a Structural State); they are active in that State and its descendants. The Section describes the final composition. Complements T3. | Agreed |
 
 ## 8. Mass
 
