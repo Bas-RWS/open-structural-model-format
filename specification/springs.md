@@ -1,6 +1,6 @@
 # OSMF Springs and Ground Springs
 
-**Status:** Draft. All rules restate Agreed decisions from [`decisions.md`](decisions.md). The decision IDs are given in brackets. Items marked *(Proposed)* are not yet approved.
+**Status:** Draft. All rules restate Agreed decisions from [`decisions.md`](decisions.md). The decision IDs are given in brackets.
 
 Machine-readable schema: [`schemas/springs.schema.json`](../schemas/springs.schema.json).
 
@@ -26,14 +26,14 @@ A Spring connects Node I and Node J with finite stiffness [K2].
 | `id`, `type` = `"Spring"`, `number`, `name`, `extensions`, `group`, `inactive` | | | See [`beams.md`](beams.md) §1. |
 | `node_i`, `node_j` | UUID → Node | yes | `node_i` and `node_j` MUST be different Nodes. They MAY coincide in position. |
 | `spring_property` | UUID → Spring Property | yes | |
-| `rotation` | number | no, default `0` | *(Proposed)* Rotation about local x in degrees, as for Beams [B7]. |
-| `orientation` | Orientation | no | *(Proposed)* Only for coincident Nodes; see §3. |
+| `rotation` | number | no, default `0` | Rotation about local x in degrees, as for Beams [B7, K9]. |
+| `orientation` | Orientation | no | Only for coincident Nodes [K9]; see §3. |
 
 ## 3. Local axes
 
 Orientation belongs to the instance, not to the Property [K1, K2].
 
-*(Proposed)* An Orientation is an object with two global vectors:
+An Orientation is an object with two global vectors [K8]:
 
 | Key | Type | Description |
 |---|---|---|
@@ -53,12 +53,12 @@ Both Properties are shared definitions with a `number` in their own sequence [O3
 | Property | Type | Required | Description |
 |---|---|---|---|
 | `id`, `type` = `"SpringProperty"` or `"GroundSpringProperty"`, `number`, `name`, `extensions` | | | See [`core-objects.md`](core-objects.md) §1. |
-| `x`, `y`, `z`, `xx`, `yy`, `zz` | DOF Behaviour | no | *(Proposed)* One key per local DOF. A missing key means `free`. |
+| `x`, `y`, `z`, `xx`, `yy`, `zz` | DOF Behaviour | no | One key per local DOF. A missing key means `free` [K10]. |
 | `provenance` | Provenance | no | For library items, for example a bearing type [M5, M6]. |
 
 ### 4.1 DOF Behaviour
 
-*(Proposed)* A DOF Behaviour is an object with a `behaviour` and its parameters [K4]:
+A DOF Behaviour is an object with a `behaviour` and its parameters [K4, K10]:
 
 | `behaviour` | Parameters | Meaning |
 |---|---|---|
@@ -72,7 +72,7 @@ Both Properties are shared definitions with a `number` in their own sequence [O3
 | `elastic_plastic` | `k`, `yield_pos`, `yield_neg` | Linear up to the yield force or moment, then constant |
 | `curve` | `curve` (UUID → Spring Curve) | Piecewise-linear curve [K5] |
 
-Units: `k` in N/m for `x`, `y`, `z` and N·m/rad for `xx`, `yy`, `zz`. Gap and travel in m or rad. Yield in N or N·m. *(Proposed)* `gap_pos`, `gap_neg`, `travel_pos`, `travel_neg`, `yield_pos` and `yield_neg` are magnitudes (≥ 0); the sign follows from the name.
+Units: `k` in N/m for `x`, `y`, `z` and N·m/rad for `xx`, `yy`, `zz`. Gap and travel in m or rad. Yield in N or N·m. `gap_pos`, `gap_neg`, `travel_pos`, `travel_neg`, `yield_pos` and `yield_neg` are magnitudes (≥ 0); the sign follows from the name [K11].
 
 *Example:* an elastomeric bearing that is stiff vertically and only acts in compression:
 
@@ -86,7 +86,7 @@ Units: `k` in N/m for `x`, `y`, `z` and N·m/rad for `xx`, `yy`, `zz`. Gap and t
 
 - Spring deformation is u_J − u_I in local axes; positive is elongation [K6].
 - Ground Spring deformation is the Node displacement along the local axis [K6].
-- *(Proposed)* Compression is negative deformation. For a Ground Spring with local z up, a Node moving down compresses it. `compression_only` therefore acts when the deformation is negative, and `tension_only` when it is positive.
+- Compression is negative deformation [K12]. For a Ground Spring with local z up, a Node moving down compresses it. `compression_only` therefore acts when the deformation is negative, and `tension_only` when it is positive. The direction of the local axis therefore matters: a Ground Spring with local z pointing down would see tension when the Node moves down.
 
 Friction and hysteresis are outside the base format [K7].
 
@@ -101,7 +101,7 @@ A Spring Curve is a reusable shared definition with a `number` in its own sequen
 | Property | Type | Required | Description |
 |---|---|---|---|
 | `id`, `type` = `"SpringCurve"`, `number`, `name`, `extensions` | | | See [`core-objects.md`](core-objects.md) §1. |
-| `kind` | enum | yes | *(Proposed)* `force_displacement` (N, m) or `moment_rotation` (N·m, rad) |
+| `kind` | enum | yes | `force_displacement` (N, m) or `moment_rotation` (N·m, rad) [K13] |
 | `points` | array of [x, f] | yes | At least 3 points |
 | `out_of_range` | `"hold"` or `"extrapolate"` | yes | Behaviour beyond the first and last point [K5] |
 
@@ -111,7 +111,7 @@ Rules [K5]:
 - The curve passes through (0, 0).
 - The curve covers a negative and a positive range.
 - Unloading follows the same curve.
-- *(Proposed)* A `force_displacement` curve on a rotational DOF, or a `moment_rotation` curve on a translational DOF, is invalid (`error`).
+- A `force_displacement` curve on a rotational DOF, or a `moment_rotation` curve on a translational DOF, is invalid (`error`) [K13].
 
 ## 6. Example
 

@@ -151,6 +151,12 @@ part of the OSMF specification.
 | K5 | Curve references a reusable **Spring Curve**: piecewise-linear table of (displacement, force) or (rotation, moment), strictly increasing x, passing through (0, 0), covering negative and positive range, with an explicit out-of-range rule (hold or extrapolate). Unloading follows the same curve. | Agreed |
 | K6 | Sign convention: Spring deformation = u_J − u_I in local axes (positive = elongation); Ground Spring deformation = node displacement along the local axis. | Agreed |
 | K7 | Friction and hysteresis are outside the base format. | Agreed |
+| K8 | Orientation is stored as `local_x` and `local_xy` (global vectors); without it, a Ground Spring uses the global axes. | Agreed |
+| K9 | A Spring between Nodes at different positions uses the Beam rule plus an optional `rotation` (degrees) about local x; a Spring with coincident Nodes uses the global axes or an `orientation`. `rotation` and `orientation` never apply together. | Agreed |
+| K10 | Spring and Ground Spring Properties have one key per local DOF (`x` … `zz`, missing means free); each DOF is an object with `behaviour` and fixed parameter names (`k`, `gap_pos`/`gap_neg`, `travel_pos`/`travel_neg`, `yield_pos`/`yield_neg`, `curve`). | Agreed |
+| K11 | Gap, travel and yield parameters are magnitudes (≥ 0); the sign follows from the name. | Agreed |
+| K12 | Compression is negative deformation: `compression_only` acts when the deformation is negative, `tension_only` when it is positive. | Agreed |
+| K13 | A Spring Curve has a required `kind`: `force_displacement` or `moment_rotation`; using it on the wrong kind of DOF is an error. | Agreed |
 
 ## 10. Constraints
 
