@@ -182,10 +182,10 @@ an earlier one, the entry states what it replaces.
 | L3 | Beam loads: Line (start/end from Node I, linear interpolation), Point (six components), Thermal (ΔT, ΔT-y, ΔT-z). | Agreed |
 | L4 | Shell loads (exactly three): Face, Edge, Thermal (ΔT, ΔT-x, ΔT-y, ΔT-z). | Agreed |
 | L5 | Solid loads (exactly five): Body, Surface, Edge, Thermal, Strain. Buoyancy and Rotary excluded from core. | Agreed |
-| L6 | Shell corner order is counter-clockwise seen from local +z; corner values follow that order. Triangle: linear; quadrilateral: bilinear (isoparametric). | Agreed |
+| L6 | Shell corner order is counter-clockwise seen from local +z; corner values follow that order. Triangle: linear; quadrilateral: bilinear (isoparametric). *Shells with more than four corners (H1) are settled with the Loads.* | Agreed |
 | L7 | Edge k runs from corner k to corner k+1 (last edge back to corner 1); start value and positions are measured from corner k. | Agreed |
 | L8 | Global face loads act on the true area (default) or the projected area. | Agreed |
-| L9 | Solids: the specification fixes face and edge numbering per shape (tetrahedron, wedge, hexahedron), with the same rules. | Agreed |
+| L9 | Solids: the specification fixes face and edge numbering per shape (tetrahedron, wedge, hexahedron), with the same rules. *Refined by V2: faces are numbered in the order of the Solid's face list.* | Agreed |
 
 ## 12. Free Loads and Grid Plane
 
@@ -255,3 +255,30 @@ an earlier one, the entry states what it replaces.
 | G9 | JSON property names and enumerated values use `snake_case`; object type names use PascalCase. | Agreed |
 | G10 | Extension namespace names match `[a-z][a-z0-9_]*`. | Agreed |
 | G11 | Validation findings have severity `error`, `warning` or `info`, and should carry a stable message code, the UUIDs involved and a human-readable text. | Agreed |
+
+## 17. Shells
+
+| # | Decision | Status |
+|---|----------|--------|
+| H1 | A Shell in the Structural Model is an area, not a finite element: a polygon with any number of corner Nodes (at least 3) and optional openings. Analysis Model generation meshes it. | Agreed |
+| H2 | Shell edges are straight or circular arcs through an `arc_point`, with the arc rules of Beams (B2, B15). Meshing segments them. | Agreed |
+| H3 | Shells may be curved. The surface is explicit: `plane` (default, no parameters), `cylinder` (`axis_point`, `axis_direction`, `radius`), `sphere` (`centre`, `radius`) or `cone` (`apex`, `axis_direction`, `half_angle`). NURBS is outside the core. | Agreed |
+| H4 | A corner Node more than 1e-6 m from the surface gives a warning; the Node is not moved. Mesh nodes are placed on the surface. Whether an element type can represent the curvature is not checked by the format; the meshing or solving application reports it. | Agreed |
+| H5 | The outline is a list of Node UUIDs; its order defines local +z with the right-hand rule. Edge k runs from corner k to corner k+1. Openings are Node lists in either direction and may have arc edges. | Agreed |
+| H6 | A shared Shell Property (O4) holds `element_type` (`shell`, `shell_no_shear`, `membrane`, `plate`), `material` and a constant `thickness`. | Agreed |
+| H7 | A Shell may have an optional `thickness_field`: the thickness at three global points, linear, overriding the Shell Property thickness. | Agreed |
+| H8 | Eccentricity: `alignment` (`centre` default, `top`, `bottom`) states which face lies on the Shell surface when the thickness varies, plus an optional `offset` along local z in m. Alignments are kept, not converted to offsets. | Agreed |
+| H9 | The Shell Property has optional `membrane_factor`, `bending_factor`, `shear_factor` and `mass_factor`, default 1. | Agreed |
+| H10 | Local x of a Shell is Global X projected onto the tangent plane, with Global Y as fallback (tolerance 1e-6); an optional `x_direction` on the Shell replaces Global X. On a curved surface the rule applies at each point. | Agreed |
+| H11 | A Shell may have an optional `mesh` with `max_size` (m) and `max_angle` (degrees). The element shape and formulation are project-wide settings of Analysis Model generation, not per Shell. | Agreed |
+| H12 | Every Node and Beam within 1e-6 m in or on a Shell is included in its mesh automatically. | Agreed |
+
+## 18. Solids
+
+| # | Decision | Status |
+|---|----------|--------|
+| V1 | A Solid in the Structural Model is a closed polyhedron bounded by faces. Each face has the build-up of a Shell outline: Nodes, optional arc edges and an optional surface. | Agreed |
+| V2 | The faces must form a closed volume (every edge in exactly two faces) that does not intersect itself; otherwise `error`. The direction of a face is free. Face k is the k-th face in the list; edges per face follow L7. *Refines L9.* | Agreed |
+| V3 | A shared Solid Property holds `material` and optional `stiffness_factor` and `mass_factor`, default 1. The solid element type is a meshing setting. | Agreed |
+| V4 | A Solid has no local axes; loads and results use the global axes. Orthotropic materials with material axes are a planned additive extension. | Agreed |
+| V5 | Solid meshing follows the Shell rules: optional `mesh` with `max_size` and `max_angle`; Nodes, Beams and Shells within 1e-6 m in or on the Solid are included automatically. | Agreed |
