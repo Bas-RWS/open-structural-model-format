@@ -1,6 +1,6 @@
 # OSMF Loadcases and Loads
 
-**Status:** Draft. All rules restate Agreed decisions from [`decisions.md`](decisions.md). The decision IDs are given in brackets. Items marked *(Proposed)* are not yet approved.
+**Status:** Draft. All rules restate Agreed decisions from [`decisions.md`](decisions.md). The decision IDs are given in brackets.
 
 Machine-readable schema: [`schemas/loads.schema.json`](../schemas/loads.schema.json).
 
@@ -23,7 +23,7 @@ Code-specific data, such as combination factors or a finer kind of action (traff
 
 - The self-weight is ρ·g per unit volume, from the Material density and the project gravity vector [M3, U4]. It acts in the direction of gravity.
 - With `self_weight_factor` = f, the Loadcase contains f times the self-weight of every active element. Elements without stiffness (a Beam without Beam Property) have no self-weight [B4]. Inactive elements are skipped [E1].
-- The `mass_factor` of a Shell Property or Solid Property does not change the self-weight. *(Proposed)*
+- The `mass_factor` of a Shell Property or Solid Property does not change the self-weight; it applies to the mass only [L20].
 - With `self_weight_state`, only the self-weight of what becomes active in that State is included: elements added in that State, and parts and bars of a geometry Section whose `active_from` is that State [L12, M15, T3]. This prevents the self-weight of earlier stages from being counted twice when stages are added up.
 - `self_weight_state` without a `self_weight_factor` other than 0 is ignored with a `warning`.
 - The weight of wet concrete that does not yet add stiffness is an ordinary Load [L12].
@@ -41,7 +41,7 @@ Rules:
 
 - Several Loads of the same type on the same object and Loadcase are allowed. They add up [L2].
 - A Load on an inactive element is skipped with a `warning` [E1].
-- *(Proposed)* Load components are stored in an object with one key per component. A missing key means 0. At least one component MUST be non-zero (`warning` otherwise).
+- Load components are stored in an object with one key per component. A missing key means 0 [L17]. At least one component MUST be non-zero (`warning` otherwise).
 
 ### 2.1 Components
 
@@ -72,7 +72,7 @@ Positions on a Beam are measured from Node I, along the arc for an arc [B9]. Pos
 
 | Type | On | Content | `coordinate_system` |
 |---|---|---|---|
-| `NodeLoad` | `node` | Force and moment | *(Proposed)* `global` only, because a Node has no local axes [N1] |
+| `NodeLoad` | `node` | Force and moment | `global` only, because a Node has no local axes [N1, L16] |
 | `BeamLineLoad` | `beam` | §3.1 | `global` or `local` |
 | `BeamPointLoad` | `beam` | `position`, Force and moment `values` | `global` or `local` |
 | `BeamThermalLoad` | `beam` | `dt`, `dt_y`, `dt_z` | local |
@@ -96,9 +96,9 @@ Buoyancy and rotary loads on Solids are outside the core [L5].
 | `start`, `end` | number | no | Start and end position. Default 0 and the full length. `start` < `end`. |
 | `values_start` | Force and moment | yes | Values per m at `start` [L3] |
 | `values_end` | Force and moment | no | Values per m at `end`. Default equal to `values_start`. |
-| `projection` | enum | no, default `true_length` | *(Proposed)* For `global`: `true_length` or `projected` onto the plane normal to the load direction, as [L8] for face loads |
+| `projection` | enum | no, default `true_length` | For `global`: `true_length` or `projected` onto the plane normal to the load direction, as [L8] for face loads [L19] |
 
-Values vary linearly between `start` and `end` [L3]. *(Proposed)* The line load may contain distributed moments `mx`, `my` and `mz` in N·m/m.
+Values vary linearly between `start` and `end` [L3]. The line load may contain distributed moments `mx`, `my` and `mz` in N·m/m [L18].
 
 ### 3.2 Face load distribution
 

@@ -178,7 +178,7 @@ an earlier one, the entry states what it replaces.
 | # | Decision | Status |
 |---|----------|--------|
 | L1 | Loads reference a Loadcase directly; Load Groups are not used. | Agreed |
-| L2 | Node Load: FX, FY, FZ, MX, MY, MZ; Global or Local; multiple per Node and Loadcase allowed. | Agreed |
+| L2 | Node Load: FX, FY, FZ, MX, MY, MZ; Global or Local; multiple per Node and Loadcase allowed. *Refined by L16: global only.* | Agreed |
 | L3 | Beam loads: Line (start/end from Node I, linear interpolation), Point (six components), Thermal (ΔT, ΔT-y, ΔT-z). | Agreed |
 | L4 | Shell loads (exactly three): Face, Edge, Thermal (ΔT, ΔT-x, ΔT-y, ΔT-z). | Agreed |
 | L5 | Solid loads (exactly five): Body, Surface, Edge, Thermal, Strain. Buoyancy and Rotary excluded from core. | Agreed |
@@ -192,6 +192,11 @@ an earlier one, the entry states what it replaces.
 | L13 | A Loadcase has a required `category`: `permanent`, `prestress`, `variable`, `accidental` or `seismic`. Finer kinds and code factors belong in a code extension. | Agreed |
 | L14 | Positions along a Beam or an edge are `relative` (0–1, default) or `absolute` (m), chosen per Load. | Agreed |
 | L15 | Temperature `dt` is uniform in K; `dt_x`, `dt_y` and `dt_z` are gradients in K/m along the axes, for Beams, Shells and Solids. | Agreed |
+| L16 | A Node Load is global only, because a Node has no local axes (N1). *Refines L2.* | Agreed |
+| L17 | Load components are stored as an object with one key per component (`fx` … `mz`, `dt` …, `ex` …); a missing key means 0. | Agreed |
+| L18 | A Beam Line Load may contain distributed moments `mx`, `my` and `mz` in N·m/m. | Agreed |
+| L19 | A global Beam Line Load acts on the true length (default) or the projected length, as L8 for face loads. | Agreed |
+| L20 | The `mass_factor` of a Shell or Solid Property applies to the mass only, not to the self-weight. | Agreed |
 
 ## 12. Free Loads and Grid Plane
 
