@@ -1,0 +1,360 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Bas-RWS/open-structural-model-format/schemas/free-loads.schema.json",
+  "title": "OSMF Free Loads and Grid Plane",
+  "description": "Grid Plane and Free Loads. See specification/free-loads.md. Rules that need geometry or the whole model (collinear points, self-intersection, references) are checked by validators.",
+  "type": "object",
+  "properties": {
+    "grid_planes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/GridPlane"
+      }
+    },
+    "free_loads": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/FreePointLoad"
+          },
+          {
+            "$ref": "#/$defs/FreeLineLoad"
+          },
+          {
+            "$ref": "#/$defs/FreeAreaLoad"
+          },
+          {
+            "$ref": "#/$defs/FreeTemperatureLoad"
+          }
+        ]
+      }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "Point": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "Force": {
+      "type": "object",
+      "properties": {
+        "fx": {
+          "type": "number"
+        },
+        "fy": {
+          "type": "number"
+        },
+        "fz": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "FieldPoint": {
+      "type": "object",
+      "properties": {
+        "point": {
+          "$ref": "#/$defs/Point"
+        },
+        "values": {
+          "$ref": "#/$defs/Force"
+        }
+      },
+      "required": [
+        "point",
+        "values"
+      ],
+      "additionalProperties": false
+    },
+    "GridPlane": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "GridPlane"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Point"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "projection": {
+          "enum": [
+            "positive",
+            "negative",
+            "both"
+          ],
+          "default": "both"
+        },
+        "depth": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "list": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "beams": {
+          "type": "boolean",
+          "default": true
+        },
+        "shells": {
+          "type": "boolean",
+          "default": true
+        },
+        "solids": {
+          "type": "boolean",
+          "default": true
+        },
+        "distribution": {
+          "enum": [
+            "single",
+            "two_way",
+            "multi_way"
+          ]
+        },
+        "angle": {
+          "type": "number",
+          "default": 0
+        }
+      },
+      "required": [
+        "number",
+        "points",
+        "depth",
+        "distribution"
+      ],
+      "unevaluatedProperties": false
+    },
+    "FreePointLoad": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "FreePointLoad"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "loadcase": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "grid_plane": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "position": {
+          "$ref": "#/$defs/Point"
+        },
+        "values": {
+          "$ref": "#/$defs/Force"
+        }
+      },
+      "required": [
+        "number",
+        "loadcase",
+        "grid_plane",
+        "position",
+        "values"
+      ],
+      "unevaluatedProperties": false
+    },
+    "FreeLineLoad": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "FreeLineLoad"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "loadcase": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "grid_plane": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FieldPoint"
+          },
+          "minItems": 2
+        }
+      },
+      "required": [
+        "number",
+        "loadcase",
+        "grid_plane",
+        "points"
+      ],
+      "unevaluatedProperties": false
+    },
+    "FreeAreaLoad": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        },
+        {
+          "if": {
+            "properties": {
+              "distribution": {
+                "const": "uniform"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "values"
+            ],
+            "not": {
+              "required": [
+                "field"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "distribution": {
+                "const": "field"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "field"
+            ],
+            "not": {
+              "required": [
+                "values"
+              ]
+            }
+          }
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "FreeAreaLoad"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "loadcase": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "grid_plane": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "polygon": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Point"
+          },
+          "minItems": 3
+        },
+        "distribution": {
+          "enum": [
+            "uniform",
+            "field"
+          ]
+        },
+        "values": {
+          "$ref": "#/$defs/Force"
+        },
+        "field": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FieldPoint"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "number",
+        "loadcase",
+        "grid_plane",
+        "polygon",
+        "distribution"
+      ],
+      "unevaluatedProperties": false
+    },
+    "FreeTemperatureLoad": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "FreeTemperatureLoad"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "loadcase": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "grid_plane": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "field": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "point": {
+                "$ref": "#/$defs/Point"
+              },
+              "dt": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "point",
+              "dt"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "number",
+        "loadcase",
+        "grid_plane",
+        "field"
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}

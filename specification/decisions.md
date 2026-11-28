@@ -205,13 +205,17 @@ an earlier one, the entry states what it replaces.
 | F1 | Free Loads are Global spatial loads projected onto elements during Analysis Model generation; each references a Grid Plane and a Loadcase. | Agreed |
 | F2 | Free Point Load carries forces only (FX, FY, FZ); moments deferred to a possible extension. | Agreed |
 | F3 | Free Line, Area and Temperature Loads as defined in the baseline. | Agreed |
-| F4 | Grid Plane: three-point plane, projection direction and depth, Group selection, independent Beam/Shell/Solid Boolean filters, distribution method (Single, Two-way, Multi-way) and angle in degrees. Not duplicated in Free Loads. | Agreed |
+| F4 | Grid Plane: three-point plane, projection direction and depth, Group selection, independent Beam/Shell/Solid Boolean filters, distribution method (Single, Two-way, Multi-way) and angle in degrees. Not duplicated in Free Loads. *Refined by F11 and F12.* | Agreed |
 | F5 | Grid Plane x-axis = p1→p2; normal = (p2−p1)×(p3−p1). The distribution angle is positive right-handed about the normal and applies only to Single (one-way). | Agreed |
 | F6 | Conservation is normative: distributed loads must match the resultant force and moment of the Free Load. The algorithm is not fixed by the specification but is named in the Analysis Model generation settings. | Agreed |
 | F7 | On Shells and Solids the load is applied directly to the face hit along the projection direction (no spanning). Spanning applies to Beams only. | Agreed |
 | F8 | Load that lands on no eligible element is reported with the lost share, never silently dropped. | Agreed |
 | F9 | Free Temperature Load: the linear field is evaluated at each analysis element centroid and applied as uniform ΔT; no gradients derived. | Agreed |
 | F10 | Validation: the three Grid Plane points must not be collinear (tolerance 1e-6); polygons are closed, non-self-intersecting and projected onto the plane. | Agreed |
+| F11 | Grid Plane `projection` is `positive`, `negative` or `both` (default), up to `depth` in m along the normal on each searched side. | Agreed |
+| F12 | A Grid Plane selects elements with an optional reference to a List (O8); without it all elements are eligible. *Replaces the Group selection of F4.* | Agreed |
+| F13 | A Free Line Load is a polyline: at least two points, each with its own values, linear between points. *Refines F3.* | Agreed |
+| F14 | A Free Area Load is `uniform` or a linear `field` with values at three points, as L10. *Refines F3.* | Agreed |
 
 ## 13. Structural State
 
