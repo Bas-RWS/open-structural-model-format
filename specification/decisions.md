@@ -137,7 +137,7 @@ part of the OSMF specification.
 |---|----------|--------|
 | S1 | Translational mass only; no rotational mass or mass moment of inertia. | Agreed |
 | S2 | Mass is concentrated at a Node or uniform over a Beam; Beam Mass stores total mass, not mass per length. | Agreed |
-| S3 | Mass object: UUID, number, optional name, value, target Node/Beam, Group. | Agreed |
+| S3 | Mass object: UUID, number, optional name, value, target Node/Beam. *Refined by O12: Mass has no Group.* | Agreed |
 | S4 | Mass may be generated during Analysis Model generation from self-weight or Loadcases with factors; generated mass is not duplicated as explicit mass. | Agreed |
 
 ## 9. Springs and Ground Springs

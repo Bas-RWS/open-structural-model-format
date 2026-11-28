@@ -1,0 +1,457 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Bas-RWS/open-structural-model-format/schemas/springs.schema.json",
+  "title": "OSMF Springs and Ground Springs",
+  "description": "Spring, Ground Spring, their Properties and Spring Curve. See specification/springs.md. Rules that need the whole model (coincident Nodes, curve kind versus DOF, curve shape) are checked by validators.",
+  "type": "object",
+  "properties": {
+    "springs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Spring"
+      }
+    },
+    "ground_springs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/GroundSpring"
+      }
+    },
+    "spring_properties": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SpringProperty"
+      }
+    },
+    "ground_spring_properties": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/GroundSpringProperty"
+      }
+    },
+    "spring_curves": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SpringCurve"
+      }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "DofBehaviour": {
+      "type": "object",
+      "properties": {
+        "behaviour": {
+          "enum": [
+            "free",
+            "fixed",
+            "linear",
+            "compression_only",
+            "tension_only",
+            "gap",
+            "lockup",
+            "elastic_plastic",
+            "curve"
+          ]
+        },
+        "k": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "gap_pos": {
+          "type": "number",
+          "minimum": 0
+        },
+        "gap_neg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "travel_pos": {
+          "type": "number",
+          "minimum": 0
+        },
+        "travel_neg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "yield_pos": {
+          "type": "number",
+          "minimum": 0
+        },
+        "yield_neg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "curve": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "behaviour": {
+              "const": "free"
+            }
+          },
+          "required": [
+            "behaviour"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "behaviour": {
+              "const": "fixed"
+            }
+          },
+          "required": [
+            "behaviour"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "behaviour": {
+              "const": "linear"
+            },
+            "k": true
+          },
+          "required": [
+            "behaviour",
+            "k"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "behaviour": {
+              "const": "compression_only"
+            },
+            "k": true
+          },
+          "required": [
+            "behaviour",
+            "k"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "behaviour": {
+              "const": "tension_only"
+            },
+            "k": true
+          },
+          "required": [
+            "behaviour",
+            "k"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "behaviour": {
+              "const": "gap"
+            },
+            "k": true,
+            "gap_pos": true,
+            "gap_neg": true
+          },
+          "required": [
+            "behaviour",
+            "k",
+            "gap_pos",
+            "gap_neg"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "behaviour": {
+              "const": "lockup"
+            },
+            "k": true,
+            "travel_pos": true,
+            "travel_neg": true
+          },
+          "required": [
+            "behaviour",
+            "k",
+            "travel_pos",
+            "travel_neg"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "behaviour": {
+              "const": "elastic_plastic"
+            },
+            "k": true,
+            "yield_pos": true,
+            "yield_neg": true
+          },
+          "required": [
+            "behaviour",
+            "k",
+            "yield_pos",
+            "yield_neg"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "behaviour": {
+              "const": "curve"
+            },
+            "curve": true
+          },
+          "required": [
+            "behaviour",
+            "curve"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Orientation": {
+      "type": "object",
+      "properties": {
+        "local_x": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "local_xy": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "local_x",
+        "local_xy"
+      ],
+      "additionalProperties": false
+    },
+    "GroundSpring": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ElementBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "group": true,
+        "inactive": {
+          "type": "boolean",
+          "default": false
+        },
+        "type": {
+          "const": "GroundSpring"
+        },
+        "node": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "ground_spring_property": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "orientation": {
+          "$ref": "#/$defs/Orientation"
+        }
+      },
+      "required": [
+        "node",
+        "ground_spring_property"
+      ],
+      "unevaluatedProperties": false
+    },
+    "Spring": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ElementBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "group": true,
+        "inactive": {
+          "type": "boolean",
+          "default": false
+        },
+        "type": {
+          "const": "Spring"
+        },
+        "node_i": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "node_j": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "spring_property": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "rotation": {
+          "type": "number",
+          "default": 0
+        },
+        "orientation": {
+          "$ref": "#/$defs/Orientation"
+        }
+      },
+      "required": [
+        "node_i",
+        "node_j",
+        "spring_property"
+      ],
+      "not": {
+        "required": [
+          "rotation",
+          "orientation"
+        ]
+      },
+      "unevaluatedProperties": false
+    },
+    "SpringProperty": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "SpringProperty"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "provenance": {
+          "$ref": "materials-sections.schema.json#/$defs/Provenance"
+        },
+        "x": {
+          "$ref": "#/$defs/DofBehaviour"
+        },
+        "y": {
+          "$ref": "#/$defs/DofBehaviour"
+        },
+        "z": {
+          "$ref": "#/$defs/DofBehaviour"
+        },
+        "xx": {
+          "$ref": "#/$defs/DofBehaviour"
+        },
+        "yy": {
+          "$ref": "#/$defs/DofBehaviour"
+        },
+        "zz": {
+          "$ref": "#/$defs/DofBehaviour"
+        }
+      },
+      "required": [
+        "number"
+      ],
+      "unevaluatedProperties": false
+    },
+    "GroundSpringProperty": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "GroundSpringProperty"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "provenance": {
+          "$ref": "materials-sections.schema.json#/$defs/Provenance"
+        },
+        "x": {
+          "$ref": "#/$defs/DofBehaviour"
+        },
+        "y": {
+          "$ref": "#/$defs/DofBehaviour"
+        },
+        "z": {
+          "$ref": "#/$defs/DofBehaviour"
+        },
+        "xx": {
+          "$ref": "#/$defs/DofBehaviour"
+        },
+        "yy": {
+          "$ref": "#/$defs/DofBehaviour"
+        },
+        "zz": {
+          "$ref": "#/$defs/DofBehaviour"
+        }
+      },
+      "required": [
+        "number"
+      ],
+      "unevaluatedProperties": false
+    },
+    "SpringCurve": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "SpringCurve"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "kind": {
+          "enum": [
+            "force_displacement",
+            "moment_rotation"
+          ]
+        },
+        "points": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "out_of_range": {
+          "enum": [
+            "hold",
+            "extrapolate"
+          ]
+        }
+      },
+      "required": [
+        "number",
+        "kind",
+        "points",
+        "out_of_range"
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}
