@@ -10,7 +10,7 @@ Materials and Sections are shared definitions. Beam Properties and other Propert
 
 All library items are copied into the project on import as standalone objects. They are never live-linked [M5].
 
-*(Proposed)* An object copied from a library carries a `provenance` object:
+An object copied from a library carries a `provenance` object [M6]:
 
 | Key | Type | Required | Description |
 |---|---|---|---|
@@ -22,7 +22,7 @@ The values in the project are leading. A library update never changes them [M5].
 
 ## 2. Material
 
-A Material has four parts [M1]. *(Proposed)* Each part is a nested object.
+A Material has four parts [M1]. Each part is a nested object [M7].
 
 | Property | Type | Required | Description |
 |---|---|---|---|
@@ -39,18 +39,18 @@ Linear elastic behaviour is the default. Nonlinear behaviour is optional and is 
 
 | Key | Type | Required | Description |
 |---|---|---|---|
-| `category` | enum | yes | *(Proposed)* `concrete`, `steel`, `reinforcement`, `prestressing_steel`, `timber`, `aluminium`, `masonry` or `other` |
+| `category` | enum | yes | `concrete`, `steel`, `reinforcement`, `prestressing_steel`, `cable`, `timber`, `aluminium`, `masonry`, `glass`, `frp` or `other` [M8] |
 | `grade` | string | no | Grade name, for example `"S355"` or `"C30/37"` |
 
 ### 2.2 Properties
 
-*(Proposed)* The core Material is isotropic.
+The core Material is isotropic [M9].
 
 | Key | Unit | Required | Description |
 |---|---|---|---|
 | `elastic_modulus` | Pa | yes | E |
 | `poisson_ratio` | – | yes | ν, with −1 < ν < 0.5 |
-| `shear_modulus` | Pa | no | G. *(Proposed)* If missing, G = E / (2(1 + ν)). |
+| `shear_modulus` | Pa | no | G. If missing, G = E / (2(1 + ν)) [M9]. |
 | `density` | kg/m³ | yes | ρ. Self-weight is derived as ρ·g from the project gravity and is not stored [M3, U4]. |
 | `thermal_expansion` | 1/K | no | α |
 
@@ -58,18 +58,18 @@ Anisotropic and orthotropic materials are outside the core and use an extension.
 
 ### 2.3 Strength
 
-Design codes are not part of the base Material [M4]. *(Proposed)* `strength` holds characteristic values in Pa under fixed key names, without partial factors:
+Design codes are not part of the base Material [M4]. `strength` holds characteristic values in Pa under fixed key names, without partial factors [M10]:
 
 | Key | Description | Typical categories |
 |---|---|---|
 | `f_y` | yield strength | steel, reinforcement, aluminium |
-| `f_u` | tensile strength | steel, reinforcement, prestressing_steel |
+| `f_u` | tensile strength (of the wires, for cables) | steel, reinforcement, prestressing_steel, cable |
 | `f_p01` | 0.1 % proof stress | prestressing_steel |
 | `f_ck` | compressive strength (cylinder) | concrete |
 | `f_ctm` | mean tensile strength | concrete |
 | `f_m` | bending strength | timber |
 
-Other strength values MAY be added as extra keys in Pa. Code-specific values (partial factors, `f_cd` and so on) belong in a code extension, for example `extensions.eurocode`.
+Other strength values MAY be added as extra keys in Pa. The minimum breaking force of a cable depends on its cross-section and belongs to the Section. Code-specific values (partial factors, `f_cd` and so on) belong in a code extension, for example `extensions.eurocode`.
 
 ### 2.4 Additional
 
@@ -98,11 +98,18 @@ A Section is a reusable object. It is defined in one of four ways [B14]:
 
 ### 3.1 Section axes
 
-*(Proposed)* Section coordinates use the local y and z axes of the Beam (`conventions.md` §4). The Beam axis passes through the centroid of the Section. A different reference point, such as the top of a flange, is converted to an explicit Beam offset [B10].
+Each Section has its own y/z coordinate system with an **origin**. The axes are parallel to the local y and z axes of the Beam (`conventions.md` §4). The Beam axis (the line I→J plus the offset) passes through the origin [B23].
+
+- The centroid may differ from the origin. For `geometry` it follows from the coordinates. For `explicit` and `library` it is given by `properties.centroid` (default `[0, 0]`).
+- For `parametric`, the origin is at the centroid of the shape.
+- Solvers account for the eccentricity between origin and centroid.
+- Alignment options such as "top flush" are still converted to explicit Beam offsets [B10]. The origin is part of the Section shape, not an alignment option.
+
+*Example:* a steel girder and the same girder with a welded cover plate both have their origin at the top of the steel. When a Structural State replaces the Section [T3], the steel stays in place and only the centroid moves.
 
 ### 3.2 Section Properties
 
-*(Proposed)* Properties are given about the centroidal y and z axes, not the principal axes. Solvers derive the principal axes from `i_yz`.
+Properties are given about axes through the centroid, parallel to the Section y and z axes, not about the principal axes. Solvers derive the principal axes from `i_yz` [M11]. This matches the local axes of Beam results [P5].
 
 | Key | Unit | Required | Description |
 |---|---|---|---|
@@ -110,13 +117,14 @@ A Section is a reusable object. It is defined in one of four ways [B14]:
 | `i_y`, `i_z` | m⁴ | yes | Second moments of area about y and z |
 | `i_yz` | m⁴ | no, default 0 | Product of area |
 | `i_t` | m⁴ | yes | Torsion constant |
-| `shear_area_y`, `shear_area_z` | m² | no | Shear areas. *(Proposed)* If missing, the Section has no shear deformation, and a Beam with element type `beam` gives a `warning`. |
+| `shear_area_y`, `shear_area_z` | m² | no | Shear areas. If missing and not computed by the application, the Section has no shear deformation, and a Beam with element type `beam` gives a `warning` [M12]. |
 | `i_w` | m⁶ | no | Warping constant |
+| `centroid` | [y, z] in m | no, default [0, 0] | Position of the centroid relative to the Section origin [B23] |
 | `shear_centre` | [y, z] in m | no, default [0, 0] | Position of the shear centre relative to the centroid |
 
 ### 3.3 Parametric
 
-*(Proposed)* `shape` has a `kind` and dimensions in m:
+`shape` has a `kind` and dimensions in m [M13]:
 
 | `kind` | Dimensions |
 |---|---|
@@ -125,6 +133,7 @@ A Section is a reusable object. It is defined in one of four ways [B14]:
 | `circular_hollow` | `d`, `t` |
 | `rectangular_hollow` | `h`, `b`, `t` (optional `r` outer corner radius) |
 | `i_section` | `h`, `b`, `t_w`, `t_f` (optional `r` root radius); doubly symmetric |
+| `i_section_asymmetric` | `h`, `t_w`, `b_top`, `t_f_top`, `b_bottom`, `t_f_bottom`; unequal flanges, for example plate girders |
 | `t_section` | `h`, `b`, `t_w`, `t_f` |
 | `channel` | `h`, `b`, `t_w`, `t_f` |
 | `angle` | `h`, `b`, `t` |
@@ -137,7 +146,7 @@ A library Section is copied in with its explicit `properties` and its `provenanc
 
 ### 3.5 Geometry
 
-*(Proposed)* `geometry` holds one or more `parts`. Each part has:
+`geometry` holds one or more `parts` and optional `bars` [M14]. Each part has:
 
 | Key | Type | Required | Description |
 |---|---|---|---|
@@ -145,7 +154,17 @@ A library Section is copied in with its explicit `properties` and its `provenanc
 | `holes` | array of polygons | no | Clockwise polygons inside the outline |
 | `material` | UUID → Material | no | For composite Sections. Without it, the part uses the Material of the Beam Property. |
 
-The coordinates MAY use any origin. The centroid is computed from the parts, weighted by elastic modulus for composite Sections, and the Beam axis passes through it (§3.1). Overlapping parts are invalid (`error`).
+Each bar (reinforcement or prestressing steel as a point) has:
+
+| Key | Type | Required | Description |
+|---|---|---|---|
+| `position` | [y, z] in m | yes | Centre of the bar |
+| `area` | m² | yes | Cross-sectional area |
+| `material` | UUID → Material | yes | For example a Material with category `reinforcement` or `prestressing_steel` |
+
+The coordinates are relative to the Section origin, through which the Beam axis passes (§3.1). The centroid and the section properties are computed from the parts and bars, weighted by elastic modulus. Overlapping parts are invalid (`error`). *(Proposed)* A bar that lies outside every part is reported with a `warning`.
+
+*Note:* bars contribute to the stiffness of the Section. Prestressing (tendon geometry along the Beam, prestress force, losses) is not a Section property and is specified in a later document.
 
 ## 4. Taper
 
