@@ -153,6 +153,7 @@ A library Section is copied in with its explicit `properties` and its `provenanc
 | `outline` | array of [y, z] | yes | Closed polygon, counterclockwise, without repeating the first point |
 | `holes` | array of polygons | no | Clockwise polygons inside the outline |
 | `material` | UUID → Material | no | For composite Sections. Without it, the part uses the Material of the Beam Property. |
+| `active_from` | UUID → Structural State | no | The State from which the part carries load [M15]; see §3.6. |
 
 Each bar (reinforcement or prestressing steel as a point) has:
 
@@ -161,10 +162,23 @@ Each bar (reinforcement or prestressing steel as a point) has:
 | `position` | [y, z] in m | yes | Centre of the bar |
 | `area` | m² | yes | Cross-sectional area |
 | `material` | UUID → Material | yes | For example a Material with category `reinforcement` or `prestressing_steel` |
+| `active_from` | UUID → Structural State | no | The State from which the bar carries load [M15]; see §3.6. |
 
 The coordinates are relative to the Section origin, through which the Beam axis passes (§3.1). The centroid and the section properties are computed from the parts and bars, weighted by elastic modulus. Overlapping parts are invalid (`error`). *(Proposed)* A bar that lies outside every part is reported with a `warning`.
 
 *Note:* bars contribute to the stiffness of the Section. Prestressing (tendon geometry along the Beam, prestress force, losses) is not a Section property and is specified in a later document.
+
+### 3.6 Construction stages within a Section
+
+Parts and bars of a geometry Section MAY be activated in a later construction stage [M15]:
+
+- Without `active_from`, a part or bar is active in the base model (State 0) and in every State.
+- With `active_from`, it is active in that State and in every State that has it as an ancestor [T2]. It is inactive in parallel branches.
+- The Section describes the final composition. For each State, the solver uses only the active parts and bars. Because the Beam axis passes through the Section origin [B23], the existing parts keep their position when the centroid moves.
+- Stress history, such as stresses locked into the steel before the slab acts compositely, belongs to the analysis type, not to the Section [T4].
+- An `active_from` that references a missing State is invalid (`error`). If no part is active in a State where the Beam is used, that is an `error`.
+
+*Example:* a steel girder with a concrete slab. The steel part has no `active_from`. The slab part and its bars have `active_from` set to the State "Slab hardened". Before that State the girder carries load as steel alone, and after it as a composite section.
 
 ## 4. Taper
 

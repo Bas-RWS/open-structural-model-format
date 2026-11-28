@@ -147,7 +147,8 @@
                 0.85
               ]
             ],
-            "material": "1f2e3d4c-5b6a-4798-8a7b-6c5d4e3f2a02"
+            "material": "1f2e3d4c-5b6a-4798-8a7b-6c5d4e3f2a02",
+            "active_from": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01"
           },
           {
             "outline": [
@@ -178,7 +179,8 @@
               0.8
             ],
             "area": 0.000314,
-            "material": "1f2e3d4c-5b6a-4798-8a7b-6c5d4e3f2a03"
+            "material": "1f2e3d4c-5b6a-4798-8a7b-6c5d4e3f2a03",
+            "active_from": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01"
           },
           {
             "position": [
@@ -186,7 +188,8 @@
               0.8
             ],
             "area": 0.000314,
-            "material": "1f2e3d4c-5b6a-4798-8a7b-6c5d4e3f2a03"
+            "material": "1f2e3d4c-5b6a-4798-8a7b-6c5d4e3f2a03",
+            "active_from": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01"
           },
           {
             "position": [
@@ -194,7 +197,8 @@
               0.8
             ],
             "area": 0.000314,
-            "material": "1f2e3d4c-5b6a-4798-8a7b-6c5d4e3f2a03"
+            "material": "1f2e3d4c-5b6a-4798-8a7b-6c5d4e3f2a03",
+            "active_from": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01"
           },
           {
             "position": [
@@ -202,7 +206,8 @@
               0.8
             ],
             "area": 0.000314,
-            "material": "1f2e3d4c-5b6a-4798-8a7b-6c5d4e3f2a03"
+            "material": "1f2e3d4c-5b6a-4798-8a7b-6c5d4e3f2a03",
+            "active_from": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01"
           },
           {
             "position": [
@@ -210,7 +215,8 @@
               0.8
             ],
             "area": 0.000314,
-            "material": "1f2e3d4c-5b6a-4798-8a7b-6c5d4e3f2a03"
+            "material": "1f2e3d4c-5b6a-4798-8a7b-6c5d4e3f2a03",
+            "active_from": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01"
           }
         ]
       },

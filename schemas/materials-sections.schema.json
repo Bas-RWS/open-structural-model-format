@@ -407,6 +407,9 @@
               },
               "material": {
                 "$ref": "core.schema.json#/$defs/Uuid"
+              },
+              "active_from": {
+                "$ref": "core.schema.json#/$defs/Uuid"
               }
             },
             "required": [
@@ -427,6 +430,9 @@
                 "$ref": "#/$defs/Positive"
               },
               "material": {
+                "$ref": "core.schema.json#/$defs/Uuid"
+              },
+              "active_from": {
                 "$ref": "core.schema.json#/$defs/Uuid"
               }
             },
