@@ -127,6 +127,7 @@ an earlier one, the entry states what it replaces.
 | M13 | Parametric shapes: `rectangle`, `circle`, `circular_hollow`, `rectangular_hollow`, `i_section`, `i_section_asymmetric`, `t_section`, `channel`, `angle`. | Agreed |
 | M14 | Geometry Sections have `parts` (outline, holes, optional material) and optional `bars` (position, area, material). A bar outside every part gives a warning. | Agreed |
 | M15 | Parts and bars of a geometry Section may have `active_from` (a Structural State); they are active in that State and its descendants. The Section describes the final composition. Complements T3. | Agreed |
+| M16 | The holes of a geometry Section part may run in either direction; only the outline is counterclockwise. Readers normalize the direction where they need it. | Agreed |
 
 ## 8. Mass
 
