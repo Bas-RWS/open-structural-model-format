@@ -216,6 +216,7 @@ an earlier one, the entry states what it replaces.
 | F12 | A Grid Plane selects elements with an optional reference to a List (O8); without it all elements are eligible. *Replaces the Group selection of F4.* | Agreed |
 | F13 | A Free Line Load is a polyline: at least two points, each with its own values, linear between points. *Refines F3.* | Agreed |
 | F14 | A Free Area Load is `uniform` or a linear `field` with values at three points, as L10. *Refines F3.* | Agreed |
+| F15 | The Grid Plane filters `beams`, `shells` and `solids` are `true` by default. | Agreed |
 
 ## 13. Structural State
 

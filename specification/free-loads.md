@@ -1,6 +1,6 @@
 # OSMF Free Loads and Grid Plane
 
-**Status:** Draft. All rules restate Agreed decisions from [`decisions.md`](decisions.md). The decision IDs are given in brackets. Items marked *(Proposed)* are not yet approved.
+**Status:** Draft. All rules restate Agreed decisions from [`decisions.md`](decisions.md). The decision IDs are given in brackets.
 
 Machine-readable schema: [`schemas/free-loads.schema.json`](../schemas/free-loads.schema.json).
 
@@ -17,7 +17,7 @@ A Grid Plane defines where a Free Load is projected and how it is distributed [F
 | `projection` | enum | no, default `both` | `positive`, `negative` or `both` [F11] |
 | `depth` | number > 0 | yes | Search distance in m along the normal, on each searched side [F4, F11] |
 | `list` | UUID → List | no | Only elements in the resolved List are loaded. Without it, all elements are eligible [F12]. |
-| `beams`, `shells`, `solids` | boolean | no, default `true` | Which element types are eligible [F4]. *(Proposed)* The default is `true` for all three. |
+| `beams`, `shells`, `solids` | boolean | no, default `true` | Which element types are eligible [F4, F15]. All three are `true` by default. |
 | `distribution` | enum | yes | `single`, `two_way` or `multi_way` [F4] |
 | `angle` | number | no, default 0 | Distribution angle in degrees, only for `single` [F5] |
 
