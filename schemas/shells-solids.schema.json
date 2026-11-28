@@ -1,0 +1,430 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Bas-RWS/open-structural-model-format/schemas/shells-solids.schema.json",
+  "title": "OSMF Shells and Solids",
+  "description": "Shell, Shell Property, Solid and Solid Property. See specification/shells-solids.md. Rules that need the whole model (closed volumes, nodes on surfaces, edge counts, openings inside outlines) are checked by validators.",
+  "type": "object",
+  "properties": {
+    "shells": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Shell"
+      }
+    },
+    "shell_properties": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ShellProperty"
+      }
+    },
+    "solids": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Solid"
+      }
+    },
+    "solid_properties": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SolidProperty"
+      }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "Point": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "Edge": {
+      "type": "object",
+      "properties": {
+        "arc_point": {
+          "$ref": "#/$defs/Point"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Loop": {
+      "type": "object",
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "core.schema.json#/$defs/Uuid"
+          },
+          "minItems": 3,
+          "uniqueItems": true
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Edge"
+          }
+        }
+      },
+      "required": [
+        "nodes"
+      ],
+      "additionalProperties": false
+    },
+    "Surface": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "plane"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "cylinder"
+            },
+            "axis_point": {
+              "$ref": "#/$defs/Point"
+            },
+            "axis_direction": {
+              "$ref": "#/$defs/Point"
+            },
+            "radius": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "axis_point",
+            "axis_direction",
+            "radius"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "sphere"
+            },
+            "centre": {
+              "$ref": "#/$defs/Point"
+            },
+            "radius": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "centre",
+            "radius"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "cone"
+            },
+            "apex": {
+              "$ref": "#/$defs/Point"
+            },
+            "axis_direction": {
+              "$ref": "#/$defs/Point"
+            },
+            "half_angle": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 90
+            }
+          },
+          "required": [
+            "kind",
+            "apex",
+            "axis_direction",
+            "half_angle"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Mesh": {
+      "type": "object",
+      "properties": {
+        "max_size": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "max_angle": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "ThicknessPoint": {
+      "type": "object",
+      "properties": {
+        "point": {
+          "$ref": "#/$defs/Point"
+        },
+        "thickness": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "point",
+        "thickness"
+      ],
+      "additionalProperties": false
+    },
+    "ThicknessField": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ThicknessPoint"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "Face": {
+      "type": "object",
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "core.schema.json#/$defs/Uuid"
+          },
+          "minItems": 3,
+          "uniqueItems": true
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Edge"
+          }
+        },
+        "openings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Loop"
+          }
+        },
+        "surface": {
+          "$ref": "#/$defs/Surface"
+        }
+      },
+      "required": [
+        "nodes"
+      ],
+      "additionalProperties": false
+    },
+    "Shell": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ElementBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "Shell"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "group": true,
+        "inactive": {
+          "type": "boolean",
+          "default": false
+        },
+        "outline": {
+          "$ref": "#/$defs/Loop"
+        },
+        "openings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Loop"
+          }
+        },
+        "surface": {
+          "$ref": "#/$defs/Surface"
+        },
+        "shell_property": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "thickness_field": {
+          "$ref": "#/$defs/ThicknessField"
+        },
+        "x_direction": {
+          "$ref": "#/$defs/Point"
+        },
+        "mesh": {
+          "$ref": "#/$defs/Mesh"
+        }
+      },
+      "required": [
+        "outline",
+        "shell_property"
+      ],
+      "unevaluatedProperties": false
+    },
+    "ShellProperty": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "ShellProperty"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "element_type": {
+          "enum": [
+            "shell",
+            "shell_no_shear",
+            "membrane",
+            "plate"
+          ]
+        },
+        "material": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "thickness": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "alignment": {
+          "enum": [
+            "centre",
+            "top",
+            "bottom"
+          ],
+          "default": "centre"
+        },
+        "offset": {
+          "type": "number",
+          "default": 0
+        },
+        "membrane_factor": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 1
+        },
+        "bending_factor": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 1
+        },
+        "shear_factor": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 1
+        },
+        "mass_factor": {
+          "type": "number",
+          "minimum": 0,
+          "default": 1
+        }
+      },
+      "required": [
+        "number",
+        "element_type",
+        "material",
+        "thickness"
+      ],
+      "unevaluatedProperties": false
+    },
+    "Solid": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ElementBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "Solid"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "group": true,
+        "inactive": {
+          "type": "boolean",
+          "default": false
+        },
+        "faces": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Face"
+          },
+          "minItems": 4
+        },
+        "solid_property": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "mesh": {
+          "$ref": "#/$defs/Mesh"
+        }
+      },
+      "required": [
+        "faces",
+        "solid_property"
+      ],
+      "unevaluatedProperties": false
+    },
+    "SolidProperty": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "SolidProperty"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "material": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "stiffness_factor": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 1
+        },
+        "mass_factor": {
+          "type": "number",
+          "minimum": 0,
+          "default": 1
+        }
+      },
+      "required": [
+        "number",
+        "material"
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}

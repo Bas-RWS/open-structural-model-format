@@ -1,0 +1,239 @@
+{
+  "shells": [
+    {
+      "id": "8b7a6c5d-4e3f-4a2b-9c1d-0e2f3a4b5c01",
+      "type": "Shell",
+      "number": 301,
+      "name": "Deck slab span 1",
+      "group": "G1_2",
+      "outline": {
+        "nodes": [
+          "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0001",
+          "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0002",
+          "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0003",
+          "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0004"
+        ],
+        "edges": [
+          {},
+          {
+            "arc_point": [
+              20.5,
+              4.0,
+              0.0
+            ]
+          },
+          {},
+          {}
+        ]
+      },
+      "openings": [
+        {
+          "nodes": [
+            "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0005",
+            "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0006",
+            "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0007",
+            "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0008"
+          ]
+        }
+      ],
+      "shell_property": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01",
+      "mesh": {
+        "max_size": 0.5
+      }
+    },
+    {
+      "id": "8b7a6c5d-4e3f-4a2b-9c1d-0e2f3a4b5c02",
+      "type": "Shell",
+      "number": 302,
+      "name": "Tunnel wall segment",
+      "group": "G2",
+      "outline": {
+        "nodes": [
+          "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c000b",
+          "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c000c",
+          "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c000d",
+          "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c000e"
+        ],
+        "edges": [
+          {
+            "arc_point": [
+              0.0,
+              3.5355,
+              3.5355
+            ]
+          },
+          {},
+          {
+            "arc_point": [
+              10.0,
+              3.5355,
+              3.5355
+            ]
+          },
+          {}
+        ]
+      },
+      "surface": {
+        "kind": "cylinder",
+        "axis_point": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "axis_direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "radius": 5.0
+      },
+      "shell_property": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
+      "mesh": {
+        "max_size": 0.75,
+        "max_angle": 5
+      }
+    },
+    {
+      "id": "8b7a6c5d-4e3f-4a2b-9c1d-0e2f3a4b5c03",
+      "type": "Shell",
+      "number": 303,
+      "name": "Cantilever slab with varying thickness",
+      "group": "G1_2",
+      "outline": {
+        "nodes": [
+          "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0015",
+          "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0016",
+          "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0017",
+          "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0018"
+        ]
+      },
+      "shell_property": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01",
+      "thickness_field": [
+        {
+          "point": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "thickness": 0.45
+        },
+        {
+          "point": [
+            10.0,
+            0.0,
+            0.0
+          ],
+          "thickness": 0.45
+        },
+        {
+          "point": [
+            0.0,
+            3.0,
+            0.0
+          ],
+          "thickness": 0.25
+        }
+      ],
+      "x_direction": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "shell_properties": [
+    {
+      "id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01",
+      "type": "ShellProperty",
+      "number": 1,
+      "name": "Deck slab C30/37, top aligned",
+      "element_type": "shell",
+      "material": "1f2e3d4c-5b6a-4798-8a7b-6c5d4e3f2a02",
+      "thickness": 0.3,
+      "alignment": "top",
+      "bending_factor": 0.5
+    },
+    {
+      "id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
+      "type": "ShellProperty",
+      "number": 2,
+      "name": "Tunnel lining 400",
+      "element_type": "shell",
+      "material": "1f2e3d4c-5b6a-4798-8a7b-6c5d4e3f2a02",
+      "thickness": 0.4
+    }
+  ],
+  "solids": [
+    {
+      "id": "8b7a6c5d-4e3f-4a2b-9c1d-0e2f3a4b5c11",
+      "type": "Solid",
+      "number": 401,
+      "name": "Abutment block",
+      "group": "G3",
+      "faces": [
+        {
+          "nodes": [
+            "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c001f",
+            "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0022",
+            "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0021",
+            "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0020"
+          ]
+        },
+        {
+          "nodes": [
+            "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0023",
+            "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0024",
+            "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0025",
+            "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0026"
+          ]
+        },
+        {
+          "nodes": [
+            "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c001f",
+            "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0020",
+            "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0024",
+            "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0023"
+          ]
+        },
+        {
+          "nodes": [
+            "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0020",
+            "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0021",
+            "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0025",
+            "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0024"
+          ]
+        },
+        {
+          "nodes": [
+            "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0021",
+            "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0022",
+            "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0026",
+            "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0025"
+          ]
+        },
+        {
+          "nodes": [
+            "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0022",
+            "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c001f",
+            "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0023",
+            "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0026"
+          ]
+        }
+      ],
+      "solid_property": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c11",
+      "mesh": {
+        "max_size": 0.5
+      }
+    }
+  ],
+  "solid_properties": [
+    {
+      "id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c11",
+      "type": "SolidProperty",
+      "number": 1,
+      "name": "Abutment C30/37",
+      "material": "1f2e3d4c-5b6a-4798-8a7b-6c5d4e3f2a02",
+      "stiffness_factor": 0.7
+    }
+  ]
+}

@@ -8,6 +8,7 @@ JSON Schemas (draft 2020-12), normative together with the specification text.
 | [nodes.schema.json](nodes.schema.json) | [nodes.md](../specification/nodes.md) |
 | [beams.schema.json](beams.schema.json) | [beams.md](../specification/beams.md) |
 | [materials-sections.schema.json](materials-sections.schema.json) | [materials-sections.md](../specification/materials-sections.md) |
+| [shells-solids.schema.json](shells-solids.schema.json) | [shells-solids.md](../specification/shells-solids.md) |
 | [springs.schema.json](springs.schema.json) | [springs.md](../specification/springs.md) |
 | [constraints-mass.schema.json](constraints-mass.schema.json) | [constraints-mass.md](../specification/constraints-mass.md) |
 
