@@ -57,7 +57,7 @@ A Beam without `beam_property` has no stiffness and no mass [B4]:
 
 - If it lies in or on a Shell or Solid, the mesh follows it.
 - Loads on it are transferred to the underlying mesh. If it lies on nothing, a load on it is an `error`.
-- It can serve as a Line in Line-to-Line and Line-to-Point Constraints.
+- It can serve as a Line in Line-to-Line and Point-to-Line Constraints.
 
 ## 3. Beam Property
 

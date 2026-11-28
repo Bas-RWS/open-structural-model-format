@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Bas-RWS/open-structural-model-format/schemas/constraints-mass.schema.json",
   "title": "OSMF Constraints and Mass",
-  "description": "Constraint and Mass. See specification/constraints-mass.md. Rules that need the whole model (double targets, supports on targets, projections) are checked by validators.",
+  "description": "Constraint and Mass. See specification/constraints-mass.md. Rules that need the whole model (double targets, supports on targets) are checked by validators.",
   "type": "object",
   "properties": {
     "constraints": {
@@ -125,6 +125,11 @@
                 "target": {
                   "$ref": "#/$defs/Point"
                 }
+              },
+              "not": {
+                "required": [
+                  "node_matching"
+                ]
               }
             },
             {
@@ -143,14 +148,19 @@
             {
               "properties": {
                 "topology": {
-                  "const": "line_to_point"
+                  "const": "point_to_line"
                 },
                 "source": {
-                  "$ref": "#/$defs/Line"
+                  "$ref": "#/$defs/Point"
                 },
                 "target": {
-                  "$ref": "#/$defs/Point"
+                  "$ref": "#/$defs/Line"
                 }
+              },
+              "not": {
+                "required": [
+                  "node_matching"
+                ]
               }
             }
           ]
@@ -173,7 +183,7 @@
           "enum": [
             "point_to_point",
             "line_to_line",
-            "line_to_point"
+            "point_to_line"
           ]
         },
         "coupling": {
@@ -192,7 +202,17 @@
           "$ref": "#/$defs/Dofs"
         },
         "source": true,
-        "target": true
+        "target": true,
+        "node_matching": {
+          "enum": [
+            "none",
+            "source_from_target",
+            "target_from_source",
+            "both"
+          ],
+          "default": "source_from_target",
+          "description": "Only for line_to_line [C9]."
+        }
       },
       "required": [
         "topology",

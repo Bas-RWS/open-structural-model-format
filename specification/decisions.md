@@ -136,6 +136,7 @@ an earlier one, the entry states what it replaces.
 | S2 | Mass is concentrated at a Node or uniform over a Beam; Beam Mass stores total mass, not mass per length. | Agreed |
 | S3 | Mass object: UUID, number, optional name, value, target Node/Beam. *Refined by O12: Mass has no Group.* | Agreed |
 | S4 | Mass may be generated during Analysis Model generation from self-weight or Loadcases with factors; generated mass is not duplicated as explicit mass. | Agreed |
+| S5 | A Mass has exactly one target: `node` or `beam`. | Agreed |
 
 ## 9. Springs and Ground Springs
 
@@ -159,13 +160,17 @@ an earlier one, the entry states what it replaces.
 
 | # | Decision | Status |
 |---|----------|--------|
-| C1 | Constraints are kinematic couplings: Point-to-Point, Line-to-Line, Line-to-Point. Source/master order matters. | Agreed |
+| C1 | Constraints are kinematic couplings: Point-to-Point, Line-to-Line, Line-to-Point. Source/master order matters. *Refined by C8: Line-to-Point is renamed Point-to-Line, with the Node as source.* | Agreed |
 | C2 | Each Constraint stores its own six DOF switches and Global/Local coordinate system; no Constraint Property object. | Agreed |
 | C3 | Coupling type per Constraint: **Rigid** (with lever arm) or **Equal** (selected DOFs equal, no lever arm). | Agreed |
-| C4 | Local axes: Point-to-Point from vector A→B with the Beam rule (coincident nodes: Global only); Line constraints use the axes of the source Line. | Agreed |
+| C4 | Local axes: Point-to-Point from vector A→B with the Beam rule (coincident nodes: Global only); Line constraints use the axes of the source Line. *Refined by C8: Point-to-Line uses the target Line.* | Agreed |
 | C5 | A Line is a Beam (with or without Beam Property) or a Shell edge (Shell + edge number). | Agreed |
 | C6 | Line-to-Line mapping is proportional: a target node at relative position t along the target Line couples to the source point at the same t. Lines of different length are allowed. t = 0 is at the start of each Line. | Agreed |
 | C7 | Releases act between element end and Node; Constraints act on Nodes; they do not conflict. Invalid (reported): the same target DOF is slave in two Constraints; a constrained target DOF also has a Simple Support on that DOF. | Agreed |
+| C8 | The Line-to-Point topology is renamed Point-to-Line (`point_to_line`): the source is a Node (master) and the target is a Line. Every node on the target Line couples to the Node; no projection. Local axes come from the target Line. Refines C1 and C4. | Agreed |
+| C9 | Line-to-Line has an optional `node_matching`: `none`, `source_from_target` (default), `target_from_source` or `both`. It controls which nodes the Analysis Model generator adds so that coupled nodes lie opposite each other. The Structural Model is not changed. | Agreed |
+| C10 | Each Constraint has exactly one source and one target. A Point is `{node}`; a Line is `{beam}` or `{shell, edge}`. | Agreed |
+| C11 | `dofs` is an object with one key per DOF (`x`, `y`, `z`, `xx`, `yy`, `zz`) and the value `coupled` or `free`. A missing key means free; at least one DOF must be coupled. | Agreed |
 
 ## 11. Loads and Loadcases
 
