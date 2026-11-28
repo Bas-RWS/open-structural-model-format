@@ -9,5 +9,6 @@ JSON Schemas (draft 2020-12), normative together with the specification text.
 | [beams.schema.json](beams.schema.json) | [beams.md](../specification/beams.md) |
 | [materials-sections.schema.json](materials-sections.schema.json) | [materials-sections.md](../specification/materials-sections.md) |
 | [springs.schema.json](springs.schema.json) | [springs.md](../specification/springs.md) |
+| [constraints-mass.schema.json](constraints-mass.schema.json) | [constraints-mass.md](../specification/constraints-mass.md) |
 
 Schemas check the structure of single objects. Rules that need the whole model, such as uniqueness, reference resolution and List cycles, are checked by validators.

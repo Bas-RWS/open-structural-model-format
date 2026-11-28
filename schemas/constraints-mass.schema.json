@@ -1,0 +1,251 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Bas-RWS/open-structural-model-format/schemas/constraints-mass.schema.json",
+  "title": "OSMF Constraints and Mass",
+  "description": "Constraint and Mass. See specification/constraints-mass.md. Rules that need the whole model (double targets, supports on targets, projections) are checked by validators.",
+  "type": "object",
+  "properties": {
+    "constraints": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Constraint"
+      }
+    },
+    "masses": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Mass"
+      }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "Point": {
+      "type": "object",
+      "properties": {
+        "node": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        }
+      },
+      "required": [
+        "node"
+      ],
+      "additionalProperties": false
+    },
+    "Line": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "beam": {
+              "$ref": "core.schema.json#/$defs/Uuid"
+            }
+          },
+          "required": [
+            "beam"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "shell": {
+              "$ref": "core.schema.json#/$defs/Uuid"
+            },
+            "edge": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "shell",
+            "edge"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Dofs": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "enum": [
+            "coupled",
+            "free"
+          ]
+        },
+        "y": {
+          "enum": [
+            "coupled",
+            "free"
+          ]
+        },
+        "z": {
+          "enum": [
+            "coupled",
+            "free"
+          ]
+        },
+        "xx": {
+          "enum": [
+            "coupled",
+            "free"
+          ]
+        },
+        "yy": {
+          "enum": [
+            "coupled",
+            "free"
+          ]
+        },
+        "zz": {
+          "enum": [
+            "coupled",
+            "free"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "Constraint": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ElementBase"
+        },
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "topology": {
+                  "const": "point_to_point"
+                },
+                "source": {
+                  "$ref": "#/$defs/Point"
+                },
+                "target": {
+                  "$ref": "#/$defs/Point"
+                }
+              }
+            },
+            {
+              "properties": {
+                "topology": {
+                  "const": "line_to_line"
+                },
+                "source": {
+                  "$ref": "#/$defs/Line"
+                },
+                "target": {
+                  "$ref": "#/$defs/Line"
+                }
+              }
+            },
+            {
+              "properties": {
+                "topology": {
+                  "const": "line_to_point"
+                },
+                "source": {
+                  "$ref": "#/$defs/Line"
+                },
+                "target": {
+                  "$ref": "#/$defs/Point"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "Constraint"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "group": true,
+        "inactive": {
+          "type": "boolean",
+          "default": false
+        },
+        "topology": {
+          "enum": [
+            "point_to_point",
+            "line_to_line",
+            "line_to_point"
+          ]
+        },
+        "coupling": {
+          "enum": [
+            "rigid",
+            "equal"
+          ]
+        },
+        "coordinate_system": {
+          "enum": [
+            "global",
+            "local"
+          ]
+        },
+        "dofs": {
+          "$ref": "#/$defs/Dofs"
+        },
+        "source": true,
+        "target": true
+      },
+      "required": [
+        "topology",
+        "coupling",
+        "coordinate_system",
+        "dofs",
+        "source",
+        "target"
+      ],
+      "unevaluatedProperties": false
+    },
+    "Mass": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "Mass"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "value": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "node": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "beam": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        }
+      },
+      "required": [
+        "number",
+        "value"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "node"
+          ]
+        },
+        {
+          "required": [
+            "beam"
+          ]
+        }
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}
