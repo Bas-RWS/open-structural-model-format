@@ -151,7 +151,7 @@ A library Section is copied in with its explicit `properties` and its `provenanc
 | Key | Type | Required | Description |
 |---|---|---|---|
 | `outline` | array of [y, z] | yes | Closed polygon, counterclockwise, without repeating the first point |
-| `holes` | array of polygons | no | Clockwise polygons inside the outline |
+| `holes` | array of polygons | no | Polygons inside the outline, in either direction [M16] |
 | `material` | UUID → Material | no | For composite Sections. Without it, the part uses the Material of the Beam Property. |
 | `active_from` | UUID → Structural State | no | The State from which the part carries load [M15]; see §3.6. |
 
