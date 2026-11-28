@@ -14,9 +14,6 @@ Sources: the OSMF design baseline (transfer bundle, November 2026) and the
 design review sessions of 28 November 2026. Where a later decision replaced
 an earlier one, the entry states what it replaces.
 
-SOFiSTiK and GSA were used as references during the review; they are not
-part of the OSMF specification.
-
 ---
 
 ## 1. Architecture and domains

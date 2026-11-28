@@ -48,7 +48,7 @@ An optional preferred-units setting in the Project Core MAY record display prefe
 - The **global coordinate system** is a right-handed Cartesian system X, Y, Z.
 - Global Z points up by convention. The direction and magnitude of gravity are stored explicitly as a vector in the Project Core, with the default (0, 0, −9.81) m/s² [U4]. Self-weight is derived from that vector and the material density [M3].
 
-*Note:* a model that uses Z down, as is traditional in SOFiSTiK, is stored with gravity (0, 0, +9.81) and needs no transformation.
+*Note:* a model that uses Z down is stored with gravity (0, 0, +9.81) and needs no transformation.
 - **Local axes** of Beams and Springs follow the agreed rule [B7, K2]:
   - local x runs from I to J (along the tangent for arcs);
   - Global Z is the reference for local y and z, with Global Y as fallback when Global Z is near-parallel to x;
@@ -98,7 +98,7 @@ Each finding SHOULD carry a severity, a stable message code, the UUIDs of the ob
 - Readers MUST preserve unknown extensions unchanged.
 - A reader that meets an unknown extension marked `required` MUST warn or refuse to open the file.
 
-Namespace names are lowercase `[a-z][a-z0-9_]*`, for example `eurocode`, `sofistik` or `gsa` [G10].
+Namespace names are lowercase `[a-z][a-z0-9_]*`, for example `eurocode` or `vendor_x` [G10].
 
 ## 10. Versioning
 
