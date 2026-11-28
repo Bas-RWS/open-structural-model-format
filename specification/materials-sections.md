@@ -1,6 +1,6 @@
 # OSMF Materials and Sections
 
-**Status:** Draft. All rules restate Agreed decisions from [`decisions.md`](decisions.md). The decision IDs are given in brackets. Items marked *(Proposed)* are not yet approved.
+**Status:** Draft. All rules restate Agreed decisions from [`decisions.md`](decisions.md). The decision IDs are given in brackets.
 
 Machine-readable schema: [`schemas/materials-sections.schema.json`](../schemas/materials-sections.schema.json).
 
@@ -164,7 +164,7 @@ Each bar (reinforcement or prestressing steel as a point) has:
 | `material` | UUID → Material | yes | For example a Material with category `reinforcement` or `prestressing_steel` |
 | `active_from` | UUID → Structural State | no | The State from which the bar carries load [M15]; see §3.6. |
 
-The coordinates are relative to the Section origin, through which the Beam axis passes (§3.1). The centroid and the section properties are computed from the parts and bars, weighted by elastic modulus. Overlapping parts are invalid (`error`). *(Proposed)* A bar that lies outside every part is reported with a `warning`.
+The coordinates are relative to the Section origin, through which the Beam axis passes (§3.1). The centroid and the section properties are computed from the parts and bars, weighted by elastic modulus. Overlapping parts are invalid (`error`). A bar that lies outside every part is reported with a `warning`, because it may be intended (for example external prestressing in a box girder) [M14].
 
 *Note:* bars contribute to the stiffness of the Section. Prestressing (tendon geometry along the Beam, prestress force, losses) is not a Section property and is specified in a later document.
 
