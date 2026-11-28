@@ -6,3 +6,4 @@
 | [nodes.example.json](nodes.example.json) | Free, pinned and fixed Nodes | [nodes.schema.json](../schemas/nodes.schema.json) |
 | [beams.example.json](beams.example.json) | Straight, arc and stiffness-free Beams, tapered Beam Property | [beams.schema.json](../schemas/beams.schema.json) |
 | [materials-sections.example.json](materials-sections.example.json) | Steel and concrete Materials; library, parametric, explicit and staged composite Sections | [materials-sections.schema.json](../schemas/materials-sections.schema.json) |
+| [springs.example.json](springs.example.json) | Zero-length bearing, angled Ground Spring, Properties and a Spring Curve | [springs.schema.json](../schemas/springs.schema.json) |

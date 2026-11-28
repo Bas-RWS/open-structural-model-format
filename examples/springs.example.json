@@ -1,0 +1,109 @@
+{
+  "springs": [
+    {
+      "id": "4d3c2b1a-0f9e-4d8c-8b7a-6f5e4d3c2b01",
+      "type": "Spring",
+      "number": 101,
+      "name": "Bearing pier 1 west",
+      "group": "G2",
+      "node_i": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c10",
+      "node_j": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c11",
+      "spring_property": "5e4d3c2b-1a0f-4e9d-9c8b-7a6f5e4d3c01"
+    }
+  ],
+  "ground_springs": [
+    {
+      "id": "4d3c2b1a-0f9e-4d8c-8b7a-6f5e4d3c2b02",
+      "type": "GroundSpring",
+      "number": 102,
+      "name": "Abutment on slope",
+      "group": "G3",
+      "node": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c01",
+      "ground_spring_property": "5e4d3c2b-1a0f-4e9d-9c8b-7a6f5e4d3c02",
+      "orientation": {
+        "local_x": [
+          0.996,
+          0.0,
+          0.087
+        ],
+        "local_xy": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      }
+    }
+  ],
+  "spring_properties": [
+    {
+      "id": "5e4d3c2b-1a0f-4e9d-9c8b-7a6f5e4d3c01",
+      "type": "SpringProperty",
+      "number": 1,
+      "name": "Elastomeric bearing 400x500",
+      "z": {
+        "behaviour": "compression_only",
+        "k": 2000000000.0
+      },
+      "x": {
+        "behaviour": "linear",
+        "k": 3500000.0
+      },
+      "y": {
+        "behaviour": "linear",
+        "k": 3500000.0
+      },
+      "xx": {
+        "behaviour": "fixed"
+      }
+    }
+  ],
+  "ground_spring_properties": [
+    {
+      "id": "5e4d3c2b-1a0f-4e9d-9c8b-7a6f5e4d3c02",
+      "type": "GroundSpringProperty",
+      "number": 1,
+      "name": "Abutment",
+      "x": {
+        "behaviour": "gap",
+        "k": 1000000000.0,
+        "gap_pos": 0.02,
+        "gap_neg": 0.02
+      },
+      "y": {
+        "behaviour": "fixed"
+      },
+      "z": {
+        "behaviour": "curve",
+        "curve": "6f5e4d3c-2b1a-4f0e-8d9c-8b7a6f5e4d01"
+      }
+    }
+  ],
+  "spring_curves": [
+    {
+      "id": "6f5e4d3c-2b1a-4f0e-8d9c-8b7a6f5e4d01",
+      "type": "SpringCurve",
+      "number": 1,
+      "name": "Soil under abutment",
+      "kind": "force_displacement",
+      "points": [
+        [
+          -0.05,
+          -4000000.0
+        ],
+        [
+          -0.01,
+          -1500000.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.01,
+          100000.0
+        ]
+      ],
+      "out_of_range": "hold"
+    }
+  ]
+}

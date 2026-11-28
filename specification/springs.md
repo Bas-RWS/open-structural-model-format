@@ -1,0 +1,118 @@
+# OSMF Springs and Ground Springs
+
+**Status:** Draft. All rules restate Agreed decisions from [`decisions.md`](decisions.md). The decision IDs are given in brackets.
+
+Machine-readable schema: [`schemas/springs.schema.json`](../schemas/springs.schema.json).
+
+This document defines the Spring, the Ground Spring, their Properties and the Spring Curve. Springs and Ground Springs are elements: they have a `number` in the element sequence [O3], a `group` label [O12] and the `inactive` flag [E1] (see [`beams.md`](beams.md) §1).
+
+## 1. Ground Spring
+
+A Ground Spring connects one Node to the ground [K1]. It is used for complex and angled supports [N3].
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id`, `type` = `"GroundSpring"`, `number`, `name`, `extensions`, `group`, `inactive` | | | See [`beams.md`](beams.md) §1. |
+| `node` | UUID → Node | yes | |
+| `ground_spring_property` | UUID → Ground Spring Property | yes | |
+| `orientation` | Orientation | no | Local axes; see §3. Without it, the local axes are the global axes. |
+
+## 2. Spring
+
+A Spring connects Node I and Node J with finite stiffness [K2].
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id`, `type` = `"Spring"`, `number`, `name`, `extensions`, `group`, `inactive` | | | See [`beams.md`](beams.md) §1. |
+| `node_i`, `node_j` | UUID → Node | yes | `node_i` and `node_j` MUST be different Nodes. They MAY coincide in position. |
+| `spring_property` | UUID → Spring Property | yes | |
+| `rotation` | number | no, default `0` | Rotation about local x in degrees, as for Beams [B7, K9]. |
+| `orientation` | Orientation | no | Only for coincident Nodes [K9]; see §3. |
+
+## 3. Local axes
+
+Orientation belongs to the instance, not to the Property [K1, K2].
+
+An Orientation is an object with two global vectors [K8]:
+
+| Key | Type | Description |
+|---|---|---|
+| `local_x` | [x, y, z] | Direction of local x |
+| `local_xy` | [x, y, z] | Any vector in the local x-y plane, not parallel to `local_x`. Local z = x × xy, local y = z × x. |
+
+Both vectors are normalised by the reader. Parallel vectors are invalid (`error`).
+
+- **Ground Spring:** without `orientation`, local axes are the global axes. *Example:* a bearing on a slope of 5° about Global Y has `"local_x": [0.996, 0, 0.087], "local_xy": [0, 1, 0]`.
+- **Spring, distinct positions:** local x runs from I to J and the Beam rule applies [K2, B7, B8]. `rotation` is an extra rotation about local x. `orientation` is not allowed (`error`).
+- **Spring, coincident positions** (closer than 1e-6 m, for example a bearing between deck and pier): the Beam rule cannot apply. Without `orientation`, the local axes are the global axes. `rotation` is not allowed (`error`).
+
+## 4. Spring Property and Ground Spring Property
+
+Both Properties are shared definitions with a `number` in their own sequence [O3, O4]. They define six DOFs in the local axes, without coupled cross terms [K3].
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id`, `type` = `"SpringProperty"` or `"GroundSpringProperty"`, `number`, `name`, `extensions` | | | See [`core-objects.md`](core-objects.md) §1. |
+| `x`, `y`, `z`, `xx`, `yy`, `zz` | DOF Behaviour | no | One key per local DOF. A missing key means `free` [K10]. |
+| `provenance` | Provenance | no | For library items, for example a bearing type [M5, M6]. |
+
+### 4.1 DOF Behaviour
+
+A DOF Behaviour is an object with a `behaviour` and its parameters [K4, K10]:
+
+| `behaviour` | Parameters | Meaning |
+|---|---|---|
+| `free` | – | No stiffness |
+| `fixed` | – | Rigid |
+| `linear` | `k` | Linear stiffness |
+| `compression_only` | `k` | Stiffness only under compression |
+| `tension_only` | `k` | Stiffness only under tension |
+| `gap` | `k`, `gap_pos`, `gap_neg` | No stiffness until the gap closes, then `k` |
+| `lockup` | `k`, `travel_pos`, `travel_neg` | Free travel, then `k` |
+| `elastic_plastic` | `k`, `yield_pos`, `yield_neg` | Linear up to the yield force or moment, then constant |
+| `curve` | `curve` (UUID → Spring Curve) | Piecewise-linear curve [K5] |
+
+Units: `k` in N/m for `x`, `y`, `z` and N·m/rad for `xx`, `yy`, `zz`. Gap and travel in m or rad. Yield in N or N·m. `gap_pos`, `gap_neg`, `travel_pos`, `travel_neg`, `yield_pos` and `yield_neg` are magnitudes (≥ 0); the sign follows from the name [K11].
+
+*Example:* an elastomeric bearing that is stiff vertically and only acts in compression:
+
+```json
+"z": { "behaviour": "compression_only", "k": 2.0e9 },
+"x": { "behaviour": "linear", "k": 3.5e6 },
+"y": { "behaviour": "linear", "k": 3.5e6 }
+```
+
+### 4.2 Sign convention
+
+- Spring deformation is u_J − u_I in local axes; positive is elongation [K6].
+- Ground Spring deformation is the Node displacement along the local axis [K6].
+- Compression is negative deformation [K12]. For a Ground Spring with local z up, a Node moving down compresses it. `compression_only` therefore acts when the deformation is negative, and `tension_only` when it is positive. The direction of the local axis therefore matters: a Ground Spring with local z pointing down would see tension when the Node moves down.
+
+Friction and hysteresis are outside the base format [K7].
+
+### 4.3 Fixed DOFs
+
+A `fixed` DOF on a Ground Spring is a rigid support in its local axes, for example an angled support. A Simple Support and a Ground Spring on the same global DOF give a `warning` and the Simple Support wins [N9].
+
+## 5. Spring Curve
+
+A Spring Curve is a reusable shared definition with a `number` in its own sequence [K5].
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id`, `type` = `"SpringCurve"`, `number`, `name`, `extensions` | | | See [`core-objects.md`](core-objects.md) §1. |
+| `kind` | enum | yes | `force_displacement` (N, m) or `moment_rotation` (N·m, rad) [K13] |
+| `points` | array of [x, f] | yes | At least 3 points |
+| `out_of_range` | `"hold"` or `"extrapolate"` | yes | Behaviour beyond the first and last point [K5] |
+
+Rules [K5]:
+
+- x is strictly increasing.
+- The curve passes through (0, 0).
+- The curve covers a negative and a positive range.
+- Unloading follows the same curve.
+- A `force_displacement` curve on a rotational DOF, or a `moment_rotation` curve on a translational DOF, is invalid (`error`) [K13].
+
+## 6. Example
+
+The [`examples/springs.example.json`](../examples/springs.example.json) file shows a zero-length bearing Spring between deck and pier, an angled Ground Spring, their Properties and a Spring Curve.
