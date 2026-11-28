@@ -36,6 +36,9 @@ All values MUST be stored in the fixed SI units listed below [U1–U3]. Files co
 | Density | kg/m³ |
 | Line load | N/m |
 | Area load | N/m² |
+| Body load | N/m³ |
+| Temperature gradient | K/m |
+| Strain | – (dimensionless) |
 | Translational stiffness | N/m |
 | Rotation (result, DOF) | rad |
 | Rotational stiffness | N·m/rad |

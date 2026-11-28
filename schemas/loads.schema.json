@@ -1,0 +1,967 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Bas-RWS/open-structural-model-format/schemas/loads.schema.json",
+  "title": "OSMF Loadcases and Loads",
+  "description": "Loadcase and the element Loads. See specification/loads.md. Rules that need the whole model (references, corner counts, positions within the length, collinear field points) are checked by validators.",
+  "type": "object",
+  "properties": {
+    "loadcases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Loadcase"
+      }
+    },
+    "loads": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/NodeLoad"
+          },
+          {
+            "$ref": "#/$defs/BeamLineLoad"
+          },
+          {
+            "$ref": "#/$defs/BeamPointLoad"
+          },
+          {
+            "$ref": "#/$defs/BeamThermalLoad"
+          },
+          {
+            "$ref": "#/$defs/ShellFaceLoad"
+          },
+          {
+            "$ref": "#/$defs/ShellEdgeLoad"
+          },
+          {
+            "$ref": "#/$defs/ShellThermalLoad"
+          },
+          {
+            "$ref": "#/$defs/SolidBodyLoad"
+          },
+          {
+            "$ref": "#/$defs/SolidSurfaceLoad"
+          },
+          {
+            "$ref": "#/$defs/SolidEdgeLoad"
+          },
+          {
+            "$ref": "#/$defs/SolidThermalLoad"
+          },
+          {
+            "$ref": "#/$defs/SolidStrainLoad"
+          }
+        ]
+      }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "Point": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "ForceMoment": {
+      "type": "object",
+      "properties": {
+        "fx": {
+          "type": "number"
+        },
+        "fy": {
+          "type": "number"
+        },
+        "fz": {
+          "type": "number"
+        },
+        "mx": {
+          "type": "number"
+        },
+        "my": {
+          "type": "number"
+        },
+        "mz": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "Force": {
+      "type": "object",
+      "properties": {
+        "fx": {
+          "type": "number"
+        },
+        "fy": {
+          "type": "number"
+        },
+        "fz": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "FieldPoint": {
+      "type": "object",
+      "properties": {
+        "point": {
+          "$ref": "#/$defs/Point"
+        },
+        "values": {
+          "$ref": "#/$defs/Force"
+        }
+      },
+      "required": [
+        "point",
+        "values"
+      ],
+      "additionalProperties": false
+    },
+    "Loadcase": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "Loadcase"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "category": {
+          "enum": [
+            "permanent",
+            "prestress",
+            "variable",
+            "accidental",
+            "seismic"
+          ]
+        },
+        "self_weight_factor": {
+          "type": "number",
+          "default": 0
+        },
+        "self_weight_state": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        }
+      },
+      "required": [
+        "number",
+        "category"
+      ],
+      "unevaluatedProperties": false
+    },
+    "NodeLoad": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "NodeLoad"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "loadcase": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "node": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "coordinate_system": {
+          "const": "global",
+          "default": "global"
+        },
+        "values": {
+          "$ref": "#/$defs/ForceMoment"
+        }
+      },
+      "required": [
+        "number",
+        "loadcase",
+        "node",
+        "values"
+      ],
+      "unevaluatedProperties": false
+    },
+    "BeamLineLoad": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "BeamLineLoad"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "loadcase": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "positions": {
+          "enum": [
+            "relative",
+            "absolute"
+          ],
+          "default": "relative"
+        },
+        "start": {
+          "type": "number",
+          "minimum": 0
+        },
+        "end": {
+          "type": "number",
+          "minimum": 0
+        },
+        "beam": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "coordinate_system": {
+          "enum": [
+            "global",
+            "local"
+          ]
+        },
+        "values_start": {
+          "$ref": "#/$defs/ForceMoment"
+        },
+        "values_end": {
+          "$ref": "#/$defs/ForceMoment"
+        },
+        "projection": {
+          "enum": [
+            "true_length",
+            "projected"
+          ],
+          "default": "true_length"
+        }
+      },
+      "required": [
+        "number",
+        "loadcase",
+        "beam",
+        "coordinate_system",
+        "values_start"
+      ],
+      "unevaluatedProperties": false
+    },
+    "BeamPointLoad": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "BeamPointLoad"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "loadcase": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "beam": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "coordinate_system": {
+          "enum": [
+            "global",
+            "local"
+          ]
+        },
+        "positions": {
+          "enum": [
+            "relative",
+            "absolute"
+          ],
+          "default": "relative"
+        },
+        "position": {
+          "type": "number",
+          "minimum": 0
+        },
+        "values": {
+          "$ref": "#/$defs/ForceMoment"
+        }
+      },
+      "required": [
+        "number",
+        "loadcase",
+        "beam",
+        "coordinate_system",
+        "position",
+        "values"
+      ],
+      "unevaluatedProperties": false
+    },
+    "BeamThermalLoad": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "BeamThermalLoad"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "loadcase": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "beam": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "values": {
+          "type": "object",
+          "properties": {
+            "dt": {
+              "type": "number"
+            },
+            "dt_y": {
+              "type": "number"
+            },
+            "dt_z": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        }
+      },
+      "required": [
+        "number",
+        "loadcase",
+        "beam",
+        "values"
+      ],
+      "unevaluatedProperties": false
+    },
+    "ShellFaceLoad": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        },
+        {
+          "if": {
+            "properties": {
+              "distribution": {
+                "const": "uniform"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "values"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "corner_values"
+                  ]
+                },
+                {
+                  "required": [
+                    "field"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "distribution": {
+                "const": "corners"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "corner_values"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "values"
+                  ]
+                },
+                {
+                  "required": [
+                    "field"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "distribution": {
+                "const": "field"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "field"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "values"
+                  ]
+                },
+                {
+                  "required": [
+                    "corner_values"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "ShellFaceLoad"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "loadcase": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "shell": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "area": {
+          "enum": [
+            "true",
+            "projected"
+          ],
+          "default": "true"
+        },
+        "distribution": {
+          "enum": [
+            "uniform",
+            "corners",
+            "field"
+          ]
+        },
+        "values": {
+          "$ref": "#/$defs/Force"
+        },
+        "corner_values": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Force"
+          },
+          "minItems": 3,
+          "maxItems": 4
+        },
+        "field": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FieldPoint"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "coordinate_system": {
+          "enum": [
+            "global",
+            "local"
+          ]
+        }
+      },
+      "required": [
+        "number",
+        "loadcase",
+        "shell",
+        "distribution",
+        "coordinate_system"
+      ],
+      "unevaluatedProperties": false
+    },
+    "ShellEdgeLoad": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "ShellEdgeLoad"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "loadcase": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "positions": {
+          "enum": [
+            "relative",
+            "absolute"
+          ],
+          "default": "relative"
+        },
+        "start": {
+          "type": "number",
+          "minimum": 0
+        },
+        "end": {
+          "type": "number",
+          "minimum": 0
+        },
+        "values_start": {
+          "$ref": "#/$defs/Force"
+        },
+        "values_end": {
+          "$ref": "#/$defs/Force"
+        },
+        "edge": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "shell": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "coordinate_system": {
+          "enum": [
+            "global",
+            "local"
+          ]
+        }
+      },
+      "required": [
+        "number",
+        "loadcase",
+        "shell",
+        "edge",
+        "coordinate_system",
+        "values_start"
+      ],
+      "unevaluatedProperties": false
+    },
+    "ShellThermalLoad": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "ShellThermalLoad"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "loadcase": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "shell": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "values": {
+          "type": "object",
+          "properties": {
+            "dt": {
+              "type": "number"
+            },
+            "dt_x": {
+              "type": "number"
+            },
+            "dt_y": {
+              "type": "number"
+            },
+            "dt_z": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        }
+      },
+      "required": [
+        "number",
+        "loadcase",
+        "shell",
+        "values"
+      ],
+      "unevaluatedProperties": false
+    },
+    "SolidBodyLoad": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "SolidBodyLoad"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "loadcase": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "solid": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "values": {
+          "$ref": "#/$defs/Force"
+        }
+      },
+      "required": [
+        "number",
+        "loadcase",
+        "solid",
+        "values"
+      ],
+      "unevaluatedProperties": false
+    },
+    "SolidSurfaceLoad": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        },
+        {
+          "if": {
+            "properties": {
+              "distribution": {
+                "const": "uniform"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "values"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "corner_values"
+                  ]
+                },
+                {
+                  "required": [
+                    "field"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "distribution": {
+                "const": "corners"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "corner_values"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "values"
+                  ]
+                },
+                {
+                  "required": [
+                    "field"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "distribution": {
+                "const": "field"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "field"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "values"
+                  ]
+                },
+                {
+                  "required": [
+                    "corner_values"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "SolidSurfaceLoad"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "loadcase": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "solid": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "area": {
+          "enum": [
+            "true",
+            "projected"
+          ],
+          "default": "true"
+        },
+        "distribution": {
+          "enum": [
+            "uniform",
+            "corners",
+            "field"
+          ]
+        },
+        "values": {
+          "$ref": "#/$defs/Force"
+        },
+        "corner_values": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Force"
+          },
+          "minItems": 3,
+          "maxItems": 4
+        },
+        "field": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FieldPoint"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "face": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "number",
+        "loadcase",
+        "solid",
+        "face",
+        "distribution"
+      ],
+      "unevaluatedProperties": false
+    },
+    "SolidEdgeLoad": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "SolidEdgeLoad"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "loadcase": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "positions": {
+          "enum": [
+            "relative",
+            "absolute"
+          ],
+          "default": "relative"
+        },
+        "start": {
+          "type": "number",
+          "minimum": 0
+        },
+        "end": {
+          "type": "number",
+          "minimum": 0
+        },
+        "values_start": {
+          "$ref": "#/$defs/Force"
+        },
+        "values_end": {
+          "$ref": "#/$defs/Force"
+        },
+        "edge": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "solid": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "face": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "number",
+        "loadcase",
+        "solid",
+        "face",
+        "edge",
+        "values_start"
+      ],
+      "unevaluatedProperties": false
+    },
+    "SolidThermalLoad": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "SolidThermalLoad"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "loadcase": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "solid": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "values": {
+          "type": "object",
+          "properties": {
+            "dt": {
+              "type": "number"
+            },
+            "dt_x": {
+              "type": "number"
+            },
+            "dt_y": {
+              "type": "number"
+            },
+            "dt_z": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        }
+      },
+      "required": [
+        "number",
+        "loadcase",
+        "solid",
+        "values"
+      ],
+      "unevaluatedProperties": false
+    },
+    "SolidStrainLoad": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "SolidStrainLoad"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "loadcase": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "solid": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "values": {
+          "type": "object",
+          "properties": {
+            "ex": {
+              "type": "number"
+            },
+            "ey": {
+              "type": "number"
+            },
+            "ez": {
+              "type": "number"
+            },
+            "gxy": {
+              "type": "number"
+            },
+            "gyz": {
+              "type": "number"
+            },
+            "gzx": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        }
+      },
+      "required": [
+        "number",
+        "loadcase",
+        "solid",
+        "values"
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}

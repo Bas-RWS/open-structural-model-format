@@ -9,6 +9,7 @@ Normative specification documents. Status labels and decision IDs refer to [`dec
 | [core-objects.md](core-objects.md) | Common object properties, UUIDs, numbering (incl. Analysis Model), Group labels, Lists | Draft |
 | [nodes.md](nodes.md) | Nodes and Simple Supports | Draft |
 | [beams.md](beams.md) | Common element properties, Beams, Beam Properties | Draft |
+| [loads.md](loads.md) | Loadcases and Loads on Nodes, Beams, Shells and Solids | Draft |
 | [materials-sections.md](materials-sections.md) | Materials, Sections and library provenance | Draft |
 | [shells-solids.md](shells-solids.md) | Shells, Shell Properties, Solids and Solid Properties | Draft |
 | [springs.md](springs.md) | Springs, Ground Springs, their Properties and Spring Curves | Draft |
