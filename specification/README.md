@@ -13,6 +13,7 @@ Normative specification documents. Status labels and decision IDs refer to [`dec
 | [loads.md](loads.md) | Loadcases and Loads on Nodes, Beams, Shells and Solids | Draft |
 | [materials-sections.md](materials-sections.md) | Materials, Sections and library provenance | Draft |
 | [shells-solids.md](shells-solids.md) | Shells, Shell Properties, Solids and Solid Properties | Draft |
+| [structural-states.md](structural-states.md) | Structural States: construction stages and variants as deltas | Draft |
 | [springs.md](springs.md) | Springs, Ground Springs, their Properties and Spring Curves | Draft |
 | [constraints-mass.md](constraints-mass.md) | Constraints and Mass | Draft |
 

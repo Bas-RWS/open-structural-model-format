@@ -1,0 +1,57 @@
+{
+  "structural_states": [
+    {
+      "id": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c00",
+      "type": "StructuralState",
+      "number": 1,
+      "name": "Steel erected on temporary support",
+      "deltas": [
+        {
+          "kind": "add",
+          "object": "4d3c2b1a-0f9e-4d8c-8b7a-6f5e4d3c2b03"
+        }
+      ]
+    },
+    {
+      "id": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01",
+      "type": "StructuralState",
+      "number": 2,
+      "name": "Slab hardened, temporary support removed",
+      "parent": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c00",
+      "deltas": [
+        {
+          "kind": "add",
+          "object": "8b7a6c5d-4e3f-4a2b-9c1d-0e2f3a4b5c01"
+        },
+        {
+          "kind": "remove",
+          "object": "4d3c2b1a-0f9e-4d8c-8b7a-6f5e4d3c2b03"
+        }
+      ]
+    },
+    {
+      "id": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c02",
+      "type": "StructuralState",
+      "number": 3,
+      "name": "Variant: stiffer bearing",
+      "parent": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01",
+      "deltas": [
+        {
+          "kind": "replace",
+          "object": "4d3c2b1a-0f9e-4d8c-8b7a-6f5e4d3c2b01",
+          "field": "spring_property",
+          "value": "5e4d3c2b-1a0f-4e9d-9c8b-7a6f5e4d3c03"
+        },
+        {
+          "kind": "change_support",
+          "object": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c01",
+          "support": {
+            "x": "fixed",
+            "y": "fixed",
+            "z": "fixed"
+          }
+        }
+      ]
+    }
+  ]
+}

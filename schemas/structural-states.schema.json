@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Bas-RWS/open-structural-model-format/schemas/structural-states.schema.json",
+  "title": "OSMF Structural States",
+  "description": "Structural States and their Deltas. See specification/structural-states.md. Rules that need the whole model (object types, existence in a State, parent cycles, conflicting deltas) are checked by validators.",
+  "type": "object",
+  "properties": {
+    "structural_states": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/StructuralState"
+      }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "AddDelta": {
+      "description": "The element exists from this State on [T3, T7].",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "add"
+        },
+        "object": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        }
+      },
+      "required": [
+        "kind",
+        "object"
+      ],
+      "additionalProperties": false
+    },
+    "RemoveDelta": {
+      "description": "The element no longer exists from this State on [T3, T7].",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "remove"
+        },
+        "object": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        }
+      },
+      "required": [
+        "kind",
+        "object"
+      ],
+      "additionalProperties": false
+    },
+    "ReplaceDelta": {
+      "description": "The reference in field points to value from this State on [T3, T10]. Which field is allowed depends on the type of object; validators check this.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "replace"
+        },
+        "object": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "field": {
+          "enum": [
+            "beam_property",
+            "shell_property",
+            "solid_property",
+            "spring_property",
+            "ground_spring_property",
+            "material",
+            "section_i",
+            "section_j"
+          ]
+        },
+        "value": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        }
+      },
+      "required": [
+        "kind",
+        "object",
+        "field",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "ChangeSupportDelta": {
+      "description": "The Node gets this Simple Support from this State on; {} makes all DOFs free [T3].",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "change_support"
+        },
+        "object": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "support": {
+          "$ref": "nodes.schema.json#/$defs/SimpleSupport"
+        }
+      },
+      "required": [
+        "kind",
+        "object",
+        "support"
+      ],
+      "additionalProperties": false
+    },
+    "Delta": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/AddDelta"
+        },
+        {
+          "$ref": "#/$defs/RemoveDelta"
+        },
+        {
+          "$ref": "#/$defs/ReplaceDelta"
+        },
+        {
+          "$ref": "#/$defs/ChangeSupportDelta"
+        }
+      ]
+    },
+    "StructuralState": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "StructuralState"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "parent": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "deltas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Delta"
+          }
+        }
+      },
+      "required": [
+        "number",
+        "deltas"
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}
