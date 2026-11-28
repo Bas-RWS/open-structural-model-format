@@ -53,7 +53,7 @@
       "number": 203,
       "name": "Bearing point to cross girder",
       "group": "G1",
-      "topology": "line_to_point",
+      "topology": "point_to_line",
       "coupling": "rigid",
       "coordinate_system": "global",
       "dofs": {

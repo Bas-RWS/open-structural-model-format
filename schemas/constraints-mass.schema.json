@@ -148,7 +148,7 @@
             {
               "properties": {
                 "topology": {
-                  "const": "line_to_point"
+                  "const": "point_to_line"
                 },
                 "source": {
                   "$ref": "#/$defs/Point"
@@ -183,7 +183,7 @@
           "enum": [
             "point_to_point",
             "line_to_line",
-            "line_to_point"
+            "point_to_line"
           ]
         },
         "coupling": {

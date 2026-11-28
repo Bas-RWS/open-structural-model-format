@@ -56,7 +56,7 @@ Entities include:
 - Beams (straight or circular arc; a Beam without Beam Property has no stiffness and serves as a mesh, load and coupling line)
 - Shells and Solids
 - Springs and Ground Springs
-- Constraints (Point-to-Point, Line-to-Line, Line-to-Point)
+- Constraints (Point-to-Point, Line-to-Line, Point-to-Line)
 - Materials and Sections
 - Beam Properties, Spring Properties, Ground Spring Properties and Spring Curves
 - Offsets and releases
