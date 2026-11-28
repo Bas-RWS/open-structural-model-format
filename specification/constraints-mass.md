@@ -16,6 +16,7 @@ A Constraint is a kinematic coupling between a source and a target [C1]. It is a
 | `coordinate_system` | enum | yes | `global` or `local` [C2] |
 | `dofs` | object | yes | *(Proposed)* Coupled DOFs; see §1.2 |
 | `source`, `target` | Point or Line | yes | The source (master) and target (slave) [C1]; see §1.1 |
+| `node_matching` | enum | no | Only for `line_to_line`: `none`, `source_from_target`, `target_from_source` or `both`. Default `source_from_target` [C9]; see §1.1 |
 
 ### 1.1 Source and target
 
@@ -25,14 +26,25 @@ A Constraint is a kinematic coupling between a source and a target [C1]. It is a
 |---|---|---|
 | `point_to_point` | Point | Point |
 | `line_to_line` | Line | Line |
-| `line_to_point` | Line | Point |
+| `line_to_point` | Point | Line [C8] |
 
 The order matters: the target follows the source [C1].
 
 Mapping:
 
 - `line_to_line`: a target node at relative position t along the target Line couples to the source point at the same t. t = 0 is at the start of each Line. Lines of different length are allowed [C6].
-- `line_to_point`: *(Proposed)* the target Node couples to the point on the source Line closest to it (orthogonal projection). If the projection falls outside the Line, the Constraint is invalid (`error`).
+- `line_to_point`: every node on the target Line couples to the single source Node [C8]. The Node is the master, so the nodes of the Line follow it. With `rigid`, the Line moves as a rigid body with the Node. No projection is involved, and the Node may lie anywhere.
+
+`node_matching` controls which nodes the Analysis Model generator adds for a `line_to_line` Constraint [C9]:
+
+| Value | Effect |
+|---|---|
+| `none` | No extra nodes. A target node whose position t has no source node is coupled to the source displacement interpolated between the neighbouring source nodes. |
+| `source_from_target` | The source Line gets a node at the position t of every target node. This is the default. |
+| `target_from_source` | The target Line gets a node at the position t of every source node. |
+| `both` | Both Lines get a node at the position t of every node of the other Line. |
+
+A Beam that gets extra nodes is split into analysis elements, numbered as in [`core-objects.md`](core-objects.md) §3.1 [O16]. A Shell edge that gets extra nodes keeps them as fixed nodes in the mesh. The Structural Model is not changed.
 
 ### 1.2 DOFs
 
@@ -49,7 +61,8 @@ Mapping:
 With `coordinate_system` = `local` [C4]:
 
 - `point_to_point`: local axes follow from the vector source → target with the Beam rule [B7]. If source and target coincide (closer than 1e-6 m), only `global` is allowed (`error`).
-- Line constraints: the axes of the source Line.
+- `line_to_line`: the axes of the source Line.
+- `line_to_point`: the axes of the target Line, because the source is a Node [C8].
 
 ### 1.4 Rules
 
@@ -76,4 +89,4 @@ Rules:
 
 ## 3. Example
 
-The [`examples/constraints-mass.example.json`](../examples/constraints-mass.example.json) file shows a rigid Point-to-Point Constraint, a Line-to-Line Constraint between a Beam and a Shell edge, and two Masses.
+The [`examples/constraints-mass.example.json`](../examples/constraints-mass.example.json) file shows a rigid Point-to-Point Constraint, a Line-to-Line Constraint between a Beam and a Shell edge with `node_matching`, a Line-to-Point Constraint from a Node to a Beam, and two Masses.
