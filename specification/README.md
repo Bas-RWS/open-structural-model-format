@@ -11,5 +11,6 @@ Normative specification documents. Status labels and decision IDs refer to [`dec
 | [beams.md](beams.md) | Common element properties, Beams, Beam Properties | Draft |
 | [materials-sections.md](materials-sections.md) | Materials, Sections and library provenance | Draft |
 | [springs.md](springs.md) | Springs, Ground Springs, their Properties and Spring Curves | Draft |
+| [constraints-mass.md](constraints-mass.md) | Constraints and Mass | Draft |
 
 Machine-readable schemas are in [`../schemas/`](../schemas/), examples in [`../examples/`](../examples/).
