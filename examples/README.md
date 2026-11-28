@@ -5,6 +5,7 @@
 | [core-objects.example.json](core-objects.example.json) | Group labels and names, elements in Groups and a dynamic List | [core.schema.json](../schemas/core.schema.json) |
 | [nodes.example.json](nodes.example.json) | Free, pinned and fixed Nodes | [nodes.schema.json](../schemas/nodes.schema.json) |
 | [beams.example.json](beams.example.json) | Straight, arc and stiffness-free Beams, tapered Beam Property | [beams.schema.json](../schemas/beams.schema.json) |
+| [loads.example.json](loads.example.json) | Loadcases with self-weight and staged self-weight, a Load of each main type | [loads.schema.json](../schemas/loads.schema.json) |
 | [materials-sections.example.json](materials-sections.example.json) | Steel and concrete Materials; library, parametric, explicit and staged composite Sections | [materials-sections.schema.json](../schemas/materials-sections.schema.json) |
 | [shells-solids.example.json](shells-solids.example.json) | Slab with opening and arc edge, cylindrical wall, thickness field, block Solid | [shells-solids.schema.json](../schemas/shells-solids.schema.json) |
 | [springs.example.json](springs.example.json) | Zero-length bearing, angled Ground Spring, Properties and a Spring Curve | [springs.schema.json](../schemas/springs.schema.json) |

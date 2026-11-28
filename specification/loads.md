@@ -1,0 +1,134 @@
+# OSMF Loadcases and Loads
+
+**Status:** Draft. All rules restate Agreed decisions from [`decisions.md`](decisions.md). The decision IDs are given in brackets. Items marked *(Proposed)* are not yet approved.
+
+Machine-readable schema: [`schemas/loads.schema.json`](../schemas/loads.schema.json).
+
+This document defines the Loadcase and the Loads that act directly on Nodes, Beams, Shells and Solids. Free Loads and the Grid Plane have their own document.
+
+## 1. Loadcase
+
+A Loadcase is a source of load, such as dead load, traffic or temperature [L1]. It has the common object properties of [`core-objects.md`](core-objects.md) §1 and a `number` in its own sequence [O3]. It does not belong to a Group [O12].
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id`, `type` = `"Loadcase"`, `number`, `name`, `extensions` | | | See [`core-objects.md`](core-objects.md) §1. |
+| `category` | enum | yes | `permanent`, `prestress`, `variable`, `accidental` or `seismic` [L13] |
+| `self_weight_factor` | number | no, default 0 | Factor on the self-weight [L11]; see §1.1 |
+| `self_weight_state` | UUID → Structural State | no | Restricts the self-weight to what becomes active in that State [L12]; see §1.1 |
+
+Code-specific data, such as combination factors or a finer kind of action (traffic, wind, snow), belongs in a code extension, for example `extensions.eurocode` [L13].
+
+### 1.1 Self-weight
+
+- The self-weight is ρ·g per unit volume, from the Material density and the project gravity vector [M3, U4]. It acts in the direction of gravity.
+- With `self_weight_factor` = f, the Loadcase contains f times the self-weight of every active element. Elements without stiffness (a Beam without Beam Property) have no self-weight [B4]. Inactive elements are skipped [E1].
+- The `mass_factor` of a Shell Property or Solid Property does not change the self-weight. *(Proposed)*
+- With `self_weight_state`, only the self-weight of what becomes active in that State is included: elements added in that State, and parts and bars of a geometry Section whose `active_from` is that State [L12, M15, T3]. This prevents the self-weight of earlier stages from being counted twice when stages are added up.
+- `self_weight_state` without a `self_weight_factor` other than 0 is ignored with a `warning`.
+- The weight of wet concrete that does not yet add stiffness is an ordinary Load [L12].
+
+## 2. Common Load properties
+
+Every Load has the common object properties and a `number` in the sequence of its Load type [O15]. It does not belong to a Group [O12].
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id`, `type`, `number`, `name`, `extensions` | | | See [`core-objects.md`](core-objects.md) §1. |
+| `loadcase` | UUID → Loadcase | yes | [L1] |
+
+Rules:
+
+- Several Loads of the same type on the same object and Loadcase are allowed. They add up [L2].
+- A Load on an inactive element is skipped with a `warning` [E1].
+- *(Proposed)* Load components are stored in an object with one key per component. A missing key means 0. At least one component MUST be non-zero (`warning` otherwise).
+
+### 2.1 Components
+
+| Object | Keys | Units |
+|---|---|---|
+| Force and moment | `fx`, `fy`, `fz`, `mx`, `my`, `mz` | N and N·m; per m for line loads |
+| Force | `fx`, `fy`, `fz` | N/m for line loads, N/m² for area loads, N/m³ for body loads |
+| Temperature | `dt` (K), `dt_x`, `dt_y`, `dt_z` (K/m) | [L15] |
+| Strain | `ex`, `ey`, `ez`, `gxy`, `gyz`, `gzx` | – |
+
+`dt` is a uniform temperature change. `dt_x`, `dt_y` and `dt_z` are temperature gradients along the local x, y and z axes, in K/m. A code value given as a difference between two faces is converted by dividing it by the distance between those faces [L15].
+
+### 2.2 Coordinate system
+
+`coordinate_system` is `global` or `local` where the table in §3 allows it. Local means the local axes of the loaded element [L2, L3, L4]. Solids have no local axes, so Solid Loads are always global [V4].
+
+### 2.3 Positions along a Beam or an edge
+
+Beam Line, Beam Point and Edge Loads have [L14]:
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `positions` | enum | no, default `relative` | `relative`: 0 to 1 of the length. `absolute`: distance in m from the start. |
+
+Positions on a Beam are measured from Node I, along the arc for an arc [B9]. Positions on an edge are measured from corner k of edge k [L7]. A position outside the Beam or the edge is invalid (`error`).
+
+## 3. Load types
+
+| Type | On | Content | `coordinate_system` |
+|---|---|---|---|
+| `NodeLoad` | `node` | Force and moment | *(Proposed)* `global` only, because a Node has no local axes [N1] |
+| `BeamLineLoad` | `beam` | §3.1 | `global` or `local` |
+| `BeamPointLoad` | `beam` | `position`, Force and moment `values` | `global` or `local` |
+| `BeamThermalLoad` | `beam` | `dt`, `dt_y`, `dt_z` | local |
+| `ShellFaceLoad` | `shell` | §3.2 | `global` or `local` |
+| `ShellEdgeLoad` | `shell`, `edge` | §3.3 | `global` or `local` |
+| `ShellThermalLoad` | `shell` | `dt`, `dt_x`, `dt_y`, `dt_z` | local |
+| `SolidBodyLoad` | `solid` | Force `values` per volume, uniform | global |
+| `SolidSurfaceLoad` | `solid`, `face` | As §3.2 on face `face` | global |
+| `SolidEdgeLoad` | `solid`, `face`, `edge` | As §3.3 [V7] | global |
+| `SolidThermalLoad` | `solid` | `dt`, `dt_x`, `dt_y`, `dt_z` | global |
+| `SolidStrainLoad` | `solid` | Strain `values` | global |
+
+Buoyancy and rotary loads on Solids are outside the core [L5].
+
+### 3.1 Beam Line Load
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `coordinate_system` | enum | yes | `global` or `local` |
+| `positions` | enum | no | §2.3 |
+| `start`, `end` | number | no | Start and end position. Default 0 and the full length. `start` < `end`. |
+| `values_start` | Force and moment | yes | Values per m at `start` [L3] |
+| `values_end` | Force and moment | no | Values per m at `end`. Default equal to `values_start`. |
+| `projection` | enum | no, default `true_length` | *(Proposed)* For `global`: `true_length` or `projected` onto the plane normal to the load direction, as [L8] for face loads |
+
+Values vary linearly between `start` and `end` [L3]. *(Proposed)* The line load may contain distributed moments `mx`, `my` and `mz` in N·m/m.
+
+### 3.2 Face load distribution
+
+A Shell Face Load and a Solid Surface Load have:
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `coordinate_system` | enum | yes for Shells | `global` or `local` |
+| `area` | enum | no, default `true` | For `global`: `true` or `projected` area [L8] |
+| `distribution` | enum | yes | `uniform`, `corners` or `field` [L10] |
+| `values` | Force | for `uniform` | Values per m² |
+| `corner_values` | array of Force | for `corners` | One item per corner, in the order of the outline [L6] |
+| `field` | array of 3 Field Points | for `field` | Each `{ "point": [x, y, z], "values": Force }` [L10] |
+
+Rules [L6, L10]:
+
+- `corners` is allowed only on a Shell outline or Solid face with 3 or 4 corners (`error` otherwise). A triangle interpolates linearly, a quadrilateral bilinearly.
+- `field` is allowed on any Shell or face. The values are the linear field through the three points, evaluated at the projection of each point onto the plane of the three points. The three points MUST NOT be collinear within 1e-6 m (`error`) [F10].
+- Openings carry no load.
+
+### 3.3 Edge load
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `edge` | integer ≥ 1 | yes | Edge number [H14] |
+| `coordinate_system` | enum | yes for Shells | `global` or `local` |
+| `positions`, `start`, `end` | | no | §2.3 and §3.1. Default the full edge [L7]. |
+| `values_start` | Force | yes | Values per m at `start` |
+| `values_end` | Force | no | Default equal to `values_start` |
+
+## 4. Example
+
+The [`examples/loads.example.json`](../examples/loads.example.json) file shows four Loadcases (self-weight with wet concrete, staged self-weight of the slab, traffic and temperature) and a Load of each main type.

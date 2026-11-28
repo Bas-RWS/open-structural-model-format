@@ -182,10 +182,16 @@ an earlier one, the entry states what it replaces.
 | L3 | Beam loads: Line (start/end from Node I, linear interpolation), Point (six components), Thermal (ΔT, ΔT-y, ΔT-z). | Agreed |
 | L4 | Shell loads (exactly three): Face, Edge, Thermal (ΔT, ΔT-x, ΔT-y, ΔT-z). | Agreed |
 | L5 | Solid loads (exactly five): Body, Surface, Edge, Thermal, Strain. Buoyancy and Rotary excluded from core. | Agreed |
-| L6 | Shell corner order is counter-clockwise seen from local +z; corner values follow that order. Triangle: linear; quadrilateral: bilinear (isoparametric). *Shells with more than four corners (H1) are settled with the Loads.* | Agreed |
+| L6 | Shell corner order is counter-clockwise seen from local +z; corner values follow that order. Triangle: linear; quadrilateral: bilinear (isoparametric). *Refined by L10: corner values only for 3 or 4 corners; otherwise a linear field.* | Agreed |
 | L7 | Edge k runs from corner k to corner k+1 (last edge back to corner 1); start value and positions are measured from corner k. | Agreed |
 | L8 | Global face loads act on the true area (default) or the projected area. | Agreed |
 | L9 | Solids: the specification fixes face and edge numbering per shape (tetrahedron, wedge, hexahedron), with the same rules. *Refined by V2: faces are numbered in the order of the Solid's face list.* | Agreed |
+| L10 | A varying face load uses corner values only on a Shell outline or Solid face with 3 or 4 corners (L6). Any Shell or face may instead use a linear field with values at three global points, as the Shell `thickness_field` (H7). | Agreed |
+| L11 | Self-weight is switched on per Loadcase with `self_weight_factor` (default 0); it acts on all active elements in the direction of the project gravity. | Agreed |
+| L12 | An optional `self_weight_state` on the Loadcase restricts the self-weight to what becomes active in that Structural State: added elements and Section parts and bars with that `active_from`. Wet concrete without stiffness is an ordinary load. | Agreed |
+| L13 | A Loadcase has a required `category`: `permanent`, `prestress`, `variable`, `accidental` or `seismic`. Finer kinds and code factors belong in a code extension. | Agreed |
+| L14 | Positions along a Beam or an edge are `relative` (0–1, default) or `absolute` (m), chosen per Load. | Agreed |
+| L15 | Temperature `dt` is uniform in K; `dt_x`, `dt_y` and `dt_z` are gradients in K/m along the axes, for Beams, Shells and Solids. | Agreed |
 
 ## 12. Free Loads and Grid Plane
 
