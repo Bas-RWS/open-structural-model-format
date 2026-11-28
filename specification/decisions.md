@@ -224,9 +224,14 @@ an earlier one, the entry states what it replaces.
 |---|----------|--------|
 | T1 | Structural State represents cumulative deltas to the base Structural Model and lives in the Structural Model domain. The base model is implicit State 0. | Agreed |
 | T2 | A State has an optional single parent, forming a tree (sequential stages and parallel variants). Its content is the ancestors' deltas plus its own; the youngest wins on conflict. | Agreed |
-| T3 | Base delta types: Add (object exists from this State), Remove, Replace reference (Property, Material or Section), Change support (Simple Support DOFs). | Agreed |
+| T3 | Base delta types: Add (object exists from this State), Remove, Replace reference (Property, Material or Section), Change support (Simple Support DOFs). *Refined by T7 and T10.* | Agreed |
 | T4 | Moving Nodes is not a base delta (possible future extension). Stress history (lock-in, creep between stages) belongs to the analysis type, not the State. | Agreed |
 | T5 | Invalid (reported): a delta on an object that does not exist in that State; conflicting deltas within one State. | Agreed |
+| T6 | A State is stored as `StructuralState` with an optional `parent` and an array `deltas`. Each Delta has `kind` (`add`, `remove`, `replace`, `change_support`) and `object`; `replace` adds `field` and `value`, `change_support` adds `support`. | Agreed |
+| T7 | `add` and `remove` act on elements only (Beam, Shell, Solid, Spring, Ground Spring, Constraint). Nodes are never added or removed. *Refines T3.* | Agreed |
+| T8 | A Node is active in a State when at least one active element in that State uses it. An inactive Node is ignored with its Simple Support, Node Loads and Mass. | Agreed |
+| T9 | A Load or Mass on an object that does not exist or is not active in the State is skipped with an `info`, not a `warning`. | Agreed |
+| T10 | `replace` is allowed only on reference fields: Beam `beam_property`, Shell `shell_property`, Solid `solid_property`, Spring `spring_property`, Ground Spring `ground_spring_property`, Beam Property `material`, `section_i`, `section_j`, Shell and Solid Property `material`. The new value has the same type as the old. *Refines T3.* | Agreed |
 
 ## 14. Calculations: Tasks, Cases, Combinations
 

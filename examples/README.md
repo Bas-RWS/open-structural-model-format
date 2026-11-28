@@ -9,5 +9,6 @@
 | [loads.example.json](loads.example.json) | Loadcases with self-weight and staged self-weight, a Load of each main type | [loads.schema.json](../schemas/loads.schema.json) |
 | [materials-sections.example.json](materials-sections.example.json) | Steel and concrete Materials; library, parametric, explicit and staged composite Sections | [materials-sections.schema.json](../schemas/materials-sections.schema.json) |
 | [shells-solids.example.json](shells-solids.example.json) | Slab with opening and arc edge, cylindrical wall, thickness field, block Solid | [shells-solids.schema.json](../schemas/shells-solids.schema.json) |
+| [structural-states.example.json](structural-states.example.json) | Three bridge stages: temporary support, slab added and support removed, variant with stiffer bearing | [structural-states.schema.json](../schemas/structural-states.schema.json) |
 | [springs.example.json](springs.example.json) | Zero-length bearing, angled Ground Spring, Properties and a Spring Curve | [springs.schema.json](../schemas/springs.schema.json) |
 | [constraints-mass.example.json](constraints-mass.example.json) | Rigid link, Beam-to-Shell-edge coupling, node and Beam Mass | [constraints-mass.schema.json](../schemas/constraints-mass.schema.json) |
