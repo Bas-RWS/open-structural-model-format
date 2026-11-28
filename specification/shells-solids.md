@@ -1,6 +1,6 @@
 # OSMF Shells and Solids
 
-**Status:** Draft. All rules restate Agreed decisions from [`decisions.md`](decisions.md). The decision IDs are given in brackets. Items marked *(Proposed)* are not yet approved.
+**Status:** Draft. All rules restate Agreed decisions from [`decisions.md`](decisions.md). The decision IDs are given in brackets.
 
 Machine-readable schema: [`schemas/shells-solids.schema.json`](../schemas/shells-solids.schema.json).
 
@@ -10,7 +10,7 @@ A Shell or a Solid in the Structural Model describes an area or a volume, not a 
 
 ## 1. Loop
 
-A Loop is a closed chain of Nodes. It is used for the outline and openings of a Shell and for the faces of a Solid. *(Proposed)*
+A Loop is a closed chain of Nodes. It is used for the outline and openings of a Shell and for the faces of a Solid [H13].
 
 | Key | Type | Required | Description |
 |---|---|---|---|
@@ -64,7 +64,7 @@ Rules:
 Rules:
 
 - Openings MUST lie inside the outline and MUST NOT overlap each other (`error`).
-- Edge numbers of the outline run from 1 to n. *(Proposed)* Edges of the openings continue the numbering, in the order of `openings`. A Constraint or a Load refers to an edge by this number [C5, L7].
+- Edge numbers of the outline run from 1 to n. Edges of the openings continue the numbering, in the order of `openings` [H14]. *Example:* a quadrilateral with one quadrilateral opening has outline edges 1–4 and opening edges 5–8. A Constraint or a Load refers to an edge by this number [C5, L7].
 
 ### 3.1 Local axes
 
@@ -150,7 +150,7 @@ A Face is a Loop with two optional keys [V1]:
 | Key | Type | Description |
 |---|---|---|
 | `nodes`, `edges` | | See §1. |
-| `openings` | array of Loop | *(Proposed)* Openings in the face, for example where a hole passes through the Solid |
+| `openings` | array of Loop | Openings in the face, for example where a hole passes through the Solid [V6] |
 | `surface` | Surface | Default `{ "kind": "plane" }`; see §2 |
 
 Rules [V2]:
@@ -158,8 +158,8 @@ Rules [V2]:
 - The faces MUST form a closed volume: every edge belongs to exactly two faces (`error`).
 - The volume MUST NOT intersect itself (`error`).
 - The direction of a face is free. Readers derive the outward normal from the closed volume.
-- Face k is the k-th item of `faces`. Edges of a face are numbered as in §1. This replaces the numbering per shape of [L9].
-- *(Proposed)* A Load refers to a Solid edge as face number plus edge number.
+- Face k is the k-th item of `faces`. Edges of a face are numbered as in §1, and edges of its openings continue the numbering as for a Shell [V6, H14]. This replaces the numbering per shape of [L9].
+- A Solid edge is referenced as face number plus edge number [V7]. Every edge belongs to two faces, so it has two valid references; both identify the same edge.
 
 ### 6.1 Local axes
 

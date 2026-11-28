@@ -272,6 +272,8 @@ an earlier one, the entry states what it replaces.
 | H10 | Local x of a Shell is Global X projected onto the tangent plane, with Global Y as fallback (tolerance 1e-6); an optional `x_direction` on the Shell replaces Global X. On a curved surface the rule applies at each point. | Agreed |
 | H11 | A Shell may have an optional `mesh` with `max_size` (m) and `max_angle` (degrees). The element shape and formulation are project-wide settings of Analysis Model generation, not per Shell. | Agreed |
 | H12 | Every Node and Beam within 1e-6 m in or on a Shell is included in its mesh automatically. | Agreed |
+| H13 | A Loop `{ nodes, edges }` (edges optional, one item per edge with an optional `arc_point`) is the building block for Shell outlines, Shell openings and Solid faces. | Agreed |
+| H14 | Edge numbers of openings continue after the outline, in the order of the openings, so an edge reference stays a single number (C5, L7). | Agreed |
 
 ## 18. Solids
 
@@ -282,3 +284,5 @@ an earlier one, the entry states what it replaces.
 | V3 | A shared Solid Property holds `material` and optional `stiffness_factor` and `mass_factor`, default 1. The solid element type is a meshing setting. | Agreed |
 | V4 | A Solid has no local axes; loads and results use the global axes. Orthotropic materials with material axes are a planned additive extension. | Agreed |
 | V5 | Solid meshing follows the Shell rules: optional `mesh` with `max_size` and `max_angle`; Nodes, Beams and Shells within 1e-6 m in or on the Solid are included automatically. | Agreed |
+| V6 | Faces of a Solid may have openings; their edge numbers continue as for a Shell (H14). | Agreed |
+| V7 | A Solid edge is referenced as face number plus edge number. Both faces that share the edge give a valid reference to the same edge. | Agreed |
