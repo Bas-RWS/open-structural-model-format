@@ -2,23 +2,17 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Bas-RWS/open-structural-model-format/schemas/analysis-model.schema.json",
   "title": "OSMF Analysis Model",
-  "description": "One Analysis Model file (analysis/<UUID>.json). See specification/analysis-model.md. Unit vectors, property types, State activity and references are checked by validators.",
+  "description": "One Analysis Model file (analysis/<UUID>.json). See specification/analysis-model.md. Nodes and elements are tables (§1.1). Unit vectors, property types, State activity and references are checked by validators.",
   "type": "object",
   "properties": {
     "analysis_model": {
       "$ref": "#/$defs/AnalysisModel"
     },
     "analysis_nodes": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/AnalysisNode"
-      }
+      "$ref": "#/$defs/AnalysisNodeTable"
     },
     "analysis_elements": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/AnalysisElement"
-      }
+      "$ref": "#/$defs/AnalysisElementTable"
     },
     "analysis_couplings": {
       "type": "array",
@@ -219,20 +213,105 @@
       ],
       "unevaluatedProperties": false
     },
-    "AnalysisNode": {
-      "allOf": [
-        {
-          "$ref": "core.schema.json#/$defs/ObjectBase"
-        }
-      ],
+    "AnalysisNodeTable": {
+      "description": "The analysis nodes as a table: one array (column) per property, all as long as id. Row k is made of entry k of each column; null means the row does not have the property. Rows are checked against AnalysisNode by validators [G16].",
+      "type": "object",
       "properties": {
-        "id": true,
-        "type": {
-          "const": "AnalysisNode"
+        "id": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AnalysisNode/properties/id"
+          }
         },
-        "number": true,
-        "name": true,
-        "extensions": true,
+        "number": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AnalysisNode/properties/number"
+          }
+        },
+        "name": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AnalysisNode/properties/name"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "extensions": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AnalysisNode/properties/extensions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "position": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AnalysisNode/properties/position"
+          }
+        },
+        "support": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AnalysisNode/properties/support"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "source": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AnalysisNode/properties/source"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "id",
+        "number",
+        "position"
+      ],
+      "additionalProperties": {
+        "type": "array"
+      }
+    },
+    "AnalysisNode": {
+      "description": "One row of the analysis node table, written out as an object, with type AnalysisNode implied. Validators check every row against this definition [G16].",
+      "properties": {
+        "id": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "number": {
+          "$ref": "core.schema.json#/$defs/ObjectNumber"
+        },
+        "name": {
+          "$ref": "core.schema.json#/$defs/Name"
+        },
+        "extensions": {
+          "$ref": "core.schema.json#/$defs/Extensions"
+        },
         "position": {
           "type": "array",
           "items": {
@@ -249,16 +328,210 @@
         }
       },
       "required": [
+        "id",
         "number",
         "position"
       ],
       "unevaluatedProperties": false
     },
-    "AnalysisElement": {
-      "allOf": [
-        {
-          "$ref": "core.schema.json#/$defs/ObjectBase"
+    "AnalysisElementTable": {
+      "description": "The analysis elements as a table: one array (column) per property, all as long as id. Row k is made of entry k of each column; null means the row does not have the property. Rows are checked against AnalysisElement by validators [G16].",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AnalysisElement/properties/id"
+          }
         },
+        "number": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AnalysisElement/properties/number"
+          }
+        },
+        "name": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AnalysisElement/properties/name"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "extensions": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AnalysisElement/properties/extensions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "shape": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AnalysisElement/properties/shape"
+          }
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AnalysisElement/properties/nodes"
+          }
+        },
+        "property": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AnalysisElement/properties/property"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "dofs": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AnalysisElement/properties/dofs"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "factor": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AnalysisElement/properties/factor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "x_axis": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AnalysisElement/properties/x_axis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "y_axis": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AnalysisElement/properties/y_axis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "source": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AnalysisElement/properties/source"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "positions": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AnalysisElement/properties/positions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "releases_i": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AnalysisElement/properties/releases_i"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "releases_j": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AnalysisElement/properties/releases_j"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "thickness": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AnalysisElement/properties/thickness"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "id",
+        "number",
+        "shape",
+        "nodes"
+      ],
+      "additionalProperties": {
+        "type": "array"
+      }
+    },
+    "AnalysisElement": {
+      "description": "One row of the analysis element table, written out as an object, with type AnalysisElement implied. Validators check every row against this definition [G16].",
+      "allOf": [
         {
           "if": {
             "properties": {
@@ -774,13 +1047,18 @@
         }
       ],
       "properties": {
-        "id": true,
-        "type": {
-          "const": "AnalysisElement"
+        "id": {
+          "$ref": "core.schema.json#/$defs/Uuid"
         },
-        "number": true,
-        "name": true,
-        "extensions": true,
+        "number": {
+          "$ref": "core.schema.json#/$defs/ObjectNumber"
+        },
+        "name": {
+          "$ref": "core.schema.json#/$defs/Name"
+        },
+        "extensions": {
+          "$ref": "core.schema.json#/$defs/Extensions"
+        },
         "shape": {
           "enum": [
             "beam2",
@@ -801,9 +1079,11 @@
           ]
         },
         "nodes": {
+          "description": "Row numbers in analysis_nodes of the same file, counted from 0 [G16].",
           "type": "array",
           "items": {
-            "$ref": "core.schema.json#/$defs/Uuid"
+            "type": "integer",
+            "minimum": 0
           },
           "uniqueItems": true
         },
@@ -886,6 +1166,7 @@
         }
       },
       "required": [
+        "id",
         "number",
         "shape",
         "nodes"

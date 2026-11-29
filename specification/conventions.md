@@ -75,7 +75,7 @@ An optional preferred-units setting in the Project Core MAY record display prefe
 ## 7. Identity and references
 
 - Every object has a UUID, and every reference to another object uses that UUID [O1]. The format is given in [`core-objects.md`](core-objects.md) §2.
-- The Group label is the only reference that is not a UUID, because a Group is not an object [O12].
+- There are two references that are not a UUID: the Group label, because a Group is not an object [O12], and the nodes of an analysis element, which are row numbers in the node table of the same Analysis Model file [G16].
 - A reference MUST point to an object of the type the field allows. A reference to a missing object, or to an object of the wrong type, makes the file invalid.
 
 ## 8. Validation and reporting

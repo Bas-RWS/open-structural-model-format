@@ -40,7 +40,7 @@ an earlier one, the entry states what it replaces.
 
 | # | Decision | Status |
 |---|----------|--------|
-| O1 | Objects have a UUID, an object number where appropriate, an optional name and explicit references. The UUID is the identity; references always use the UUID. | Agreed |
+| O1 | Objects have a UUID, an object number where appropriate, an optional name and explicit references. The UUID is the identity; references always use the UUID. *Exception: the nodes of an analysis element (G16).* | Agreed |
 | O2 | Object numbers are positive integers with no encoded meaning; gaps are allowed. | Agreed |
 | O3 | Beam, Shell, Solid, Spring, Ground Spring and Constraint share **one element number sequence** (e.g. Beam 3 and Shell 3 cannot coexist). Other object types (Node, Material, Section, Properties, Mass, Loads, …) each have their own sequence. | Agreed |
 | O4 | Shared definitions (Materials, Sections, Properties) are separate objects referenced by instances. | Agreed |
@@ -52,7 +52,7 @@ an earlier one, the entry states what it replaces.
 | O10 | Lists do not affect Group membership or object properties. An object may be in multiple Lists. | Agreed |
 | O11 | Every object has a required `type` field with its type name in PascalCase. | Agreed |
 | O12 | A Group is a label on an element (`group: "G1_2"`), not an object. Only elements (Beam, Shell, Solid, Spring, Ground Spring, Constraint) have a Group; Nodes, Mass, shared definitions, Loads and Lists do not. The hierarchy follows from the label. Without user Groups, writers use `G1`. Group names are kept in a separate table (label → name). Lists and Group copies [O6] use the label. *Refines O6, O7 and O8.* | Agreed |
-| O13 | Writers generate UUID version 4 or 7; readers accept any version. | Agreed |
+| O13 | Writers generate UUID version 4 or 7; readers accept any version. *Refined by O21.* | Agreed |
 | O14 | `number` is required for every type with a number sequence. Analysis Model objects have their own sequences per Analysis Model. | Agreed |
 | O15 | Each Load type has its own number sequence (Node Load, Beam Line Load, …). | Agreed |
 | O16 | Analysis Model generation keeps numbers: an analysis node for a Structural Model Node takes over its number, and an analysis element that corresponds one-to-one to an element takes over its number. Nodes and elements created by meshing or splitting get numbers above the highest Structural Model number. | Agreed |
@@ -60,6 +60,7 @@ an earlier one, the entry states what it replaces.
 | O18 | A Property term may also reference a Material or Section; it selects objects that use it directly or through their Property. | Agreed |
 | O19 | List resolution does not depend on term order: union of includes minus union of excludes, so an exclude always wins. | Agreed |
 | O20 | Group names are stored in an optional map `group_names` in the Project Core, from label to name. A label without a name is allowed; a name of an unused label may be kept. | Agreed |
+| O21 | Writers should generate UUID version 7, because consecutive time-ordered UUIDs compress better; version 4 stays allowed and readers accept any version. *Refines O13.* | Agreed |
 
 ## 4. Nodes and supports
 
@@ -290,10 +291,15 @@ an earlier one, the entry states what it replaces.
 | P7 | Solid: σx, σy, σz, τxy, τyz, τzx; σ1–σ3; Von Mises; τmax; strains εx, εy, εz, γxy, γyz, γzx. Plastic strain, energy and damage via extension. | Agreed |
 | P8 | The description of results is stored only in the `.smr` file, as attributes per dataset; the manifest records which Case is in which file (G4a). The JSON holds no result objects. | Agreed |
 | P9 | Result quantities and components have short names: `node_displacement` (`ux`…`rz`), `node_reaction` (`fx`…`mz`), `beam_force` (`n vy vz mt my mz`), `beam_section` (`sx ex epl`), `spring_force`, `spring_deformation` (`dx`…`rz`), `shell_force` (`nx ny nxy mx my mxy qx qy`), `shell_stress` (`sx sy txy s1 s2 von_mises`), `solid_stress` (`sx`…`tzx s1 s2 s3 von_mises tmax`), `solid_strain` (`ex`…`gzx`). | Agreed |
-| P10 | Extremes store, for the maximum and minimum of each component, all components of the governing situation, with the situation in a `configurations` table. A Combination without choices is stored as a Case. *Refines G4.* | Agreed |
+| P10 | Extremes store, for the maximum and minimum of each component, all components of the governing situation, with the situation in a `configurations` table. A Combination without choices is stored as a Case. *Refines G4.* *Refined by P15, P16.* | Agreed |
 | P11 | An entity without a value in a result dataset has NaN and is reported with a `warning`. | Agreed |
 | P12 | Shell layer positions are relative through the thickness: −1 at the bottom face, +1 at the top face. | Agreed |
 | P13 | The `configurations` table of an extreme is a one-dimensional array of JSON text; each row describes one governing situation (Case and sub-index, or the factors and mode choices of a Combination). | Agreed |
+| P14 | Result datasets are float32 by default; a writer may use float64 per dataset and readers accept both. Every dataset is chunked with the shuffle filter and gzip. `governing` is a 32-bit integer. *Refines G4.* | Agreed |
+| P15 | A plain Combination (no ranges, `either`, Scaled Modes or response spectrum Case) is never stored in a `.smr`; a reader computes it by superposition of the Case results. *Replaces the second sentence of P10.* | Agreed |
+| P16 | Envelopes, Combinations with choices and Scaled Modes store only the maximum and minimum and `governing`, no accompanying values; a reader finds those from the governing situation in the Case results, also across quantities. *Refines P10.* | Agreed |
+| P17 | In a Case, `beam_section` and `beam_force` have the same Beam positions. | Agreed |
+| P18 | `shell_stress` is not stored in a Case where it follows from `shell_force` for every shell element: no response spectrum, no material nonlinearity, no Plate Stiffness and no thermal profile. A reader computes σ = n/t + 6ζm/t² at layer ζ. `shell_force` is about the middle surface of the plate after alignment and offset; a positive `mx` gives tension at +z. | Agreed |
 
 ## 16. Files, serialization and versioning
 
@@ -302,7 +308,7 @@ an earlier one, the entry states what it replaces.
 | G1 | Project package: ZIP with extension **`.smf`**. Contents: `manifest.json` (format version, project UUID, domains, file index with checksums, external references), `project.json` (Project Core), `geometry/`, `structural/`, `analysis/`, `calculations/`, `relationships/`, `extensions/<namespace>/`. No `libraries/` folder. | Agreed |
 | G2 | The Analysis Model mesh is always stored inside the package. | Agreed |
 | G3 | Results: HDF5 files with extension **`.smr`**, stored next to the package and referenced by relative path and checksum in the manifest. Layout outline: one group per Case, one dataset per quantity, attributes referencing OSMF UUIDs. | Agreed |
-| G4 | `.smr` layout: root attributes (format version, project UUID, file UUID, generator, creation date); one entity list per Analysis Model, stored once per file with UUIDs as 36-character text; `cases/<case-UUID>/` with attributes (label, Task, Analysis Model and State UUIDs, analysis type), sub-index groups `1/`, `2/`, … only when sub-results exist, then one group per quantity holding optional `positions` (Beam positions, section points or layer positions) and `values` (entities × [positions] × components, float64, chunked and compressed) with component, unit, coordinate system and location type attributes; `envelopes/<UUID>/<quantity>/` with `values` (max and min) and `governing` (Case and sub-index). | Agreed |
+| G4 | `.smr` layout: root attributes (format version, project UUID, file UUID, generator, creation date); one entity list per Analysis Model, stored once per file with UUIDs as 36-character text; `cases/<case-UUID>/` with attributes (label, Task, Analysis Model and State UUIDs, analysis type), sub-index groups `1/`, `2/`, … only when sub-results exist, then one group per quantity holding optional `positions` (Beam positions, section points or layer positions) and `values` (entities × [positions] × components, float64, chunked and compressed) with component, unit, coordinate system and location type attributes; `envelopes/<UUID>/<quantity>/` with `values` (max and min) and `governing` (Case and sub-index). *Refined by P14, P16.* | Agreed |
 | G4a | By default one `.smr` file per Analysis Task; Combinations and Envelopes may use their own file. The manifest records which Case is in which file. *Any other distribution is allowed (G12).* | Agreed |
 | G5 | Serialization inside the package is JSON (UTF-8), one or more files per domain listed in the manifest; numbers are double precision. Binary mesh tables may be added in a later minor version if needed. *Refined by G13.* | Agreed |
 | G6 | JSON Schema (2020-12) per domain in `schemas/`; schema and specification text are normative together. | Agreed |
@@ -312,8 +318,10 @@ an earlier one, the entry states what it replaces.
 | G10 | Extension namespace names match `[a-z][a-z0-9_]*`. | Agreed |
 | G11 | Validation findings have severity `error`, `warning` or `info`, and should carry a stable message code, the UUIDs involved and a human-readable text. | Agreed |
 | G12 | The manifest holds `format_version`, `project`, `generator`, `created`, `files` (path, domain, SHA-256), `external` (path, kind, SHA-256 and, for results, the Cases in the file) and `extensions` (version, required). Cases may be distributed over `.smr` files in any way, including several Tasks in one file; each is in at most one file. A wrong checksum or a missing external file gives a `warning`. | Agreed |
-| G13 | Each domain has exactly one JSON file (`structural/model.json`, `calculations/calculations.json`, …); the Analysis Model domain has one file per Analysis Model. A domain file holds one array per object type. *Refines G5.* | Agreed |
+| G13 | Each domain has exactly one JSON file (`structural/model.json`, `calculations/calculations.json`, …); the Analysis Model domain has one file per Analysis Model. A domain file holds one array per object type. *Refines G5.* *Refined by G16.* | Agreed |
 | G14 | The Project Core may hold a `georeference`: EPSG code, optional vertical EPSG code, the position of the local origin and a rotation about Z from east. Calculation stays in local coordinates. | Agreed |
+| G15 | Every file in the `.smf` ZIP is compressed with Deflate. Writers should write compact JSON without indentation; readers accept any whitespace. | Agreed |
+| G16 | In an Analysis Model file, `analysis_nodes` and `analysis_elements` are tables: one array (column) per property, row *k* made of entry *k* of each column, no `type` column, `null` for a property a row does not have. The `nodes` of an analysis element are 0-based row numbers in `analysis_nodes` of the same file, not UUIDs; all other references stay UUIDs. Couplings, masses and Loads stay arrays of objects. *Refines G13, exception to O1.* | Agreed |
 
 ## 17. Shells
 
