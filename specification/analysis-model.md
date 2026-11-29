@@ -49,10 +49,12 @@ An analysis node without `source` was created by meshing. It gets a number above
 | `shape` | enum | yes | §4.1 [AM3] |
 | `nodes` | array of UUID → Analysis node | yes | In the order of §4.1 [AM3] |
 | `property` | UUID | depends | The Beam, Shell, Solid, Spring or Ground Spring Property, §4.2 [AM2] |
+| `dofs` | object | no | Only `spring2`: one DOF Behaviour per local DOF (`x` … `zz`, missing is `free`), in place of `property`, for a spring from a Beam release or a Constraint; §4.3 [B24, C12] |
+| `factor` | number > 0 | no, default 1 | Only `spring2` and `ground_spring1`: multiplies `k`, yield and curve forces; the length or area that the node carries of a spring per m or per m²; §4.3 [N10, C12] |
 | `x_axis`, `y_axis` | array of 3 numbers | for elements with local axes | Unit vectors of local x and y in global axes. Local z = x × y [AM4]. |
-| `source` | UUID → element | no | The Beam, Shell, Solid, Spring or Ground Spring it was generated from [AM1] |
+| `source` | UUID → element | no | The Beam, Shell, Solid, Spring, Ground Spring or Constraint it was generated from [AM1] |
 | `positions` | array of 2 numbers | no | Only `beam2`: relative start and end position along the source Beam, 0 to 1 [AM8] |
-| `releases_i`, `releases_j` | Release | no | Only `beam2`: as [`beams.md`](beams.md) §3.3, at the ends that coincide with the source Beam ends [AM8] |
+| `releases_i`, `releases_j` | Release | no | Only `beam2`: as [`beams.md`](beams.md) §3.3, at the ends that coincide with the source Beam ends [AM8]. Only `connected` and `released`; a DOF Behaviour becomes a `spring2`, §4.3 [B24]. |
 | `thickness` | array of numbers | no | Only shell shapes: thickness in m at each node, evaluated from the Thickness Field [H7, AM9] |
 
 ### 4.1 Shapes
@@ -80,6 +82,19 @@ A wrong number of nodes for the shape is invalid (`error`).
 - `x_axis` and `y_axis` MUST be unit vectors within 1e-6 and perpendicular within 1e-6 (`error`). On a curved Shell they are the axes of that analysis element [AM4].
 - Local axes are generated with the rules of the Structural Model [B8, H10, K9], and then stored. A solver uses the stored axes [AM4].
 - A Beam section rotation, offsets and releases stay on the Beam Property; they are applied in the stored local axes.
+- A `spring2` has exactly one of `property` and `dofs` (`error`).
+
+### 4.3 Springs from supports, hinges and line hinges
+
+Some springs of the Structural Model are not one element each, and are worked out during generation:
+
+| Source | Analysis elements |
+|---|---|
+| Ground Spring on a line or a face [N10] | One `ground_spring1` per analysis node on the line or face, with `property` the Ground Spring Property and `factor` the length (m) or area (m²) that the node carries. The axes are those of [`springs.md`](springs.md) §3 at the node. |
+| Beam end with a DOF Behaviour in its release [B24] | An extra analysis node at the member end, a `beam2` that ends there, and a zero-length `spring2` from the analysis node of the Node (node I) to the extra node (node J). The `spring2` has `dofs`: `connected` as `fixed`, `released` as `free`, and each DOF Behaviour as given. Its axes are the local axes of the Beam, and `source` is the Beam. |
+| Constraint with a DOF Behaviour [C12] | One `spring2` per pair of source and target node (source is node I), with `dofs` holding only the DOF Behaviours, the axes of the Constraint, `factor` the length of target Line that the target node carries (1 for a Point target), and `source` the Constraint. The coupled DOFs become an `equal` coupling, §5. |
+
+The sum of the `factor` values of one line or face is its length or area, within the accuracy of the mesh.
 
 ## 5. Coupling
 
@@ -113,7 +128,7 @@ A Mass on a Beam is distributed over its analysis nodes [S2].
 
 The Loads of the Structural Model are stored as worked out on the mesh [AM5]:
 
-- An analysis Load has the same type and keys as in [`loads.md`](loads.md). `node`, `beam`, `shell` and `solid` refer to analysis nodes and analysis elements; `loadcase` refers to the Loadcase in the Structural Model.
+- An analysis Load has the same type and keys as in [`loads.md`](loads.md). `node`, `beam`, `shell`, `solid` and `ground_spring` refer to analysis nodes and analysis elements; `loadcase` refers to the Loadcase in the Structural Model.
 - `source` refers to the Load it comes from [AM5]. One Load may give many analysis Loads.
 - A Free Load is stored as distributed by the generation, as Node, Beam, Shell or Solid Loads with `source` to the Free Load [F6, AM5]. The resultant force and moment can then be checked afterwards.
 - Self-weight is not stored as Loads. It stays the `self_weight_factor` of the Loadcase, and the solver computes it from the density and the gravity vector [L11, U4, AM5].
@@ -155,4 +170,4 @@ One Analysis Model holds the mesh of all elements that exist in any State [AM1].
 
 ## 10. Example
 
-The [`examples/analysis-model.example.json`](../examples/analysis-model.example.json) file shows a Beam split into two `beam2` elements, a `quad4` slab element, a Ground Spring, a coupling, a generated mass and a Beam Line Load mapped onto the mesh.
+The [`examples/analysis-model.example.json`](../examples/analysis-model.example.json) file shows a Beam split into two `beam2` elements, a `quad4` slab element, a Ground Spring, one node of a bedding on a tunnel wall with its `factor`, a coupling, a generated mass and a Beam Line Load mapped onto the mesh.

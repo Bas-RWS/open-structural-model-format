@@ -41,7 +41,7 @@ A Simple Support is an object with one key per DOF [N7]. Each value is `"free"` 
 Rules:
 
 - A Simple Support and a Ground Spring SHOULD NOT act on the same DOF of the same Node [N3]. If they do, the file stays valid: the Simple Support wins, the Ground Spring is ignored for that DOF and a `warning` is reported [N9]. The Ground Spring still acts on its other DOFs.
-- Line and area supports are not stored; postprocessing reconstructs them from nodal reactions and Constraints [N4].
+- Line and area supports and bedding are Ground Springs on a line or a face; see [`springs.md`](springs.md) §1 [N10].
 - "Rigid link" is not a separate concept. Use a Rigid Point-to-Point Constraint [N5].
 
 ## 3. Results

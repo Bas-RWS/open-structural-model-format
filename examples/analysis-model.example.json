@@ -107,6 +107,16 @@
         2,
         0.5
       ]
+    },
+    {
+      "id": "aa000000-0000-4000-8000-000000000008",
+      "type": "AnalysisNode",
+      "number": 106,
+      "position": [
+        5,
+        5,
+        0
+      ]
     }
   ],
   "analysis_elements": [
@@ -215,6 +225,28 @@
         0
       ],
       "source": "4d3c2b1a-0f9e-4d8c-8b7a-6f5e4d3c2b02"
+    },
+    {
+      "id": "ee000000-0000-4000-8000-000000000005",
+      "type": "AnalysisElement",
+      "number": 3,
+      "shape": "ground_spring1",
+      "nodes": [
+        "aa000000-0000-4000-8000-000000000008"
+      ],
+      "property": "5e4d3c2b-1a0f-4e9d-9c8b-7a6f5e4d3c03",
+      "factor": 1.25,
+      "x_axis": [
+        1,
+        0,
+        0
+      ],
+      "y_axis": [
+        0,
+        0,
+        1
+      ],
+      "source": "4d3c2b1a-0f9e-4d8c-8b7a-6f5e4d3c2b03"
     }
   ],
   "analysis_couplings": [

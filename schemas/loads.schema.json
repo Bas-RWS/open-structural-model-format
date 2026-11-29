@@ -28,6 +28,15 @@
             "$ref": "#/$defs/BeamThermalLoad"
           },
           {
+            "$ref": "#/$defs/BeamStrainLoad"
+          },
+          {
+            "$ref": "#/$defs/BeamInitialForceLoad"
+          },
+          {
+            "$ref": "#/$defs/SupportDisplacementLoad"
+          },
+          {
             "$ref": "#/$defs/ShellFaceLoad"
           },
           {
@@ -100,6 +109,66 @@
           "type": "number"
         },
         "fz": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "BeamStrain": {
+      "description": "Axial strain and curvatures in 1/m, local [L22].",
+      "type": "object",
+      "properties": {
+        "ex": {
+          "type": "number"
+        },
+        "ky": {
+          "type": "number"
+        },
+        "kz": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "BeamForce": {
+      "description": "Initial force in N and moments in N·m, local, n > 0 tension [L23].",
+      "type": "object",
+      "properties": {
+        "n": {
+          "type": "number"
+        },
+        "my": {
+          "type": "number"
+        },
+        "mz": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "Displacement": {
+      "description": "Displacements in m and rotations in rad [L21].",
+      "type": "object",
+      "properties": {
+        "ux": {
+          "type": "number"
+        },
+        "uy": {
+          "type": "number"
+        },
+        "uz": {
+          "type": "number"
+        },
+        "rx": {
+          "type": "number"
+        },
+        "ry": {
+          "type": "number"
+        },
+        "rz": {
           "type": "number"
         }
       },
@@ -367,6 +436,161 @@
         "number",
         "loadcase",
         "beam",
+        "values"
+      ],
+      "unevaluatedProperties": false
+    },
+    "BeamStrainLoad": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "BeamStrainLoad"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "loadcase": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "beam": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "positions": {
+          "enum": [
+            "relative",
+            "absolute"
+          ],
+          "default": "relative"
+        },
+        "start": {
+          "type": "number",
+          "minimum": 0
+        },
+        "end": {
+          "type": "number",
+          "minimum": 0
+        },
+        "values": {
+          "$ref": "#/$defs/BeamStrain"
+        },
+        "source": {
+          "$ref": "core.schema.json#/$defs/Uuid",
+          "description": "Only in an Analysis Model: the Load this analysis Load comes from [AM5]."
+        }
+      },
+      "required": [
+        "number",
+        "loadcase",
+        "beam",
+        "values"
+      ],
+      "unevaluatedProperties": false
+    },
+    "BeamInitialForceLoad": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "BeamInitialForceLoad"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "loadcase": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "beam": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "positions": {
+          "enum": [
+            "relative",
+            "absolute"
+          ],
+          "default": "relative"
+        },
+        "start": {
+          "type": "number",
+          "minimum": 0
+        },
+        "end": {
+          "type": "number",
+          "minimum": 0
+        },
+        "values": {
+          "$ref": "#/$defs/BeamForce"
+        },
+        "source": {
+          "$ref": "core.schema.json#/$defs/Uuid",
+          "description": "Only in an Analysis Model: the Load this analysis Load comes from [AM5]."
+        }
+      },
+      "required": [
+        "number",
+        "loadcase",
+        "beam",
+        "values"
+      ],
+      "unevaluatedProperties": false
+    },
+    "SupportDisplacementLoad": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        },
+        {
+          "description": "Exactly one of node and ground_spring [L21].",
+          "oneOf": [
+            {
+              "required": [
+                "node"
+              ]
+            },
+            {
+              "required": [
+                "ground_spring"
+              ]
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "SupportDisplacementLoad"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "loadcase": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "node": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "ground_spring": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "values": {
+          "$ref": "#/$defs/Displacement"
+        },
+        "source": {
+          "$ref": "core.schema.json#/$defs/Uuid",
+          "description": "Only in an Analysis Model: the Load this analysis Load comes from [AM5]."
+        }
+      },
+      "required": [
+        "number",
+        "loadcase",
         "values"
       ],
       "unevaluatedProperties": false

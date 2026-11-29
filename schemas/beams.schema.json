@@ -34,7 +34,13 @@
       "properties": { "segments": true, "max_length": true, "max_angle": true },
       "additionalProperties": false
     },
-    "ReleaseState": { "enum": ["connected", "released"] },
+    "ReleaseState": {
+      "description": "connected, released, or a DOF Behaviour for a spring or nonlinear hinge [B24].",
+      "oneOf": [
+        { "enum": ["connected", "released"] },
+        { "$ref": "springs.schema.json#/$defs/DofBehaviour" }
+      ]
+    },
     "Release": {
       "description": "One key per local DOF; a missing key means connected.",
       "type": "object",

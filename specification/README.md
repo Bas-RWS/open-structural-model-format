@@ -18,7 +18,7 @@ Normative specification documents. Status labels and decision IDs refer to [`dec
 | [structural-states.md](structural-states.md) | Structural States: construction stages and variants as deltas | Draft |
 | [package.md](package.md) | Package layout, manifest, domain files and Project Core | Draft |
 | [results.md](results.md) | Result files: layout, quantities, positions and extremes | Draft |
-| [springs.md](springs.md) | Springs, Ground Springs, their Properties and Spring Curves | Draft |
+| [springs.md](springs.md) | Springs, Ground Springs (point, line and area supports), their Properties and Spring Curves | Draft |
 | [calculations.md](calculations.md) | Analysis Tasks, Analysis Cases, Combinations, Envelopes and Design Checks | Draft |
 | [constraints-mass.md](constraints-mass.md) | Constraints and Mass | Draft |
 

@@ -68,44 +68,87 @@
       "type": "object",
       "properties": {
         "x": {
-          "enum": [
-            "coupled",
-            "free"
+          "oneOf": [
+            {
+              "enum": [
+                "coupled",
+                "free"
+              ]
+            },
+            {
+              "$ref": "springs.schema.json#/$defs/DofBehaviour"
+            }
           ]
         },
         "y": {
-          "enum": [
-            "coupled",
-            "free"
+          "oneOf": [
+            {
+              "enum": [
+                "coupled",
+                "free"
+              ]
+            },
+            {
+              "$ref": "springs.schema.json#/$defs/DofBehaviour"
+            }
           ]
         },
         "z": {
-          "enum": [
-            "coupled",
-            "free"
+          "oneOf": [
+            {
+              "enum": [
+                "coupled",
+                "free"
+              ]
+            },
+            {
+              "$ref": "springs.schema.json#/$defs/DofBehaviour"
+            }
           ]
         },
         "xx": {
-          "enum": [
-            "coupled",
-            "free"
+          "oneOf": [
+            {
+              "enum": [
+                "coupled",
+                "free"
+              ]
+            },
+            {
+              "$ref": "springs.schema.json#/$defs/DofBehaviour"
+            }
           ]
         },
         "yy": {
-          "enum": [
-            "coupled",
-            "free"
+          "oneOf": [
+            {
+              "enum": [
+                "coupled",
+                "free"
+              ]
+            },
+            {
+              "$ref": "springs.schema.json#/$defs/DofBehaviour"
+            }
           ]
         },
         "zz": {
-          "enum": [
-            "coupled",
-            "free"
+          "oneOf": [
+            {
+              "enum": [
+                "coupled",
+                "free"
+              ]
+            },
+            {
+              "$ref": "springs.schema.json#/$defs/DofBehaviour"
+            }
           ]
         }
       },
       "additionalProperties": false,
-      "minProperties": 1
+      "minProperties": 1,
+      "description": "coupled, free or a DOF Behaviour (only with coupling equal) [C11, C12]."
     },
     "Constraint": {
       "allOf": [
@@ -127,8 +170,17 @@
                 }
               },
               "not": {
-                "required": [
-                  "node_matching"
+                "anyOf": [
+                  {
+                    "required": [
+                      "node_matching"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "reverse_target"
+                    ]
+                  }
                 ]
               }
             },
@@ -158,8 +210,17 @@
                 }
               },
               "not": {
-                "required": [
-                  "node_matching"
+                "anyOf": [
+                  {
+                    "required": [
+                      "node_matching"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "reverse_target"
+                    ]
+                  }
                 ]
               }
             }
@@ -212,6 +273,11 @@
           ],
           "default": "source_from_target",
           "description": "Only for line_to_line [C9]."
+        },
+        "reverse_target": {
+          "type": "boolean",
+          "default": false,
+          "description": "Only for line_to_line: t on the source maps to 1 - t on the target. (Proposed)"
         }
       },
       "required": [

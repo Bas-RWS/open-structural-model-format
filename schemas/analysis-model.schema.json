@@ -135,6 +135,49 @@
       },
       "additionalProperties": false
     },
+    "SimpleRelease": {
+      "description": "Release of a beam2: only connected or released [AM8, B24].",
+      "type": "object",
+      "properties": {
+        "x": {
+          "enum": [
+            "connected",
+            "released"
+          ]
+        },
+        "y": {
+          "enum": [
+            "connected",
+            "released"
+          ]
+        },
+        "z": {
+          "enum": [
+            "connected",
+            "released"
+          ]
+        },
+        "xx": {
+          "enum": [
+            "connected",
+            "released"
+          ]
+        },
+        "yy": {
+          "enum": [
+            "connected",
+            "released"
+          ]
+        },
+        "zz": {
+          "enum": [
+            "connected",
+            "released"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
     "AnalysisModel": {
       "allOf": [
         {
@@ -651,6 +694,75 @@
               ]
             }
           }
+        },
+        {
+          "description": "spring2: not both property and dofs.",
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "spring2"
+              }
+            },
+            "required": [
+              "shape"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "property",
+                "dofs"
+              ]
+            }
+          }
+        },
+        {
+          "description": "dofs only on spring2, factor only on spring2 and ground_spring1.",
+          "if": {
+            "properties": {
+              "shape": {
+                "enum": [
+                  "spring2",
+                  "ground_spring1"
+                ]
+              }
+            },
+            "required": [
+              "shape"
+            ]
+          },
+          "then": {
+            "if": {
+              "properties": {
+                "shape": {
+                  "const": "ground_spring1"
+                }
+              }
+            },
+            "then": {
+              "not": {
+                "required": [
+                  "dofs"
+                ]
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "dofs"
+                  ]
+                },
+                {
+                  "required": [
+                    "factor"
+                  ]
+                }
+              ]
+            }
+          }
         }
       ],
       "properties": {
@@ -690,6 +802,38 @@
         "property": {
           "$ref": "core.schema.json#/$defs/Uuid"
         },
+        "dofs": {
+          "description": "Only spring2: DOF Behaviours in place of property, for a spring from a Beam release or a Constraint [B24, C12].",
+          "type": "object",
+          "properties": {
+            "x": {
+              "$ref": "springs.schema.json#/$defs/DofBehaviour"
+            },
+            "y": {
+              "$ref": "springs.schema.json#/$defs/DofBehaviour"
+            },
+            "z": {
+              "$ref": "springs.schema.json#/$defs/DofBehaviour"
+            },
+            "xx": {
+              "$ref": "springs.schema.json#/$defs/DofBehaviour"
+            },
+            "yy": {
+              "$ref": "springs.schema.json#/$defs/DofBehaviour"
+            },
+            "zz": {
+              "$ref": "springs.schema.json#/$defs/DofBehaviour"
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        "factor": {
+          "description": "Only spring2 and ground_spring1: multiplies k, yield and curve forces; tributary length or area [N10, C12].",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 1
+        },
         "x_axis": {
           "type": "array",
           "items": {
@@ -720,10 +864,10 @@
           "maxItems": 2
         },
         "releases_i": {
-          "$ref": "beams.schema.json#/$defs/Release"
+          "$ref": "#/$defs/SimpleRelease"
         },
         "releases_j": {
-          "$ref": "beams.schema.json#/$defs/Release"
+          "$ref": "#/$defs/SimpleRelease"
         },
         "thickness": {
           "type": "array",

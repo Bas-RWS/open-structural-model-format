@@ -5,14 +5,14 @@
 | [core-objects.example.json](core-objects.example.json) | Group labels and names, elements in Groups and a dynamic List | [core.schema.json](../schemas/core.schema.json) |
 | [package/](package/) | Manifest with a result file holding two Tasks, and a Project Core with georeference | [manifest.schema.json](../schemas/manifest.schema.json), [project.schema.json](../schemas/project.schema.json) |
 | [nodes.example.json](nodes.example.json) | Free, pinned and fixed Nodes | [nodes.schema.json](../schemas/nodes.schema.json) |
-| [analysis-model.example.json](analysis-model.example.json) | Beam split into two elements, slab quad, Ground Spring, coupling, generated mass, mapped Beam Line Load | [analysis-model.schema.json](../schemas/analysis-model.schema.json) |
+| [analysis-model.example.json](analysis-model.example.json) | Beam split into two elements, slab quad, Ground Spring, bedding node with factor, coupling, generated mass, mapped Beam Line Load | [analysis-model.schema.json](../schemas/analysis-model.schema.json) |
 | [beams.example.json](beams.example.json) | Straight, arc and stiffness-free Beams, tapered Beam Property | [beams.schema.json](../schemas/beams.schema.json) |
 | [free-loads.example.json](free-loads.example.json) | Deck Grid Plane with a List, a Free Load of each type | [free-loads.schema.json](../schemas/free-loads.schema.json) |
 | [geometry.example.json](geometry.example.json) | One IFC import with a girder and a deck slab | [geometry.schema.json](../schemas/geometry.schema.json) |
-| [loads.example.json](loads.example.json) | Loadcases with self-weight and staged self-weight, a Load of each main type | [loads.schema.json](../schemas/loads.schema.json) |
+| [loads.example.json](loads.example.json) | Loadcases with self-weight and staged self-weight, a Load of each main type, Beam strain, initial force and settlement | [loads.schema.json](../schemas/loads.schema.json) |
 | [materials-sections.example.json](materials-sections.example.json) | Steel and concrete Materials; library, parametric, explicit and staged composite Sections | [materials-sections.schema.json](../schemas/materials-sections.schema.json) |
 | [shells-solids.example.json](shells-solids.example.json) | Slab with opening and arc edge, cylindrical wall, thickness field, block Solid | [shells-solids.schema.json](../schemas/shells-solids.schema.json) |
 | [structural-states.example.json](structural-states.example.json) | Three bridge stages: temporary support, slab added and support removed, variant with stiffer bearing | [structural-states.schema.json](../schemas/structural-states.schema.json) |
-| [springs.example.json](springs.example.json) | Zero-length bearing, angled Ground Spring, Properties and a Spring Curve | [springs.schema.json](../schemas/springs.schema.json) |
+| [springs.example.json](springs.example.json) | Zero-length bearing, angled Ground Spring, area bedding, Properties and a Spring Curve | [springs.schema.json](../schemas/springs.schema.json) |
 | [calculations.example.json](calculations.example.json) | Staged bridge Task, linear and nonlinear traffic Tasks, modal and buckling Tasks, Scaled Modes, SLS and ULS Combinations, Envelope, Design Check | [calculations.schema.json](../schemas/calculations.schema.json) |
-| [constraints-mass.example.json](constraints-mass.example.json) | Rigid link, Beam-to-Shell-edge coupling, node and Beam Mass | [constraints-mass.schema.json](../schemas/constraints-mass.schema.json) |
+| [constraints-mass.example.json](constraints-mass.example.json) | Rigid link, Beam-to-Shell-edge coupling, line hinge between plates, node and Beam Mass | [constraints-mass.schema.json](../schemas/constraints-mass.schema.json) |

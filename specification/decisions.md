@@ -68,12 +68,13 @@ an earlier one, the entry states what it replaces.
 | N1 | Node: UUID, number, optional name, global X/Y/Z, optional Simple Support. No local orientation. *Refined by O12: a Node has no Group.* | Agreed |
 | N2 | Simple Support: six DOFs (X, Y, Z, XX, YY, ZZ), each Free or Fixed, stored on the Node. | Agreed |
 | N3 | Complex and angled supports use Ground Springs. Simple Support and Ground Spring must not conflict on the same DOF. *Refined by N9: a conflict is a warning, not an error.* | Agreed |
-| N4 | Line and area supports are not dataset entities; postprocessing reconstructs them from nodal reactions and constraints. | Agreed |
+| N4 | Line and area supports are not dataset entities; postprocessing reconstructs them from nodal reactions and constraints. *Replaced by N10.* | Agreed |
 | N5 | Documentation uses only Simple Support, Ground Spring, Spring and Constraint. "Rigid link" is not a separate concept: use a Rigid Point-to-Point Constraint. | Agreed |
 | N6 | Node coordinates are stored as `position: [x, y, z]` in m, global axes. | Agreed |
 | N7 | A Simple Support is an object with keys `x`, `y`, `z`, `xx`, `yy`, `zz` and values `free` or `fixed`; a missing key means free. | Agreed |
 | N8 | Nodes closer than 1e-6 m give a warning and are not merged by the format. | Agreed |
 | N9 | A Simple Support and a Ground Spring on the same DOF give a warning: the Simple Support wins and the Ground Spring is ignored for that DOF. | Agreed |
+| N10 | A Ground Spring is on exactly one of a Node, a line (`{beam}` or `{shell, edge}`) or a face (`{shell}` or `{solid, face}`). The Ground Spring Property has `distribution` `point`, `line` or `area`, which sets the unit of `k` (per point, per m, per m²); a mismatch is an error. Local axes default to the Beam or Shell axes, or `orientation`. The Analysis Model has one `ground_spring1` per node with a `factor` (tributary length or area) and `source`. Line and area supports and bedding are therefore stored. Replaces N4. | Agreed |
 
 ## 5. Elements: common
 
@@ -95,7 +96,7 @@ an earlier one, the entry states what it replaces.
 | B8 | Reference-switch tolerance is 1e-6 in the projection/parallelism test (numeric, not an angle). | Agreed |
 | B9 | Positions along a Beam (loads, taper) are measured from Node I, along the arc length for arcs. | Agreed |
 | B10 | Offsets are (dy, dz) only, independently at I and J; no axial offsets. The offset is a vector from the Node to the actual member end (end = node + offset), in the local axes of the node line I→J. Node geometry is unchanged; section alignments are converted to explicit offsets. *Replaces the earlier (dx, dy, dz).* | Agreed |
-| B11 | Simple releases on the Beam at I/J; complex releases may use a separate Release object; no conflicting definitions per DOF/end; no along-length releases. | Agreed |
+| B11 | Simple releases on the Beam at I/J; complex releases may use a separate Release object; no conflicting definitions per DOF/end; no along-length releases. *Refined by B24: partial and nonlinear releases are a DOF Behaviour in the release, not a separate object.* | Agreed |
 | B12 | Tapered Beam: Sections at I and J; one Section applies over the full length; identical Sections mean prismatic. | Agreed |
 | B13 | Taper requires the same definition method and shape type at both ends, otherwise the model is invalid (reported). Parametric: dimensions vary linearly, properties are derived from the interpolated geometry. User-defined: same topology, coordinates vary linearly. Explicit properties: values vary linearly. Profile library: not taperable (convert to parametric first). Non-linear haunches: split the member. | Agreed |
 | B14 | Sections are reusable objects: explicit properties, parametric, profile library, or user-defined/composite geometry retaining design-check metadata. | Agreed |
@@ -104,10 +105,11 @@ an earlier one, the entry states what it replaces.
 | B17 | Element type values: `beam`, `beam_no_shear`, `bar`, `strut`, `tie`. | Agreed |
 | B18 | Beam Property has a required `section_i` and an optional `section_j`; missing or equal means prismatic. | Agreed |
 | B19 | Offsets are stored as `offset_i` and `offset_j`, each `[dy, dz]` in m, default `[0, 0]`. | Agreed |
-| B20 | Simple releases are stored as `releases_i` and `releases_j`, objects with local DOF keys `x` … `zz` and values `connected` or `released`; a missing key means connected. | Agreed |
+| B20 | Simple releases are stored as `releases_i` and `releases_j`, objects with local DOF keys `x` … `zz` and values `connected` or `released`; a missing key means connected. *Refined by B24.* | Agreed |
 | B21 | Releases on `bar`, `strut` and `tie` are ignored with a warning. | Agreed |
 | B22 | Releasing `x` or `xx` at both ends of a Beam is reported as a mechanism with a warning. | Agreed |
 | B23 | The Beam axis passes through the Section origin; the centroid may differ from it. A replaced Section in a Structural State therefore keeps its position. | Agreed |
+| B24 | A release value per DOF is `connected`, `released` or a DOF Behaviour as for Springs (K4, K10): a spring or nonlinear hinge between Node and member end, deformation member end minus Node in Beam axes. The Analysis Model generates a zero-length `spring2` with `dofs` and `source` to the Beam. Refines B11 and B20. | Agreed |
 
 ## 7. Materials and libraries
 
@@ -144,7 +146,7 @@ an earlier one, the entry states what it replaces.
 
 | # | Decision | Status |
 |---|----------|--------|
-| K1 | Ground Spring connects one Node to ground and references a Ground Spring Property; orientation belongs to the instance. | Agreed |
+| K1 | Ground Spring connects one Node to ground and references a Ground Spring Property; orientation belongs to the instance. *Refined by N10: also a line or a face.* | Agreed |
 | K2 | Spring connects Nodes I/J with finite stiffness and references a Spring Property; local axes follow the Beam rule; orientation belongs to the instance. | Agreed |
 | K3 | (Ground) Spring Properties define six DOFs; no coupled cross terms. | Agreed |
 | K4 | Per-DOF behaviour type: Free; Fixed; Linear (k); Compression-only (k); Tension-only (k); Gap (k, gap + and −); Lockup (k, free travel + and −); Elastic-plastic (k, yield force + and −); Curve. | Agreed |
@@ -172,7 +174,9 @@ an earlier one, the entry states what it replaces.
 | C8 | The Line-to-Point topology is renamed Point-to-Line (`point_to_line`): the source is a Node (master) and the target is a Line. Every node on the target Line couples to the Node; no projection. Local axes come from the target Line. Refines C1 and C4. | Agreed |
 | C9 | Line-to-Line has an optional `node_matching`: `none`, `source_from_target` (default), `target_from_source` or `both`. It controls which nodes the Analysis Model generator adds so that coupled nodes lie opposite each other. The Structural Model is not changed. | Agreed |
 | C10 | Each Constraint has exactly one source and one target. A Point is `{node}`; a Line is `{beam}` or `{shell, edge}`. | Agreed |
-| C11 | `dofs` is an object with one key per DOF (`x`, `y`, `z`, `xx`, `yy`, `zz`) and the value `coupled` or `free`. A missing key means free; at least one DOF must be coupled. | Agreed |
+| C11 | `dofs` is an object with one key per DOF (`x`, `y`, `z`, `xx`, `yy`, `zz`) and the value `coupled` or `free`. A missing key means free; at least one DOF must be coupled. *Refined by C12: a DOF may also have a DOF Behaviour.* | Agreed |
+| C12 | With `coupling` `equal`, a Constraint DOF may have a DOF Behaviour: a spring between source and target, per m of target Line for a Line target. Not with `rigid`, and not with `node_matching` `none`. The Analysis Model generates one `spring2` per node pair with `dofs`, `factor` and `source`. The axes of a Shell edge are x along the edge, z the Shell z, y = z × x. A line hinge between plates is two Shell edges with a Line-to-Line Constraint. | Agreed |
+| C13 | A Line-to-Line Constraint has optional `reverse_target` (default false): source t maps to target 1 − t, for neighbouring Shells whose edges run in opposite directions. | Proposed |
 
 ## 11. Loads and Loadcases
 
@@ -198,6 +202,9 @@ an earlier one, the entry states what it replaces.
 | L18 | A Beam Line Load may contain distributed moments `mx`, `my` and `mz` in N·m/m. | Agreed |
 | L19 | A global Beam Line Load acts on the true length (default) or the projected length, as L8 for face loads. | Agreed |
 | L20 | The `mass_factor` of a Shell or Solid Property applies to the mass only, not to the self-weight. | Agreed |
+| L21 | A Support Displacement Load moves the ground: on a Node with a Simple Support (global, only on fixed DOFs, otherwise error) or on a Ground Spring (its local axes, along its whole line or face). Components `ux` … `rz`. | Agreed |
+| L22 | A Beam Strain Load imposes `ex` (axial strain, + elongation), `ky` and `kz` (curvatures in 1/m) in local axes, uniform over the Beam or a part (L14). | Agreed |
+| L23 | A Beam Initial Force Load gives an initial internal force `n`, `my`, `mz` in local axes with the Beam result signs; it acts as the opposite imposed strain. | Agreed |
 
 ## 12. Free Loads and Grid Plane
 
