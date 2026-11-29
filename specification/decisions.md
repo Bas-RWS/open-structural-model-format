@@ -278,6 +278,9 @@ an earlier one, the entry states what it replaces.
 | P8 | The description of results is stored only in the `.smr` file, as attributes per dataset; the manifest records which Case is in which file (G4a). The JSON holds no result objects. | Agreed |
 | P9 | Result quantities and components have short names: `node_displacement` (`ux`…`rz`), `node_reaction` (`fx`…`mz`), `beam_force` (`n vy vz mt my mz`), `beam_section` (`sx ex epl`), `spring_force`, `spring_deformation` (`dx`…`rz`), `shell_force` (`nx ny nxy mx my mxy qx qy`), `shell_stress` (`sx sy txy s1 s2 von_mises`), `solid_stress` (`sx`…`tzx s1 s2 s3 von_mises tmax`), `solid_strain` (`ex`…`gzx`). | Agreed |
 | P10 | Extremes store, for the maximum and minimum of each component, all components of the governing situation, with the situation in a `configurations` table. A Combination without choices is stored as a Case. *Refines G4.* | Agreed |
+| P11 | An entity without a value in a result dataset has NaN and is reported with a `warning`. | Agreed |
+| P12 | Shell layer positions are relative through the thickness: −1 at the bottom face, +1 at the top face. | Agreed |
+| P13 | The `configurations` table of an extreme is a one-dimensional array of JSON text; each row describes one governing situation (Case and sub-index, or the factors and mode choices of a Combination). | Agreed |
 
 ## 16. Files, serialization and versioning
 

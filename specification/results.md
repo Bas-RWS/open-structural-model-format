@@ -1,6 +1,6 @@
 # OSMF Results
 
-**Status:** Draft. Rules restate Agreed decisions from [`decisions.md`](decisions.md). The decision IDs are given in brackets. Rules marked *(Proposed)* are not yet agreed.
+**Status:** Draft. All rules restate Agreed decisions from [`decisions.md`](decisions.md). The decision IDs are given in brackets.
 
 Result values are always stored in external result files, whatever their size [P1]. They are HDF5 files with the extension `.smr`, next to the package [G3]. The description of each result is stored only in the `.smr` file, as attributes. The JSON of the package holds no result objects. The manifest records which Case is in which file, with a checksum [P8, G4a].
 
@@ -50,7 +50,7 @@ Each quantity group holds [G4, P2]:
 
 Element-node values are stored unaveraged. Averaging at nodes is postprocessing [P4].
 
-*(Proposed)* An entity without a value, for example in a Combination over different Analysis Models [R17], has NaN. The application reports it with a `warning`.
+An entity without a value, for example in a Combination over different Analysis Models [R17], has NaN. The application reports it with a `warning` [P11].
 
 ## 4. Quantities
 
@@ -81,7 +81,7 @@ Sign conventions:
 
 - Beam positions are relative, 0 to 1 from Node I [P3, P5].
 - Section points are `(y, z)` in section axes, in m. The solver chooses the points or fibres [P5a].
-- Shell layers: at least top (+z), middle and bottom; any number is allowed [P6]. *(Proposed)* A layer position is relative through the thickness, from −1 at the bottom face to +1 at the top face, so that it stays valid where the thickness varies [H7].
+- Shell layers: at least top (+z), middle and bottom; any number is allowed [P6]. A layer position is relative through the thickness, from −1 at the bottom face to +1 at the top face, so that it stays valid where the thickness varies [H7, P12].
 
 ## 6. Extremes
 
@@ -93,7 +93,7 @@ Envelopes, Combinations with choices and Scaled Modes are stored under `envelope
 | `accompanying` | entities × [positions] × components × 2 × components | For the maximum and the minimum of each component, all components in the governing situation [P10] |
 | `governing` | entities × [positions] × components × 2, integer | Row of `configurations` that governs [R5, P10] |
 
-`configurations` lists each governing situation once [P10]. *(Proposed)* It is a one-dimensional array of JSON text. Each row is one of:
+`configurations` lists each governing situation once [P10]. It is a one-dimensional array of JSON text [P13]. Each row is one of:
 
 - `{ "case": UUID, "sub_index": n }` for an Envelope member; `sub_index` only for a Case with sub-results.
 - `{ "terms": [{ "case": UUID, "factor": f }, …], "modes": [{ "scaled_modes": UUID, "sub_index": n, "sign": 1 or -1 }] }` for a Combination: the factor chosen for each Case and the mode and sign chosen for each Scaled Modes term [R15, R18].
