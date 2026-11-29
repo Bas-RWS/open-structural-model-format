@@ -151,7 +151,7 @@
       "number": 2,
       "name": "Settlement of tunnel bedding",
       "loadcase": "0c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d405",
-      "ground_spring": "4d3c2b1a-0f9e-4d8c-8b7a-6f5e4d3c2b03",
+      "ground_spring": "4d3c2b1a-0f9e-4d8c-8b7a-6f5e4d3c2b04",
       "values": {
         "uz": -0.01
       }
