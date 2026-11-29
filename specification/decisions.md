@@ -252,7 +252,7 @@ an earlier one, the entry states what it replaces.
 | R5 | Envelopes are extrema, not sums; strict compatibility; no silent exclusions; governing location and configuration stored. *Compatibility relaxed by R17.* | Agreed |
 | R6 | Sub-result indexing (e.g. A5_1 for modes); one-result Cases have no suffix. | Agreed |
 | R7 | Base Analysis Types: Linear static; Nonlinear static (geometric y/n, material y/n, load steps, convergence criterion); Modal (number of modes, mass source); Linear buckling (number of modes, reference load); Staged (sequence of Structural States, linear or nonlinear per stage). | Agreed |
-| R8 | Dynamics (time history, response spectrum, harmonic) and creep/shrinkage are planned for later versions. Solver-specific settings only in namespaced extensions. | Agreed |
+| R8 | Dynamics (time history, response spectrum, harmonic) and creep/shrinkage are planned for later versions. Solver-specific settings only in namespaced extensions. *Refined by R26 and R27: response spectrum and creep and shrinkage are now in the core.* | Agreed |
 | R9 | Design Checks are separate from Analysis Tasks. A Design Check object in Calculations references Cases, Combinations or Envelopes, target objects (via a List) and a namespaced code extension (e.g. `eurocode`). All code content lives in extensions. Full model in a later version. | Agreed |
 | R10 | An Analysis Case is its own object with `loads`: an array of `{loadcase, factor}`. The loads are applied together in one calculation. | Agreed |
 | R11 | The Analysis Type and its settings are embedded in the Task as `analysis_type` with a `kind` and the settings of that kind. | Agreed |
@@ -270,6 +270,8 @@ an earlier one, the entry states what it replaces.
 | R23 | Modal `mass_source` is `model` only for now: the Mass of the Analysis Model, explicit and generated (S4). | Agreed |
 | R24 | A Case with sub-results is not a Combination term; mode shapes enter through Scaled Modes (R18). | Agreed |
 | R25 | An Envelope member that is a Case with sub-results includes all sub-results. | Agreed |
+| R26 | Analysis type `response_spectrum`: refers to a modal Case; per global direction a spectrum as points (period, acceleration) with a factor; modal combination `cqc` (with damping), `srss` or `abs`; directional combination `srss` or `rule_100_30`. One Case per Task. Results are unsigned peaks; in a Combination the Case counts as plus or minus. Time history and harmonic stay planned. | Agreed |
+| R27 | Creep and shrinkage: a stage has an optional `time` in days from the start; the staged type has `time_dependent`, which requires a non-decreasing `time` on every stage. Element age follows from the stage that adds it. Creep, shrinkage and relaxation parameters of a Material are in a code extension. | Agreed |
 
 ## 15. Results
 

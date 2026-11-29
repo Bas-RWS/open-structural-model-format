@@ -81,8 +81,9 @@ A linear calculation on the final State does not need `initial_case`. Its result
 | `modal` | §3.3 |
 | `linear_buckling` | §3.4 |
 | `staged` | §3.5 |
+| `response_spectrum` | §3.6 |
 
-Dynamics (time history, response spectrum, harmonic) and creep and shrinkage are planned for later versions [R8].
+Time history and harmonic analysis are planned for later versions [R8, R26]. Creep and shrinkage are part of `staged` [R27].
 
 ### 3.1 Linear static
 
@@ -126,6 +127,7 @@ A staged calculation follows a branch of the State tree [R7, R12].
 |---|---|---|---|
 | `stages` | array of Stage | yes | At least one, in the order of calculation [R12] |
 | `geometric`, `material`, `load_steps`, `convergence` | | no | As §3.2, for the nonlinear stages [R22] |
+| `time_dependent` | boolean | no, default `false` | Include creep, shrinkage and relaxation between the stages [R27] |
 
 A Stage is:
 
@@ -134,6 +136,7 @@ A Stage is:
 | `state` | UUID → Structural State | yes | The State of this stage |
 | `case` | UUID → Analysis Case | yes | The Case with the loads that are added in this stage |
 | `nonlinear` | boolean | no, default `false` | Linear or nonlinear in this stage [R7] |
+| `time` | number ≥ 0 | for `time_dependent` | Time at the end of the stage, in days from the start of construction [R27] |
 
 Rules [R12, R13]:
 
@@ -141,7 +144,37 @@ Rules [R12, R13]:
 - The `structural_state` of the Task, if given, MUST equal the `state` of the last stage (`error`).
 - The same Case MUST NOT occur in two stages (`error`).
 - Each stage starts from the end of the previous stage. The results of a stage are the total state after that stage, not the increment [R13].
+- With `time_dependent`, every stage MUST have a `time`, and the times MUST NOT decrease (`error`) [R27]. Without `time_dependent`, a `time` is kept but not used.
+- The age of an element follows from the `time` of the first stage whose State contains it. Concrete cast in a stage starts its age at the time of the previous stage [R27].
+- The creep, shrinkage and relaxation parameters of a Material depend on the design code and are stored in an extension of the Material [R27, M4]. The losses of a Tendon follow the same extension [PT1].
 - Loads that act only on the final structure, such as traffic, are not a stage. They are calculated in a separate Task on the final State, with or without `initial_case` [R14].
+
+### 3.6 Response spectrum
+
+A response spectrum analysis combines the modes of a modal Case with a design spectrum per direction [R26].
+
+| Key | Type | Required | Description |
+|---|---|---|---|
+| `modal_case` | UUID → Analysis Case | yes | A Case of a `modal` Task. Its Analysis Model and Structural State MUST equal those of this Task (`error`). |
+| `directions` | array of Direction | yes | One to three, each direction at most once |
+| `modal_combination` | enum | yes | `cqc`, `srss` or `abs` |
+| `damping` | number | for `cqc` | Damping ratio, for example 0.05 |
+| `directional_combination` | enum | no, default `srss` | `srss` or `rule_100_30` |
+
+A Direction is:
+
+| Key | Type | Required | Description |
+|---|---|---|---|
+| `direction` | enum | yes | `x`, `y` or `z`, global |
+| `spectrum` | array of [T, a] | yes | Points of period T in s and spectral acceleration a in m/s², at least 2, T strictly increasing. Linear in between; beyond the last point the last value holds. |
+| `factor` | number > 0 | no, default 1 | Factor on the spectrum |
+
+Rules [R26]:
+
+- A Task of this kind has exactly one Case, with empty `loads` (`error` otherwise). A second spectrum is a second Task.
+- Code spectra are converted to points by the application. The code and its parameters MAY be stored in an extension.
+- `rule_100_30` takes per component the largest of 1.0·E_x + 0.3·E_y + 0.3·E_z and its permutations.
+- The results are peak values without a sign. In a Combination a response spectrum Case counts as plus or minus its value, whichever is less favourable, as `either` with factors f and −f. In an Envelope it gives the value as maximum and minus the value as minimum.
 
 ## 4. Combination
 
@@ -243,4 +276,4 @@ A Design Check is separate from the Analysis Tasks [R9]. The full model is plann
 
 ## 8. Example
 
-The [`examples/calculations.example.json`](../examples/calculations.example.json) file shows a staged bridge calculation in two stages, a linear Task for traffic and temperature on the final State, a nonlinear traffic Task that starts from the last stage, a modal Task, a buckling Task with Scaled Modes, a serviceability and an ultimate Combination, an Envelope and a Design Check.
+The [`examples/calculations.example.json`](../examples/calculations.example.json) file shows a staged bridge calculation in two stages with times for creep and shrinkage, a linear Task for traffic and temperature on the final State, a nonlinear traffic Task that starts from the last stage, a modal Task, a response spectrum Task in three directions, a buckling Task with Scaled Modes, a serviceability and an ultimate Combination, an Envelope and a Design Check.

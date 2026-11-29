@@ -165,11 +165,52 @@
         "nonlinear": {
           "type": "boolean",
           "default": false
+        },
+        "time": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Days from the start of construction [R27]."
         }
       },
       "required": [
         "state",
         "case"
+      ],
+      "additionalProperties": false
+    },
+    "Direction": {
+      "type": "object",
+      "properties": {
+        "direction": {
+          "enum": [
+            "x",
+            "y",
+            "z"
+          ]
+        },
+        "spectrum": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 2,
+          "description": "[period s, acceleration m/s2] points [R26]."
+        },
+        "factor": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 1
+        }
+      },
+      "required": [
+        "direction",
+        "spectrum"
       ],
       "additionalProperties": false
     },
@@ -281,12 +322,95 @@
             },
             "convergence": {
               "$ref": "#/$defs/Convergence"
+            },
+            "time_dependent": {
+              "type": "boolean",
+              "default": false,
+              "description": "Creep, shrinkage and relaxation between stages [R27]."
             }
           },
           "required": [
             "kind",
             "stages"
           ],
+          "additionalProperties": false,
+          "if": {
+            "properties": {
+              "time_dependent": {
+                "const": true
+              }
+            },
+            "required": [
+              "time_dependent"
+            ]
+          },
+          "then": {
+            "properties": {
+              "stages": {
+                "items": {
+                  "required": [
+                    "time"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "response_spectrum"
+            },
+            "modal_case": {
+              "$ref": "core.schema.json#/$defs/Uuid"
+            },
+            "directions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Direction"
+              },
+              "minItems": 1,
+              "maxItems": 3
+            },
+            "modal_combination": {
+              "enum": [
+                "cqc",
+                "srss",
+                "abs"
+              ]
+            },
+            "damping": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 1
+            },
+            "directional_combination": {
+              "enum": [
+                "srss",
+                "rule_100_30"
+              ],
+              "default": "srss"
+            }
+          },
+          "required": [
+            "kind",
+            "modal_case",
+            "directions",
+            "modal_combination"
+          ],
+          "if": {
+            "properties": {
+              "modal_combination": {
+                "const": "cqc"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "damping"
+            ]
+          },
           "additionalProperties": false
         }
       ]

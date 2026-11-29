@@ -32,7 +32,7 @@ Result values are always stored in external result files, whatever their size [P
 | `task`, `analysis_model`, `structural_state` | UUIDs, as in the snapshot of the Case [R19] |
 | `analysis_type` | The `kind` of the Analysis Type |
 
-A Combination without ranges, `either` or Scaled Modes is a plain sum. It is stored as a Case group under its own UUID [P10].
+A response spectrum Case is stored as a Case group with the peak values, all ≥ 0 [R26]. A Combination without ranges, `either`, Scaled Modes or a response spectrum Case is a plain sum. It is stored as a Case group under its own UUID [P10].
 
 ## 3. Quantity group
 
