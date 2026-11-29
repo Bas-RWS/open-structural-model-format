@@ -15,6 +15,7 @@ Normative specification documents. Status labels and decision IDs refer to [`dec
 | [shells-solids.md](shells-solids.md) | Shells, Shell Properties, Solids and Solid Properties | Draft |
 | [structural-states.md](structural-states.md) | Structural States: construction stages and variants as deltas | Draft |
 | [springs.md](springs.md) | Springs, Ground Springs, their Properties and Spring Curves | Draft |
+| [calculations.md](calculations.md) | Analysis Tasks, Analysis Cases, Combinations, Envelopes and Design Checks | Draft |
 | [constraints-mass.md](constraints-mass.md) | Constraints and Mass | Draft |
 
 Machine-readable schemas are in [`../schemas/`](../schemas/), examples in [`../examples/`](../examples/).

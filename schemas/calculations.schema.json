@@ -1,0 +1,582 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Bas-RWS/open-structural-model-format/schemas/calculations.schema.json",
+  "title": "OSMF Calculations",
+  "description": "Analysis Tasks, Analysis Cases, Combinations, Envelopes and Design Checks. See specification/calculations.md. Rules that need the whole model (stage order along the State tree, cycles, compatibility, f_min <= f_max) are checked by validators.",
+  "type": "object",
+  "properties": {
+    "analysis_tasks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/AnalysisTask"
+      }
+    },
+    "analysis_cases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/AnalysisCase"
+      }
+    },
+    "combinations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Combination"
+      }
+    },
+    "envelopes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Envelope"
+      }
+    },
+    "design_checks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/DesignCheck"
+      }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "CaseLoad": {
+      "type": "object",
+      "properties": {
+        "loadcase": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "factor": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "loadcase",
+        "factor"
+      ],
+      "additionalProperties": false
+    },
+    "Snapshot": {
+      "description": "Written by the application that ran the Case [R3]. (Proposed)",
+      "type": "object",
+      "properties": {
+        "task": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "analysis_model": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "structural_state": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "analysis_type": {
+          "$ref": "#/$defs/AnalysisType"
+        },
+        "input_checksum": {
+          "type": "string"
+        },
+        "application": {
+          "type": "string"
+        },
+        "application_version": {
+          "type": "string"
+        },
+        "run_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "AnalysisCase": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "AnalysisCase"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "loads": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CaseLoad"
+          }
+        },
+        "status": {
+          "enum": [
+            "not_run",
+            "current",
+            "stale"
+          ],
+          "default": "not_run"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/Snapshot"
+        }
+      },
+      "required": [
+        "number",
+        "loads"
+      ],
+      "unevaluatedProperties": false
+    },
+    "Convergence": {
+      "description": "(Proposed)",
+      "type": "object",
+      "properties": {
+        "criterion": {
+          "enum": [
+            "force",
+            "displacement",
+            "energy"
+          ]
+        },
+        "tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "criterion",
+        "tolerance"
+      ],
+      "additionalProperties": false
+    },
+    "Stage": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "case": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "nonlinear": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": [
+        "state",
+        "case"
+      ],
+      "additionalProperties": false
+    },
+    "AnalysisType": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "linear_static"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "nonlinear_static"
+            },
+            "geometric": {
+              "type": "boolean"
+            },
+            "material": {
+              "type": "boolean"
+            },
+            "load_steps": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "convergence": {
+              "$ref": "#/$defs/Convergence"
+            }
+          },
+          "required": [
+            "kind",
+            "geometric",
+            "material"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "modal"
+            },
+            "modes": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "mass_source": {
+              "enum": [
+                "model"
+              ],
+              "default": "model"
+            }
+          },
+          "required": [
+            "kind",
+            "modes"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "linear_buckling"
+            },
+            "modes": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "kind",
+            "modes"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "staged"
+            },
+            "stages": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Stage"
+              },
+              "minItems": 1
+            },
+            "geometric": {
+              "type": "boolean"
+            },
+            "material": {
+              "type": "boolean"
+            },
+            "load_steps": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "convergence": {
+              "$ref": "#/$defs/Convergence"
+            }
+          },
+          "required": [
+            "kind",
+            "stages"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "AnalysisTask": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "AnalysisTask"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "analysis_model": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "structural_state": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "analysis_type": {
+          "$ref": "#/$defs/AnalysisType"
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "$ref": "core.schema.json#/$defs/Uuid"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "initial_case": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        }
+      },
+      "required": [
+        "number",
+        "analysis_model",
+        "analysis_type"
+      ],
+      "unevaluatedProperties": false,
+      "if": {
+        "properties": {
+          "analysis_type": {
+            "properties": {
+              "kind": {
+                "const": "staged"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        },
+        "required": [
+          "analysis_type"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "cases"
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "cases"
+        ]
+      }
+    },
+    "Term": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "case": {
+              "$ref": "core.schema.json#/$defs/Uuid"
+            },
+            "factor": {
+              "oneOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              ]
+            }
+          },
+          "required": [
+            "case"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "combination": {
+              "$ref": "core.schema.json#/$defs/Uuid"
+            },
+            "factor": {
+              "oneOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              ]
+            }
+          },
+          "required": [
+            "combination"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "either": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Term"
+              },
+              "minItems": 2
+            }
+          },
+          "required": [
+            "either"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "all": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Term"
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "all"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Combination": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "Combination"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "terms": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Term"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "number",
+        "terms"
+      ],
+      "unevaluatedProperties": false
+    },
+    "Member": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "case": {
+              "$ref": "core.schema.json#/$defs/Uuid"
+            }
+          },
+          "required": [
+            "case"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "combination": {
+              "$ref": "core.schema.json#/$defs/Uuid"
+            }
+          },
+          "required": [
+            "combination"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "envelope": {
+              "$ref": "core.schema.json#/$defs/Uuid"
+            }
+          },
+          "required": [
+            "envelope"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Envelope": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "Envelope"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "members": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Member"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "number",
+        "members"
+      ],
+      "unevaluatedProperties": false
+    },
+    "DesignCheck": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "DesignCheck"
+        },
+        "number": true,
+        "name": true,
+        "extensions": {
+          "$ref": "core.schema.json#/$defs/Extensions",
+          "minProperties": 1
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Member"
+          },
+          "minItems": 1
+        },
+        "list": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        }
+      },
+      "required": [
+        "number",
+        "inputs",
+        "list",
+        "extensions"
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}

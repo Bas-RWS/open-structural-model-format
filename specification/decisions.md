@@ -246,6 +246,13 @@ an earlier one, the entry states what it replaces.
 | R7 | Base Analysis Types: Linear static; Nonlinear static (geometric y/n, material y/n, load steps, convergence criterion); Modal (number of modes, mass source); Linear buckling (number of modes, reference load); Staged (sequence of Structural States, linear or nonlinear per stage). | Agreed |
 | R8 | Dynamics (time history, response spectrum, harmonic) and creep/shrinkage are planned for later versions. Solver-specific settings only in namespaced extensions. | Agreed |
 | R9 | Design Checks are separate from Analysis Tasks. A Design Check object in Calculations references Cases, Combinations or Envelopes, target objects (via a List) and a namespaced code extension (e.g. `eurocode`). All code content lives in extensions. Full model in a later version. | Agreed |
+| R10 | An Analysis Case is its own object with `loads`: an array of `{loadcase, factor}`. The loads are applied together in one calculation. | Agreed |
+| R11 | The Analysis Type and its settings are embedded in the Task as `analysis_type` with a `kind` and the settings of that kind. | Agreed |
+| R12 | A staged Task has `stages`: each with a `state`, a `case` with the loads added in that stage, and linear or nonlinear. Each State is a descendant of the previous one; the States follow one branch of the tree. *Refines R1 and R7.* | Agreed |
+| R13 | The results of a stage are cumulative: the total state after that stage. | Agreed |
+| R14 | A Task may have an `initial_case`: its Cases start from the state at the end of that Case, for example traffic after the last stage. Without it, the Task starts unloaded. | Agreed |
+| R15 | A Combination is a tree of terms: a Case or a nested Combination with a fixed factor or a range `[min, max]`, `either` (exactly one of the terms) and `all` (a group). With a range or `either`, it gives a maximum and a minimum with the governing choice; otherwise a plain sum. *Refines R4.* | Agreed |
+| R16 | An Envelope is its own object with `members`: Cases, Combinations or other Envelopes. | Agreed |
 
 ## 15. Results
 

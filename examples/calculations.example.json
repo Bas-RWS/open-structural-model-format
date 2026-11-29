@@ -1,0 +1,274 @@
+{
+  "analysis_tasks": [
+    {
+      "id": "3b4c5d6e-7f8a-4b9c-8d0e-2f3a4b5c6d01",
+      "type": "AnalysisTask",
+      "number": 1,
+      "name": "Construction stages",
+      "analysis_model": "2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c01",
+      "structural_state": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01",
+      "analysis_type": {
+        "kind": "staged",
+        "stages": [
+          {
+            "state": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c00",
+            "case": "4c5d6e7f-8a9b-4c0d-9e1f-3a4b5c6d7e01"
+          },
+          {
+            "state": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01",
+            "case": "4c5d6e7f-8a9b-4c0d-9e1f-3a4b5c6d7e02"
+          }
+        ]
+      }
+    },
+    {
+      "id": "3b4c5d6e-7f8a-4b9c-8d0e-2f3a4b5c6d02",
+      "type": "AnalysisTask",
+      "number": 2,
+      "name": "Traffic and temperature, final structure",
+      "analysis_model": "2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c01",
+      "structural_state": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01",
+      "analysis_type": {
+        "kind": "linear_static"
+      },
+      "cases": [
+        "4c5d6e7f-8a9b-4c0d-9e1f-3a4b5c6d7e03",
+        "4c5d6e7f-8a9b-4c0d-9e1f-3a4b5c6d7e04"
+      ]
+    },
+    {
+      "id": "3b4c5d6e-7f8a-4b9c-8d0e-2f3a4b5c6d03",
+      "type": "AnalysisTask",
+      "number": 3,
+      "name": "Traffic, nonlinear from last stage",
+      "analysis_model": "2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c01",
+      "structural_state": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01",
+      "analysis_type": {
+        "kind": "nonlinear_static",
+        "geometric": true,
+        "material": true,
+        "load_steps": 10,
+        "convergence": {
+          "criterion": "force",
+          "tolerance": 0.001
+        }
+      },
+      "cases": [
+        "4c5d6e7f-8a9b-4c0d-9e1f-3a4b5c6d7e05"
+      ],
+      "initial_case": "4c5d6e7f-8a9b-4c0d-9e1f-3a4b5c6d7e02"
+    },
+    {
+      "id": "3b4c5d6e-7f8a-4b9c-8d0e-2f3a4b5c6d04",
+      "type": "AnalysisTask",
+      "number": 4,
+      "name": "Natural frequencies",
+      "analysis_model": "2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c01",
+      "structural_state": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01",
+      "analysis_type": {
+        "kind": "modal",
+        "modes": 10
+      },
+      "cases": [
+        "4c5d6e7f-8a9b-4c0d-9e1f-3a4b5c6d7e06"
+      ]
+    }
+  ],
+  "analysis_cases": [
+    {
+      "id": "4c5d6e7f-8a9b-4c0d-9e1f-3a4b5c6d7e01",
+      "type": "AnalysisCase",
+      "number": 1,
+      "name": "Stage 1: steel and wet concrete",
+      "loads": [
+        {
+          "loadcase": "0c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d401",
+          "factor": 1.0
+        }
+      ],
+      "status": "current",
+      "snapshot": {
+        "task": "3b4c5d6e-7f8a-4b9c-8d0e-2f3a4b5c6d01",
+        "analysis_model": "2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c01",
+        "structural_state": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c00",
+        "analysis_type": {
+          "kind": "staged",
+          "stages": [
+            {
+              "state": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c00",
+              "case": "4c5d6e7f-8a9b-4c0d-9e1f-3a4b5c6d7e01"
+            },
+            {
+              "state": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01",
+              "case": "4c5d6e7f-8a9b-4c0d-9e1f-3a4b5c6d7e02"
+            }
+          ]
+        },
+        "input_checksum": "sha256:3f1c9a",
+        "application": "Example Solver",
+        "application_version": "1.0",
+        "run_at": "2026-11-28T14:05:00+01:00"
+      }
+    },
+    {
+      "id": "4c5d6e7f-8a9b-4c0d-9e1f-3a4b5c6d7e02",
+      "type": "AnalysisCase",
+      "number": 2,
+      "name": "Stage 2: slab hardened",
+      "loads": [
+        {
+          "loadcase": "0c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d402",
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": "4c5d6e7f-8a9b-4c0d-9e1f-3a4b5c6d7e03",
+      "type": "AnalysisCase",
+      "number": 3,
+      "name": "Traffic lane 1",
+      "loads": [
+        {
+          "loadcase": "0c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d403",
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": "4c5d6e7f-8a9b-4c0d-9e1f-3a4b5c6d7e04",
+      "type": "AnalysisCase",
+      "number": 4,
+      "name": "Temperature",
+      "loads": [
+        {
+          "loadcase": "0c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d404",
+          "factor": 1.0
+        }
+      ]
+    },
+    {
+      "id": "4c5d6e7f-8a9b-4c0d-9e1f-3a4b5c6d7e05",
+      "type": "AnalysisCase",
+      "number": 5,
+      "name": "Traffic ULS, nonlinear",
+      "loads": [
+        {
+          "loadcase": "0c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d403",
+          "factor": 1.35
+        }
+      ]
+    },
+    {
+      "id": "4c5d6e7f-8a9b-4c0d-9e1f-3a4b5c6d7e06",
+      "type": "AnalysisCase",
+      "number": 6,
+      "name": "Modes",
+      "loads": []
+    }
+  ],
+  "combinations": [
+    {
+      "id": "5d6e7f8a-9b0c-4d1e-8f2a-4b5c6d7e8f01",
+      "type": "Combination",
+      "number": 1,
+      "name": "SLS characteristic",
+      "terms": [
+        {
+          "case": "4c5d6e7f-8a9b-4c0d-9e1f-3a4b5c6d7e02"
+        },
+        {
+          "case": "4c5d6e7f-8a9b-4c0d-9e1f-3a4b5c6d7e03"
+        },
+        {
+          "case": "4c5d6e7f-8a9b-4c0d-9e1f-3a4b5c6d7e04",
+          "factor": 0.6
+        }
+      ]
+    },
+    {
+      "id": "5d6e7f8a-9b0c-4d1e-8f2a-4b5c6d7e8f02",
+      "type": "Combination",
+      "number": 2,
+      "name": "ULS 6.10",
+      "terms": [
+        {
+          "case": "4c5d6e7f-8a9b-4c0d-9e1f-3a4b5c6d7e02",
+          "factor": [
+            1.0,
+            1.35
+          ]
+        },
+        {
+          "either": [
+            {
+              "all": [
+                {
+                  "case": "4c5d6e7f-8a9b-4c0d-9e1f-3a4b5c6d7e03",
+                  "factor": 1.35
+                },
+                {
+                  "case": "4c5d6e7f-8a9b-4c0d-9e1f-3a4b5c6d7e04",
+                  "factor": [
+                    0,
+                    0.9
+                  ]
+                }
+              ]
+            },
+            {
+              "all": [
+                {
+                  "case": "4c5d6e7f-8a9b-4c0d-9e1f-3a4b5c6d7e04",
+                  "factor": 1.5
+                },
+                {
+                  "case": "4c5d6e7f-8a9b-4c0d-9e1f-3a4b5c6d7e03",
+                  "factor": [
+                    0,
+                    1.0
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "envelopes": [
+    {
+      "id": "6e7f8a9b-0c1d-4e2f-9a3b-5c6d7e8f9a01",
+      "type": "Envelope",
+      "number": 1,
+      "name": "ULS envelope",
+      "members": [
+        {
+          "combination": "5d6e7f8a-9b0c-4d1e-8f2a-4b5c6d7e8f02"
+        },
+        {
+          "case": "4c5d6e7f-8a9b-4c0d-9e1f-3a4b5c6d7e05"
+        }
+      ]
+    }
+  ],
+  "design_checks": [
+    {
+      "id": "7f8a9b0c-1d2e-4f3a-8b4c-6d7e8f9a0b01",
+      "type": "DesignCheck",
+      "number": 1,
+      "name": "Girder bending ULS",
+      "inputs": [
+        {
+          "envelope": "6e7f8a9b-0c1d-4e2f-9a3b-5c6d7e8f9a01"
+        }
+      ],
+      "list": "8a9b0c1d-2e3f-4a4b-9c5d-7e8f9a0b1c01",
+      "extensions": {
+        "eurocode": {
+          "standard": "EN 1993-2",
+          "check": "bending_resistance"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+# OSMF Calculations
+
+**Status:** Draft. Rules restate Agreed decisions from [`decisions.md`](decisions.md). The decision IDs are given in brackets. Rules marked *(Proposed)* are not yet agreed.
+
+Machine-readable schema: [`schemas/calculations.schema.json`](../schemas/calculations.schema.json).
+
+The Calculations domain holds Analysis Tasks, Analysis Cases, Combinations, Envelopes and Design Checks [A5]. All of them have the common object properties of [`core-objects.md`](core-objects.md) §1 and a `number` in their own sequence [O3]. None of them belongs to a Group [O12].
+
+Result values are not stored here. They are in external result files [P1, G3].
+
+## 1. Analysis Case
+
+An Analysis Case is one calculation and holds its results [R3, R10]. It is its own object, so it stays when the Task that calculated it is deleted [R2].
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id`, `type` = `"AnalysisCase"`, `number`, `name`, `extensions` | | | See [`core-objects.md`](core-objects.md) §1. |
+| `loads` | array of Case Load | yes | The Loadcases of this Case, each with a factor [R10]. May be empty, for example for a modal analysis. |
+| `status` | enum | no, default `not_run` | `not_run`, `current` or `stale` [R2] *(Proposed)* |
+| `snapshot` | Snapshot | no | Written by the application that ran the Case [R3]; see §1.1 *(Proposed)* |
+
+A Case Load is `{ "loadcase": UUID → Loadcase, "factor": number }`. The same Loadcase MUST NOT occur twice in one Case (`error`).
+
+The loads of a Case are applied together in one calculation. A nonlinear Case therefore gives the result of the factored sum, without superposition afterwards [R10].
+
+A Case with several results, such as the modes of a modal analysis, has sub-results numbered from 1. A Case with one result has no sub-index [R6].
+
+### 1.1 Snapshot and status
+
+*(Proposed)* The snapshot records what was calculated [R3]:
+
+| Key | Type | Description |
+|---|---|---|
+| `task` | UUID → Analysis Task | The Task that ran the Case. It may no longer exist [R2]. |
+| `analysis_model`, `structural_state` | UUID | The Analysis Model and Structural State used |
+| `analysis_type` | Analysis Type | A copy of the Analysis Type of the Task at the time of the run |
+| `input_checksum` | string | Checksum of the inputs, so that a change can be detected |
+| `application`, `application_version` | string | The application that ran the Case |
+| `run_at` | string | Date and time of the run, ISO 8601 with time zone |
+
+A rerun overwrites the snapshot and the results of its target Case [R2]. When an input changes after the run, including the content of a Group or a List, the Case becomes `stale` [R2].
+
+## 2. Analysis Task
+
+An Analysis Task runs one or more Cases on one Analysis Model and one Structural State, with one Analysis Type [R1].
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id`, `type` = `"AnalysisTask"`, `number`, `name`, `extensions` | | | See [`core-objects.md`](core-objects.md) §1. |
+| `analysis_model` | UUID → Analysis Model | yes | [R1] |
+| `structural_state` | UUID → Structural State | no | Without it, State 0 [R1, T1]. For `staged`, see §3.5. |
+| `analysis_type` | Analysis Type | yes | The type and its settings, §3 [R7, R11] |
+| `cases` | array of UUID → Analysis Case | for all types except `staged` | The target Cases [R1] |
+| `initial_case` | UUID → Analysis Case | no | Start from the state at the end of this Case [R14]; see §2.1 |
+
+Rules:
+
+- A Case is the target of at most one Task (`error`).
+- `cases` with `staged` is invalid (`error`). The Cases of a staged Task are in its stages.
+- Solver-specific settings belong in a namespaced extension of the Task [R8].
+
+### 2.1 Initial Case
+
+Without `initial_case`, the Task starts from the unloaded, undeformed structure. With `initial_case`, every Case of the Task starts from the displacements, stresses and stiffness at the end of that Case [R14]. *Example:* traffic calculated nonlinearly on the bridge after the last construction stage.
+
+- The results of a Case with an initial Case include the initial Case. They are cumulative, as for stages [R13].
+- *(Proposed)* The Structural State of the Task MUST be the State of the initial Case or a descendant of it (`error`).
+- *(Proposed)* The initial Case MUST use the same Analysis Model (`error`).
+- A chain of initial Cases MUST NOT form a cycle (`error`).
+
+A linear calculation on the final State does not need `initial_case`. Its results can be added to the final stage in a Combination [R4].
+
+## 3. Analysis Types
+
+`analysis_type` is an object with a `kind` and the settings of that kind [R7, R11].
+
+| `kind` | Settings |
+|---|---|
+| `linear_static` | none |
+| `nonlinear_static` | §3.2 |
+| `modal` | §3.3 |
+| `linear_buckling` | §3.4 |
+| `staged` | §3.5 |
+
+Dynamics (time history, response spectrum, harmonic) and creep and shrinkage are planned for later versions [R8].
+
+### 3.1 Linear static
+
+Every Case is calculated linearly with its own loads.
+
+### 3.2 Nonlinear static
+
+| Key | Type | Required | Description |
+|---|---|---|---|
+| `geometric` | boolean | yes | Geometric nonlinearity [R7] |
+| `material` | boolean | yes | Material nonlinearity [R7] |
+| `load_steps` | integer ≥ 1 | no, default 1 | Number of load steps [R7] |
+| `convergence` | Convergence | no | [R7]; see below |
+
+*(Proposed)* A Convergence object has `criterion` (`force`, `displacement` or `energy`) and `tolerance` (number > 0, relative). Without it, the application default applies.
+
+### 3.3 Modal
+
+| Key | Type | Required | Description |
+|---|---|---|---|
+| `modes` | integer ≥ 1 | yes | Number of modes [R7] |
+| `mass_source` | enum | no, default `model` | [R7] *(Proposed)* |
+
+*(Proposed)* `mass_source` `model` means the Mass in the Analysis Model: explicit Mass and the mass generated from self-weight or Loadcases during generation [S4]. Other values may be added in a minor version.
+
+Each mode is a sub-result of the Case [R6]. The `loads` of a modal Case are usually empty.
+
+### 3.4 Linear buckling
+
+| Key | Type | Required | Description |
+|---|---|---|---|
+| `modes` | integer ≥ 1 | yes | Number of buckling modes [R7] |
+
+The reference load is the `loads` of each Case [R7]. Each mode is a sub-result [R6]. A buckling Case with empty `loads` is invalid (`error`).
+
+### 3.5 Staged
+
+A staged calculation follows a branch of the State tree [R7, R12].
+
+| Key | Type | Required | Description |
+|---|---|---|---|
+| `stages` | array of Stage | yes | At least one, in the order of calculation [R12] |
+| `geometric`, `material`, `load_steps`, `convergence` | | no | As §3.2, for the nonlinear stages *(Proposed)* |
+
+A Stage is:
+
+| Key | Type | Required | Description |
+|---|---|---|---|
+| `state` | UUID → Structural State | yes | The State of this stage |
+| `case` | UUID → Analysis Case | yes | The Case with the loads that are added in this stage |
+| `nonlinear` | boolean | no, default `false` | Linear or nonlinear in this stage [R7] |
+
+Rules [R12, R13]:
+
+- Each `state` MUST be a descendant of the `state` of the previous stage (`error`). The States follow one branch of the tree.
+- The `structural_state` of the Task, if given, MUST equal the `state` of the last stage (`error`).
+- The same Case MUST NOT occur in two stages (`error`).
+- Each stage starts from the end of the previous stage. The results of a stage are the total state after that stage, not the increment [R13].
+- Loads that act only on the final structure, such as traffic, are not a stage. They are calculated in a separate Task on the final State, with or without `initial_case` [R14].
+
+## 4. Combination
+
+A Combination combines the results of Analysis Cases [R4]. It references Cases, not Loadcases.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id`, `type` = `"Combination"`, `number`, `name`, `extensions` | | | See [`core-objects.md`](core-objects.md) §1. |
+| `terms` | array of Term | yes | At least one. All terms are included [R15]. |
+
+### 4.1 Terms
+
+A Term is one of [R15]:
+
+| Form | Meaning |
+|---|---|
+| `{ "case": UUID, "factor": f }` | The Case times factor f |
+| `{ "case": UUID, "factor": [f_min, f_max] }` | The Case with f_min or f_max, whichever is less favourable. With f_min = 0 the Case may also be absent. |
+| `{ "combination": UUID, "factor": f or [f_min, f_max] }` | Another Combination, as a nested term |
+| `{ "either": [Term, …] }` | Exactly one of the terms, whichever is less favourable. At least two terms. |
+| `{ "all": [Term, …] }` | All the terms together, as one term. Used as one alternative of `either`. |
+
+Rules:
+
+- `factor` is optional; the default is 1.
+- In a range, f_min ≤ f_max (`error` otherwise).
+- `either` and `all` may be nested in each other to any depth.
+- A Combination MUST NOT reference itself, directly or through nesting (`error`).
+- A Case with sub-results, such as a modal Case, MUST NOT be a term (`error`) *(Proposed)*.
+
+*Example*, with Case names in place of UUIDs for readability: "A1 × 1.35 or 1.0; then either traffic leading with temperature accompanying, or temperature leading with traffic accompanying":
+
+```json
+"terms": [
+  { "case": "A1", "factor": [1.0, 1.35] },
+  { "either": [
+    { "all": [ { "case": "A2", "factor": 1.35 }, { "case": "A3", "factor": [0, 0.9] } ] },
+    { "all": [ { "case": "A3", "factor": 1.5 }, { "case": "A2", "factor": [0, 1.0] } ] }
+  ] }
+]
+```
+
+Common forms: "A2 or A3" is `either` with fixed factors. "A2 or A3 or neither" is `either` with ranges from 0. "A2 and/or A3" is two separate terms with ranges from 0.
+
+### 4.2 Result of a Combination
+
+- A Combination without ranges and `either` is a plain sum. It has one result.
+- A Combination with a range or an `either` has, per quantity and location, a maximum and a minimum. With each extreme, the governing choice is stored: the factor of each range and the chosen term of each `either` [R5, R15].
+- A Combination is evaluated by superposition. A Case that was calculated nonlinearly MAY be a term; the result is then the sum, and it is the user's responsibility that this is valid.
+
+## 5. Envelope
+
+An Envelope gives the extremes over a set of members. It is not a sum [R5, R16].
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id`, `type` = `"Envelope"`, `number`, `name`, `extensions` | | | See [`core-objects.md`](core-objects.md) §1. |
+| `members` | array of Member | yes | At least one [R16] |
+
+A Member is `{ "case": UUID }`, `{ "combination": UUID }` or `{ "envelope": UUID }` [R16]. A Member that is a Case with sub-results includes all sub-results *(Proposed)*.
+
+Rules [R5]:
+
+- All members MUST be calculated on the same Analysis Model (`error`).
+- A member that has no result for a quantity is reported with a `warning`. It is never skipped silently.
+- An Envelope MUST NOT reference itself, directly or through nesting (`error`).
+- Per quantity and location, the Envelope stores the maximum and the minimum, the governing member with its sub-index, and for a Combination member the governing choice within it [R5, G4].
+
+## 6. Design Check
+
+A Design Check is separate from the Analysis Tasks [R9]. The full model is planned for a later version.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id`, `type` = `"DesignCheck"`, `number`, `name` | | | See [`core-objects.md`](core-objects.md) §1. |
+| `inputs` | array of Member | yes | Cases, Combinations or Envelopes, as §5 [R9] |
+| `list` | UUID → List | yes | The objects to check [R9, O8] |
+| `extensions` | object | yes | At least one code namespace, for example `eurocode`. All code content lives there [R9, G7]. |
+
+## 7. Example
+
+The [`examples/calculations.example.json`](../examples/calculations.example.json) file shows a staged bridge calculation in two stages, a linear Task for traffic and temperature on the final State, a nonlinear traffic Task that starts from the last stage, a modal Task, a serviceability and an ultimate Combination, an Envelope and a Design Check.

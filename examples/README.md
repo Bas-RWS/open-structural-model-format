@@ -11,4 +11,5 @@
 | [shells-solids.example.json](shells-solids.example.json) | Slab with opening and arc edge, cylindrical wall, thickness field, block Solid | [shells-solids.schema.json](../schemas/shells-solids.schema.json) |
 | [structural-states.example.json](structural-states.example.json) | Three bridge stages: temporary support, slab added and support removed, variant with stiffer bearing | [structural-states.schema.json](../schemas/structural-states.schema.json) |
 | [springs.example.json](springs.example.json) | Zero-length bearing, angled Ground Spring, Properties and a Spring Curve | [springs.schema.json](../schemas/springs.schema.json) |
+| [calculations.example.json](calculations.example.json) | Staged bridge Task, linear and nonlinear traffic Tasks, modal Task, SLS and ULS Combinations, Envelope, Design Check | [calculations.schema.json](../schemas/calculations.schema.json) |
 | [constraints-mass.example.json](constraints-mass.example.json) | Rigid link, Beam-to-Shell-edge coupling, node and Beam Mass | [constraints-mass.schema.json](../schemas/constraints-mass.schema.json) |
