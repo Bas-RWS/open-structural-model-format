@@ -53,7 +53,7 @@ Entities include:
 - Offsets and releases
 - Mass
 - Groups and Lists
-- Loadcases and Loads, including Free Loads and Grid Planes
+- Loadcases and Loads, including Free Loads and Load Planes
 - Structural States
 - Mesh instructions
 

@@ -32,7 +32,7 @@ an earlier one, the entry states what it replaces.
 | # | Decision | Status |
 |---|----------|--------|
 | U1 | All values are stored in fixed SI units per quantity: m, N, kg, s, K (a ΔT is numerically equal in K and °C). | Agreed |
-| U2 | Rotations and rotational stiffness in radians. Input angles (Section rotation, Grid Plane distribution angle) in degrees. | Agreed |
+| U2 | Rotations and rotational stiffness in radians. Input angles (Section rotation, Load Plane distribution angle) in degrees. | Agreed |
 | U3 | Display units are an application concern. An optional preferred-units field in the Project Core never changes stored values. | Agreed |
 | U4 | Global Z points up by convention. Gravity is stored in the Project Core as a vector in m/s², default (0, 0, −9.81). | Agreed |
 
@@ -61,6 +61,7 @@ an earlier one, the entry states what it replaces.
 | O19 | List resolution does not depend on term order: union of includes minus union of excludes, so an exclude always wins. | Agreed |
 | O20 | Group names are stored in an optional map `group_names` in the Project Core, from label to name. A label without a name is allowed; a name of an unused label may be kept. | Agreed |
 | O21 | Writers should generate UUID version 7, because consecutive time-ordered UUIDs compress better; version 4 stays allowed and readers accept any version. *Refines O13.* | Agreed |
+| O22 | An informative text notation for Lists: `G<label>`, `Elem<n>` for every element type (one shared sequence), `Node<n>`, `List<n>`, joined with `+` (include) and `-` (exclude), for example `G1+G2-Elem17+Node3`. Lists are still stored only as terms (O8). | Agreed |
 
 ## 4. Nodes and supports
 
@@ -210,25 +211,26 @@ an earlier one, the entry states what it replaces.
 | L24 | A Beam Thermal Load may carry a non-linear temperature profile `profile_z` and/or `profile_y`: points (coordinate in m from the Section origin, ΔT in K), linear between points, 0 outside, added to `dt`, `dt_y`, `dt_z` (for example EN 1991-1-5 Fig. 6.2). The solver splits it into the E-weighted plane fit `ex`, `ky`, `kz`, acting as a Beam Strain Load, and the self-equilibrating stress σE = E·(e − α·T), which is added to the `beam_section` stresses. Requires a Section with a known shape; E and α per active part. A program without profile input uses the equivalent linear part and warns that σE is lost. | Agreed |
 | L25 | A Shell Thermal Load may carry a `profile` through the thickness, with z from the middle surface of the plate; points outside the thickness are ignored. It splits into an equivalent `dt` and `dt_z` and a self-equilibrating in-plane stress, which is added to the `shell_stress` layers, as L24. | Agreed |
 
-## 12. Free Loads and Grid Plane
+## 12. Free Loads and Load Plane
 
 | # | Decision | Status |
 |---|----------|--------|
-| F1 | Free Loads are Global spatial loads projected onto elements during Analysis Model generation; each references a Grid Plane and a Loadcase. | Agreed |
+| F1 | Free Loads are Global spatial loads projected onto elements during Analysis Model generation; each references a Load Plane and a Loadcase. | Agreed |
 | F2 | Free Point Load carries forces only (FX, FY, FZ); moments deferred to a possible extension. | Agreed |
 | F3 | Free Line, Area and Temperature Loads as defined in the baseline. | Agreed |
-| F4 | Grid Plane: three-point plane, projection direction and depth, Group selection, independent Beam/Shell/Solid Boolean filters, distribution method (Single, Two-way, Multi-way) and angle in degrees. Not duplicated in Free Loads. *Refined by F11 and F12.* | Agreed |
-| F5 | Grid Plane x-axis = p1→p2; normal = (p2−p1)×(p3−p1). The distribution angle is positive right-handed about the normal and applies only to Single (one-way). | Agreed |
+| F4 | Load Plane: three-point plane, projection direction and depth, Group selection, independent Beam/Shell/Solid Boolean filters, distribution method (Single, Two-way, Multi-way) and angle in degrees. Not duplicated in Free Loads. *Refined by F11 and F12.* | Agreed |
+| F5 | Load Plane x-axis = p1→p2; normal = (p2−p1)×(p3−p1). The distribution angle is positive right-handed about the normal and applies only to Single (one-way). | Agreed |
 | F6 | Conservation is normative: distributed loads must match the resultant force and moment of the Free Load. The algorithm is not fixed by the specification but is named in the Analysis Model generation settings. | Agreed |
 | F7 | On Shells and Solids the load is applied directly to the face hit along the projection direction (no spanning). Spanning applies to Beams only. | Agreed |
 | F8 | Load that lands on no eligible element is reported with the lost share, never silently dropped. | Agreed |
 | F9 | Free Temperature Load: the linear field is evaluated at each analysis element centroid and applied as uniform ΔT; no gradients derived. | Agreed |
-| F10 | Validation: the three Grid Plane points must not be collinear (tolerance 1e-6); polygons are closed, non-self-intersecting and projected onto the plane. | Agreed |
-| F11 | Grid Plane `projection` is `positive`, `negative` or `both` (default), up to `depth` in m along the normal on each searched side. | Agreed |
-| F12 | A Grid Plane selects elements with an optional reference to a List (O8); without it all elements are eligible. *Replaces the Group selection of F4.* | Agreed |
+| F10 | Validation: the three Load Plane points must not be collinear (tolerance 1e-6); polygons are closed, non-self-intersecting and projected onto the plane. | Agreed |
+| F11 | Load Plane `projection` is `positive`, `negative` or `both` (default), up to `depth` in m along the normal on each searched side. | Agreed |
+| F12 | A Load Plane selects elements with an optional reference to a List (O8); without it all elements are eligible. *Replaces the Group selection of F4.* | Agreed |
 | F13 | A Free Line Load is a polyline: at least two points, each with its own values, linear between points. *Refines F3.* | Agreed |
 | F14 | A Free Area Load is `uniform` or a linear `field` with values at three points, as L10. *Refines F3.* | Agreed |
-| F15 | The Grid Plane filters `beams`, `shells` and `solids` are `true` by default. | Agreed |
+| F15 | The Load Plane filters `beams`, `shells` and `solids` are `true` by default. | Agreed |
+| F16 | The Grid Plane is renamed Load Plane: object type `LoadPlane`, array `load_planes`, reference key `load_plane`. Applies to all earlier F decisions. | Agreed |
 
 ## 13. Structural State
 

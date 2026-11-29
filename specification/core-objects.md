@@ -24,7 +24,7 @@ Elements (Beam, Shell, Solid, Spring, Ground Spring, Constraint, Tendon) also ha
 |---|---|---|---|
 | `group` | Group label | yes | The single Group the element belongs to [O7, O12]; see §4. |
 
-Nodes, Mass, shared definitions (Materials, Sections, Properties, Spring Curves), Loadcases, Loads, Grid Planes, Structural States, the objects of Calculations and Lists do not belong to a Group [O12].
+Nodes, Mass, shared definitions (Materials, Sections, Properties, Spring Curves), Loadcases, Loads, Load Planes, Structural States, the objects of Calculations and Lists do not belong to a Group [O12].
 
 *Note:* Loads are organized by their Loadcase [L1]. Shared definitions are organized by type.
 
@@ -47,7 +47,7 @@ Numbers MUST be unique within their **number sequence**:
 | Sequence | Object types |
 |---|---|
 | Element | Beam, Shell, Solid, Spring, Ground Spring, Constraint, Tendon [O3, PT1] |
-| Per type | Node, Material, Section, Beam Property, Shell Property, Solid Property, Spring Property, Ground Spring Property, Spring Curve, Mass, Loadcase, Analysis Model, Grid Plane, Structural State, Analysis Task, Analysis Case, Combination, Envelope, Scaled Modes, Design Check, List |
+| Per type | Node, Material, Section, Beam Property, Shell Property, Solid Property, Spring Property, Ground Spring Property, Spring Curve, Mass, Loadcase, Analysis Model, Load Plane, Structural State, Analysis Task, Analysis Case, Combination, Envelope, Scaled Modes, Design Check, List |
 | Per Load type | Node Load, Beam Line Load and every other Load type, each with its own sequence [O15] |
 
 *Example:* Beam 3 and Shell 3 cannot both exist. Node 3 and Beam 3 can. Node Load 1 and Beam Line Load 1 can.
@@ -141,6 +141,20 @@ Rules:
 - A term whose `ref` does not exist is invalid (`error`). A `group` term whose label no element uses resolves to nothing and is reported with a `warning`.
 - Mixed object types are allowed [O9]. Where a List is used, members of a type that does not apply there are skipped with a `warning` [O9].
 - Any change in resolved membership marks dependent results as stale [R2].
+
+### 5.3 Notation
+
+The core stores Lists only as terms. Applications and documents may show a List in a short text notation, and may keep the input in `source_text` [O8, O22]. This notation is informative:
+
+| Text | Term |
+|---|---|
+| `G1`, `G1_2` | `group` term with that label |
+| `Elem17` | `object` term for element number 17. All element types share one number sequence [O3], so `Elem` is used for Beams, Shells, Solids, Springs, Ground Springs, Constraints and Tendons alike. |
+| `Node3` | `object` term for Node number 3 |
+| `List2` | `list` term for List number 2 |
+| `+`, `-` | `include` and `exclude`. The first term is an include. |
+
+*Example:* `G1+G2-Elem17+Node3` selects Groups G1 and G2, without element 17, plus Node 3. It is stored as four terms, and the numbers are resolved to UUIDs at input. Because an exclude always wins [O19], the order of the terms does not matter.
 
 ## 6. Example
 

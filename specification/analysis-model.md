@@ -107,7 +107,7 @@ A wrong number of nodes for the shape is invalid (`error`).
 ### 4.2 Property and axes
 
 - `property` is required for every kind except a Beam without stiffness [B4]. Its type MUST match the kind of the shape (`error`) [AM2].
-- Properties, Materials and Sections are stored only in `structural/model.json`. An imported Analysis Model without a Structural Model has a `structural/model.json` that holds only these definitions [AM2].
+- Properties, Materials and Sections are stored only in `structural/model.json`. An imported Analysis Model without a Structural Model has a `structural/model.json` that holds only these definitions and the Loadcases that its Loads refer to [AM2].
 - `x_axis` and `y_axis` MUST be unit vectors within 1e-6 and perpendicular within 1e-6 (`error`). On a curved Shell they are the axes of that analysis element [AM4].
 - Local axes are generated with the rules of the Structural Model [B8, H10, K9], and then stored. A solver uses the stored axes [AM4].
 - A Beam section rotation, offsets and releases stay on the Beam Property; they are applied in the stored local axes.

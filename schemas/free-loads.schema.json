@@ -1,14 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Bas-RWS/open-structural-model-format/schemas/free-loads.schema.json",
-  "title": "OSMF Free Loads and Grid Plane",
-  "description": "Grid Plane and Free Loads. See specification/free-loads.md. Rules that need geometry or the whole model (collinear points, self-intersection, references) are checked by validators.",
+  "title": "OSMF Free Loads and Load Plane",
+  "description": "Load Plane and Free Loads. See specification/free-loads.md. Rules that need geometry or the whole model (collinear points, self-intersection, references) are checked by validators.",
   "type": "object",
   "properties": {
-    "grid_planes": {
+    "load_planes": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/GridPlane"
+        "$ref": "#/$defs/LoadPlane"
       }
     },
     "free_loads": {
@@ -73,7 +73,7 @@
       ],
       "additionalProperties": false
     },
-    "GridPlane": {
+    "LoadPlane": {
       "allOf": [
         {
           "$ref": "core.schema.json#/$defs/ObjectBase"
@@ -82,7 +82,7 @@
       "properties": {
         "id": true,
         "type": {
-          "const": "GridPlane"
+          "const": "LoadPlane"
         },
         "number": true,
         "name": true,
@@ -159,7 +159,7 @@
         "loadcase": {
           "$ref": "core.schema.json#/$defs/Uuid"
         },
-        "grid_plane": {
+        "load_plane": {
           "$ref": "core.schema.json#/$defs/Uuid"
         },
         "position": {
@@ -172,7 +172,7 @@
       "required": [
         "number",
         "loadcase",
-        "grid_plane",
+        "load_plane",
         "position",
         "values"
       ],
@@ -195,7 +195,7 @@
         "loadcase": {
           "$ref": "core.schema.json#/$defs/Uuid"
         },
-        "grid_plane": {
+        "load_plane": {
           "$ref": "core.schema.json#/$defs/Uuid"
         },
         "points": {
@@ -209,7 +209,7 @@
       "required": [
         "number",
         "loadcase",
-        "grid_plane",
+        "load_plane",
         "points"
       ],
       "unevaluatedProperties": false
@@ -269,7 +269,7 @@
         "loadcase": {
           "$ref": "core.schema.json#/$defs/Uuid"
         },
-        "grid_plane": {
+        "load_plane": {
           "$ref": "core.schema.json#/$defs/Uuid"
         },
         "polygon": {
@@ -300,7 +300,7 @@
       "required": [
         "number",
         "loadcase",
-        "grid_plane",
+        "load_plane",
         "polygon",
         "distribution"
       ],
@@ -323,7 +323,7 @@
         "loadcase": {
           "$ref": "core.schema.json#/$defs/Uuid"
         },
-        "grid_plane": {
+        "load_plane": {
           "$ref": "core.schema.json#/$defs/Uuid"
         },
         "field": {
@@ -351,7 +351,7 @@
       "required": [
         "number",
         "loadcase",
-        "grid_plane",
+        "load_plane",
         "field"
       ],
       "unevaluatedProperties": false
