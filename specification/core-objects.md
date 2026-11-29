@@ -33,7 +33,7 @@ Nodes, Mass, shared definitions (Materials, Sections, Properties, Spring Curves)
 - `id` is a UUID written as a lowercase string in canonical form `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`.
 - Writers SHOULD generate version 7 (time-ordered) UUIDs; version 4 (random) is allowed. Version 7 UUIDs that are made one after another share their first characters, so they compress better: about 25% smaller for a mesh in a package. Readers MUST accept any version [O13, O21].
 - A UUID MUST be unique within a project across all object types.
-- References always use the UUID, never the number [O1]. There are two exceptions: the Group label (§4), because a Group is not an object, and the nodes of an analysis element, which are row numbers in the node table of the same Analysis Model file ([`analysis-model.md`](analysis-model.md) §1.1) [G16].
+- References always use the UUID, never the number [O1]. The only exception is the Group label (§4), because a Group is not an object.
 - Copying an object creates a new UUID [O5].
 
 ## 3. Object numbering

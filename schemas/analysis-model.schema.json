@@ -1079,11 +1079,9 @@
           ]
         },
         "nodes": {
-          "description": "Row numbers in analysis_nodes of the same file, counted from 0 [G16].",
           "type": "array",
           "items": {
-            "type": "integer",
-            "minimum": 0
+            "$ref": "core.schema.json#/$defs/Uuid"
           },
           "uniqueItems": true
         },

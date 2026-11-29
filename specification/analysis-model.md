@@ -34,7 +34,7 @@ A mesh has many nodes and elements, so `analysis_nodes` and `analysis_elements` 
   "id":     ["ee000000-…-000000000001"],
   "number": [101],
   "shape":  ["beam2"],
-  "nodes":  [[0, 1]],
+  "nodes":  [["aa000000-…-000000000001", "aa000000-…-000000000002"]],
   …
 }
 ```
@@ -43,7 +43,7 @@ A mesh has many nodes and elements, so `analysis_nodes` and `analysis_elements` 
 - The column names are the property names of §3 and §4. `type` has no column: it is always `AnalysisNode` or `AnalysisElement`.
 - `id` and each required property are required columns. An optional property may be left out as a whole column. In a column, `null` means that the row does not have the property.
 - Each row MUST meet all rules of §3 or §4, as if it were written as an object. The shape-dependent rules are checked by validators.
-- In `analysis_elements`, `nodes` holds row numbers in `analysis_nodes` of the same file, counted from 0, not UUIDs (`error` if a row number does not exist). This is the only reference by position in OSMF [G16]. Everything else still refers to an analysis node by the UUID in its `id` column: couplings, masses, Loads and results.
+- In `analysis_elements`, `nodes` holds the UUIDs of the analysis nodes, as everywhere else in OSMF [O1]. A row number is never a reference.
 - An unknown column is preserved and reported with a `warning`, as an unknown key.
 
 The other arrays of the file (`analysis_couplings`, `analysis_masses`, `loads`) stay arrays of objects.
@@ -76,7 +76,7 @@ An analysis node without `source` was created by meshing. It gets a number above
 |---|---|---|---|
 | `id`, `number`, `name`, `extensions` | | | `type` is `"AnalysisElement"`, implied by the table; there is no `type` column (§1.1). |
 | `shape` | enum | yes | §4.1 [AM3] |
-| `nodes` | array of row numbers → Analysis node | yes | Row numbers in `analysis_nodes`, §1.1, in the order of §4.1 [AM3, G16] |
+| `nodes` | array of UUID → Analysis node | yes | In the order of §4.1 [AM3] |
 | `property` | UUID | depends | The Beam, Shell, Solid, Spring or Ground Spring Property, §4.2 [AM2] |
 | `dofs` | object | no | Only `spring2`: one DOF Behaviour per local DOF (`x` … `zz`, missing is `free`), in place of `property`, for a spring from a Beam release or a Constraint; §4.3 [B24, C12] |
 | `factor` | number > 0 | no, default 1 | Only `spring2` and `ground_spring1`: multiplies `k`, yield and curve forces; the length or area that the node carries of a spring per m or per m²; §4.3 [N10, C12] |
