@@ -123,7 +123,7 @@ an earlier one, the entry states what it replaces.
 | M6 | Library provenance is stored as `provenance` with required `library`, `version` and `item_id`. | Agreed |
 | M7 | The four Material parts are nested objects `general`, `properties`, `strength` and `additional`. | Agreed |
 | M8 | Material categories: `concrete`, `steel`, `reinforcement`, `prestressing_steel`, `cable`, `timber`, `aluminium`, `masonry`, `glass`, `frp`, `other`. | Agreed |
-| M9 | The core Material is isotropic; `shear_modulus` is optional and defaults to E / (2(1 + ν)). Orthotropic and anisotropic materials use an extension. | Agreed |
+| M9 | The core Material is isotropic; `shear_modulus` is optional and defaults to E / (2(1 + ν)). Orthotropic and anisotropic materials use an extension. *Refined by M17: orthotropic materials are in the core.* | Agreed |
 | M10 | `strength` holds characteristic values in Pa under fixed names (`f_y`, `f_u`, `f_p01`, `f_ck`, `f_ctm`, `f_m`) plus optional extra keys; code-specific values go in an extension. | Agreed |
 | M11 | Section properties are about centroidal axes parallel to the Section y and z axes, with `i_yz`; not about principal axes. | Agreed |
 | M12 | A Section without shear areas has no shear deformation; a Beam of element type `beam` with such a Section gives a warning. | Agreed |
@@ -131,6 +131,7 @@ an earlier one, the entry states what it replaces.
 | M14 | Geometry Sections have `parts` (outline, holes, optional material) and optional `bars` (position, area, material). A bar outside every part gives a warning. | Agreed |
 | M15 | Parts and bars of a geometry Section may have `active_from` (a Structural State); they are active in that State and its descendants. The Section describes the final composition. Complements T3. | Agreed |
 | M16 | The holes of a geometry Section part may run in either direction; only the outline is counterclockwise. Readers normalize the direction where they need it. | Agreed |
+| M17 | A Material may be orthotropic: `properties.orthotropic` with `e_1`–`e_3`, `nu_12`, `nu_13`, `nu_23`, `g_12`–`g_23` and optional `alpha_1`–`alpha_3`, in place of the isotropic constants; `density` stays; the compliance must be positive definite. Material axes: Beam local axes; Shell local x rotated by `material_angle` on the Shell; Solid `material_axes` or global. Refines M9 and V4. | Agreed |
 
 ## 8. Mass
 
@@ -330,6 +331,7 @@ an earlier one, the entry states what it replaces.
 | H12 | Every Node and Beam within 1e-6 m in or on a Shell is included in its mesh automatically. | Agreed |
 | H13 | A Loop `{ nodes, edges }` (edges optional, one item per edge with an optional `arc_point`) is the building block for Shell outlines, Shell openings and Solid faces. | Agreed |
 | H14 | Edge numbers of openings continue after the outline, in the order of the openings, so an edge reference stays a single number (C5, L7). | Agreed |
+| H15 | A Shell Property may have `stiffness`: membrane A (3×3, N/m), bending D (3×3, N·m), optional coupling B (3×3, N) and shear (2×2, N/m) in the material axes. It replaces the stiffness from Material and thickness; `material` and `thickness` stay for mass, self-weight and thermal expansion. | Agreed |
 
 ## 18. Solids
 
@@ -338,7 +340,7 @@ an earlier one, the entry states what it replaces.
 | V1 | A Solid in the Structural Model is a closed polyhedron bounded by faces. Each face has the build-up of a Shell outline: Nodes, optional arc edges and an optional surface. | Agreed |
 | V2 | The faces must form a closed volume (every edge in exactly two faces) that does not intersect itself; otherwise `error`. The direction of a face is free. Face k is the k-th face in the list; edges per face follow L7. *Refines L9.* | Agreed |
 | V3 | A shared Solid Property holds `material` and optional `stiffness_factor` and `mass_factor`, default 1. The solid element type is a meshing setting. | Agreed |
-| V4 | A Solid has no local axes; loads and results use the global axes. Orthotropic materials with material axes are a planned additive extension. | Agreed |
+| V4 | A Solid has no local axes; loads and results use the global axes. Orthotropic materials with material axes are a planned additive extension. *Refined by M17: a Solid may have `material_axes`.* | Agreed |
 | V5 | Solid meshing follows the Shell rules: optional `mesh` with `max_size` and `max_angle`; Nodes, Beams and Shells within 1e-6 m in or on the Solid are included automatically. | Agreed |
 | V6 | Faces of a Solid may have openings; their edge numbers continue as for a Shell (H14). | Agreed |
 | V7 | A Solid edge is referenced as face number plus edge number. Both faces that share the edge give a valid reference to the same edge. | Agreed |

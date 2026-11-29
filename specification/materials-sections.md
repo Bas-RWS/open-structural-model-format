@@ -44,7 +44,7 @@ Linear elastic behaviour is the default. Nonlinear behaviour is optional and is 
 
 ### 2.2 Properties
 
-The core Material is isotropic [M9].
+A Material is isotropic, or orthotropic with an `orthotropic` object [M9, M17].
 
 | Key | Unit | Required | Description |
 |---|---|---|---|
@@ -53,8 +53,30 @@ The core Material is isotropic [M9].
 | `shear_modulus` | Pa | no | G. If missing, G = E / (2(1 + ν)) [M9]. |
 | `density` | kg/m³ | yes | ρ. Self-weight is derived as ρ·g from the project gravity and is not stored [M3, U4]. |
 | `thermal_expansion` | 1/K | no | α |
+| `orthotropic` | object | no | Orthotropic constants; see §2.2.1 [M17] |
 
-Anisotropic and orthotropic materials are outside the core and use an extension.
+`elastic_modulus` and `poisson_ratio` are required for an isotropic Material. An orthotropic Material has `orthotropic` instead, and then MUST NOT have `elastic_modulus`, `poisson_ratio`, `shear_modulus` or `thermal_expansion` (`error`). `density` is always required. Fully anisotropic materials are outside the core and use an extension.
+
+#### 2.2.1 Orthotropic Material
+
+| Key | Unit | Required | Description |
+|---|---|---|---|
+| `e_1`, `e_2`, `e_3` | Pa | yes | Elastic moduli along the material axes 1, 2 and 3 |
+| `nu_12`, `nu_13`, `nu_23` | – | yes | Poisson ratios. ν_ij = −ε_j/ε_i under a stress along axis i, so ν_ji = ν_ij · E_j/E_i. |
+| `g_12`, `g_13`, `g_23` | Pa | yes | Shear moduli |
+| `alpha_1`, `alpha_2`, `alpha_3` | 1/K | no | Thermal expansion along the material axes |
+
+The compliance matrix MUST be positive definite (`error`) [M17].
+
+The material axes follow from the element [M17]:
+
+| Element | Axis 1, 2, 3 |
+|---|---|
+| Beam | Local x, y and z of the Beam [B8]. Axis 1 is along the member, for example the grain of timber. The Beam uses `e_1` for axial force and bending, `g_12` for shear along y, `g_13` for shear along z, and √(`g_12` · `g_13`) for torsion. |
+| Shell | Axis 1 is local x rotated about local z by the `material_angle` of the Shell; axis 3 is local z [H10]. The Shell uses `e_1`, `e_2`, `nu_12` and `g_12` in its plane, and `g_13` and `g_23` for transverse shear. |
+| Solid | The `material_axes` of the Solid, or the global axes [V4]. |
+
+*Example:* glulam GL24h with the grain along the member is `"orthotropic": { "e_1": 1.15e10, "e_2": 3.0e8, "e_3": 3.0e8, "nu_12": 0.4, "nu_13": 0.4, "nu_23": 0.3, "g_12": 6.5e8, "g_13": 6.5e8, "g_23": 6.5e7 }`.
 
 ### 2.3 Strength
 
