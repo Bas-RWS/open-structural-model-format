@@ -255,6 +255,13 @@ an earlier one, the entry states what it replaces.
 | R16 | An Envelope is its own object with `members`: Cases, Combinations or other Envelopes. | Agreed |
 | R17 | Combinations and Envelopes may combine Cases calculated on different Analysis Models, with a `warning`. Results are matched per Analysis Model entity by UUID; an entity missing in a member is reported, never skipped silently. *Refines R5.* | Agreed |
 | R18 | A Scaled Modes object takes modes of a buckling or modal Case, each with its own amplitude in m (the largest translational displacement after scaling), positive and negative by default, and gives the extremes over them with the governing mode and sign. It is a term in Combinations and a member of Envelopes. | Agreed |
+| R19 | An Analysis Case has a `status` (`not_run`, `current`, `stale`) and a `snapshot`: Task, Analysis Model, Structural State, a copy of the Analysis Type, an input checksum, the application and its version, and the run time. | Agreed |
+| R20 | An initial Case uses the same Analysis Model as the Task, and the State of the Task is the State of the initial Case or a descendant of it. | Agreed |
+| R21 | Nonlinear convergence is an object with `criterion` (`force`, `displacement` or `energy`) and a relative `tolerance`. | Agreed |
+| R22 | A staged Task carries the nonlinear settings (`geometric`, `material`, `load_steps`, `convergence`) for its nonlinear stages. | Agreed |
+| R23 | Modal `mass_source` is `model` only for now: the Mass of the Analysis Model, explicit and generated (S4). | Agreed |
+| R24 | A Case with sub-results is not a Combination term; mode shapes enter through Scaled Modes (R18). | Agreed |
+| R25 | An Envelope member that is a Case with sub-results includes all sub-results. | Agreed |
 
 ## 15. Results
 

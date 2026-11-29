@@ -61,7 +61,7 @@
       "additionalProperties": false
     },
     "Snapshot": {
-      "description": "Written by the application that ran the Case [R3]. (Proposed)",
+      "description": "Written by the application that ran the Case [R3, R19].",
       "type": "object",
       "properties": {
         "task": {
@@ -132,7 +132,7 @@
       "unevaluatedProperties": false
     },
     "Convergence": {
-      "description": "(Proposed)",
+      "description": "Convergence criterion [R21].",
       "type": "object",
       "properties": {
         "criterion": {

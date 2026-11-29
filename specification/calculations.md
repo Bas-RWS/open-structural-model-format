@@ -1,6 +1,6 @@
 # OSMF Calculations
 
-**Status:** Draft. Rules restate Agreed decisions from [`decisions.md`](decisions.md). The decision IDs are given in brackets. Rules marked *(Proposed)* are not yet agreed.
+**Status:** Draft. All rules restate Agreed decisions from [`decisions.md`](decisions.md). The decision IDs are given in brackets.
 
 Machine-readable schema: [`schemas/calculations.schema.json`](../schemas/calculations.schema.json).
 
@@ -16,8 +16,8 @@ An Analysis Case is one calculation and holds its results [R3, R10]. It is its o
 |---|---|---|---|
 | `id`, `type` = `"AnalysisCase"`, `number`, `name`, `extensions` | | | See [`core-objects.md`](core-objects.md) §1. |
 | `loads` | array of Case Load | yes | The Loadcases of this Case, each with a factor [R10]. May be empty, for example for a modal analysis. |
-| `status` | enum | no, default `not_run` | `not_run`, `current` or `stale` [R2] *(Proposed)* |
-| `snapshot` | Snapshot | no | Written by the application that ran the Case [R3]; see §1.1 *(Proposed)* |
+| `status` | enum | no, default `not_run` | `not_run`, `current` or `stale` [R2, R19] |
+| `snapshot` | Snapshot | no | Written by the application that ran the Case [R3]; see §1.1 [R19] |
 
 A Case Load is `{ "loadcase": UUID → Loadcase, "factor": number }`. The same Loadcase MUST NOT occur twice in one Case (`error`).
 
@@ -27,7 +27,7 @@ A Case with several results, such as the modes of a modal analysis, has sub-resu
 
 ### 1.1 Snapshot and status
 
-*(Proposed)* The snapshot records what was calculated [R3]:
+The snapshot records what was calculated [R3, R19]:
 
 | Key | Type | Description |
 |---|---|---|
@@ -64,8 +64,8 @@ Rules:
 Without `initial_case`, the Task starts from the unloaded, undeformed structure. With `initial_case`, every Case of the Task starts from the displacements, stresses and stiffness at the end of that Case [R14]. *Example:* traffic calculated nonlinearly on the bridge after the last construction stage.
 
 - The results of a Case with an initial Case include the initial Case. They are cumulative, as for stages [R13].
-- *(Proposed)* The Structural State of the Task MUST be the State of the initial Case or a descendant of it (`error`).
-- *(Proposed)* The initial Case MUST use the same Analysis Model (`error`).
+- The Structural State of the Task MUST be the State of the initial Case or a descendant of it (`error`) [R20].
+- The initial Case MUST use the same Analysis Model (`error`) [R20].
 - A chain of initial Cases MUST NOT form a cycle (`error`).
 
 A linear calculation on the final State does not need `initial_case`. Its results can be added to the final stage in a Combination [R4].
@@ -97,16 +97,16 @@ Every Case is calculated linearly with its own loads.
 | `load_steps` | integer ≥ 1 | no, default 1 | Number of load steps [R7] |
 | `convergence` | Convergence | no | [R7]; see below |
 
-*(Proposed)* A Convergence object has `criterion` (`force`, `displacement` or `energy`) and `tolerance` (number > 0, relative). Without it, the application default applies.
+A Convergence object [R21] has `criterion` (`force`, `displacement` or `energy`) and `tolerance` (number > 0, relative). Without it, the application default applies.
 
 ### 3.3 Modal
 
 | Key | Type | Required | Description |
 |---|---|---|---|
 | `modes` | integer ≥ 1 | yes | Number of modes [R7] |
-| `mass_source` | enum | no, default `model` | [R7] *(Proposed)* |
+| `mass_source` | enum | no, default `model` | [R7, R23] |
 
-*(Proposed)* `mass_source` `model` means the Mass in the Analysis Model: explicit Mass and the mass generated from self-weight or Loadcases during generation [S4]. Other values may be added in a minor version.
+`mass_source` `model` means the Mass in the Analysis Model: explicit Mass and the mass generated from self-weight or Loadcases during generation [S4, R23]. Other values may be added in a minor version.
 
 Each mode is a sub-result of the Case [R6]. The `loads` of a modal Case are usually empty.
 
@@ -125,7 +125,7 @@ A staged calculation follows a branch of the State tree [R7, R12].
 | Key | Type | Required | Description |
 |---|---|---|---|
 | `stages` | array of Stage | yes | At least one, in the order of calculation [R12] |
-| `geometric`, `material`, `load_steps`, `convergence` | | no | As §3.2, for the nonlinear stages *(Proposed)* |
+| `geometric`, `material`, `load_steps`, `convergence` | | no | As §3.2, for the nonlinear stages [R22] |
 
 A Stage is:
 
@@ -171,7 +171,7 @@ Rules:
 - In a range, f_min ≤ f_max (`error` otherwise).
 - `either` and `all` may be nested in each other to any depth.
 - A Combination MUST NOT reference itself, directly or through nesting (`error`).
-- A Case with sub-results, such as a modal Case, MUST NOT be a term (`error`) *(Proposed)*. Mode shapes enter a Combination through Scaled Modes [R18].
+- A Case with sub-results, such as a modal Case, MUST NOT be a term (`error`) [R24]. Mode shapes enter a Combination through Scaled Modes [R18].
 
 *Example*, with Case names in place of UUIDs for readability: "A1 × 1.35 or 1.0; then either traffic leading with temperature accompanying, or temperature leading with traffic accompanying":
 
@@ -203,7 +203,7 @@ An Envelope gives the extremes over a set of members. It is not a sum [R5, R16].
 | `id`, `type` = `"Envelope"`, `number`, `name`, `extensions` | | | See [`core-objects.md`](core-objects.md) §1. |
 | `members` | array of Member | yes | At least one [R16] |
 
-A Member is `{ "case": UUID }`, `{ "combination": UUID }`, `{ "envelope": UUID }` or `{ "scaled_modes": UUID }` [R16, R18]. A Member that is a Case with sub-results includes all sub-results *(Proposed)*.
+A Member is `{ "case": UUID }`, `{ "combination": UUID }`, `{ "envelope": UUID }` or `{ "scaled_modes": UUID }` [R16, R18]. A Member that is a Case with sub-results includes all sub-results [R25].
 
 Rules [R5]:
 
