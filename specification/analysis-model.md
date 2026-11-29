@@ -131,6 +131,7 @@ The Loads of the Structural Model are stored as worked out on the mesh [AM5]:
 - An analysis Load has the same type and keys as in [`loads.md`](loads.md). `node`, `beam`, `shell`, `solid` and `ground_spring` refer to analysis nodes and analysis elements; `loadcase` refers to the Loadcase in the Structural Model.
 - `source` refers to the Load it comes from [AM5]. One Load may give many analysis Loads.
 - A Free Load is stored as distributed by the generation, as Node, Beam, Shell or Solid Loads with `source` to the Free Load [F6, AM5]. The resultant force and moment can then be checked afterwards.
+- A Tendon is stored the same way, as the Loads of its prestress with `source` to the Tendon, unless `generation.tendons` is `elements` [PT1]. See [`prestress.md`](prestress.md) §2.
 - Self-weight is not stored as Loads. It stays the `self_weight_factor` of the Loadcase, and the solver computes it from the density and the gravity vector [L11, U4, AM5].
 
 ## 8. Generation and provenance
@@ -146,6 +147,7 @@ The Loads of the Structural Model are stored as worked out on the mesh [AM5]:
 | `max_size` | number > 0 | Default maximum element size in m, where an element gives none [H11] |
 | `max_angle` | number > 0 | Default maximum angle in degrees; 10 when not given [B3] |
 | `free_load_algorithm` | string | The name of the algorithm used to distribute Free Loads [F6] |
+| `tendons` | enum | `loads` (default) or `elements`: whether Tendons are stored as Loads or left to the solver as elements [PT1] |
 | `mass` | object | `self_weight` (boolean) and `loadcases` (array of `{ loadcase, factor }`): what was turned into mass [S4] |
 
 `provenance` records [AM6]:

@@ -21,5 +21,6 @@ Normative specification documents. Status labels and decision IDs refer to [`dec
 | [springs.md](springs.md) | Springs, Ground Springs (point, line and area supports), their Properties and Spring Curves | Draft |
 | [calculations.md](calculations.md) | Analysis Tasks, Analysis Cases, Combinations, Envelopes and Design Checks | Draft |
 | [constraints-mass.md](constraints-mass.md) | Constraints and Mass | Draft |
+| [prestress.md](prestress.md) | Tendons: path, steel, jacking force and short-term losses | Draft |
 
 Machine-readable schemas are in [`../schemas/`](../schemas/), examples in [`../examples/`](../examples/).

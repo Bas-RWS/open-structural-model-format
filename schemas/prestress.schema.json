@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Bas-RWS/open-structural-model-format/schemas/prestress.schema.json",
+  "title": "OSMF Prestress",
+  "description": "Tendons [PT1]. Stored in structural/model.json.",
+  "type": "object",
+  "properties": {
+    "tendons": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Tendon"
+      }
+    }
+  },
+  "$defs": {
+    "PathPoint": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "point": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            }
+          },
+          "required": [
+            "point"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "beam": {
+              "$ref": "core.schema.json#/$defs/Uuid"
+            },
+            "position": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "y": {
+              "type": "number"
+            },
+            "z": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "beam",
+            "position"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "shell": {
+              "$ref": "core.schema.json#/$defs/Uuid"
+            },
+            "point": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "z": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "shell",
+            "point"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Tendon": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ElementBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "Tendon"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "group": true,
+        "inactive": {
+          "type": "boolean",
+          "default": false
+        },
+        "path": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PathPoint"
+          },
+          "minItems": 2
+        },
+        "material": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "area": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "duct_diameter": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "bonding": {
+          "enum": [
+            "bonded",
+            "unbonded",
+            "external"
+          ],
+          "default": "bonded"
+        },
+        "loadcase": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "jacking_force": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "jacking_end": {
+          "enum": [
+            "start",
+            "end",
+            "both"
+          ]
+        },
+        "friction": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0
+        },
+        "wobble": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0
+        },
+        "anchor_slip": {
+          "type": "number",
+          "minimum": 0,
+          "default": 0
+        }
+      },
+      "required": [
+        "number",
+        "path",
+        "material",
+        "area",
+        "loadcase",
+        "jacking_force",
+        "jacking_end"
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}

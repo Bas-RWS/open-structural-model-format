@@ -37,7 +37,7 @@ Every Delta has a `kind` and an `object` [T6]:
 
 ### 3.1 Add and remove
 
-- `add` and `remove` act on elements only: Beam, Shell, Solid, Spring, Ground Spring and Constraint [T7]. Nodes are never added or removed.
+- `add` and `remove` act on elements only: Beam, Shell, Solid, Spring, Ground Spring, Constraint and Tendon [T7, PT1]. Nodes are never added or removed.
 - An element that is the `object` of an `add` in any State does not exist in State 0. It exists in that State and in its descendants, unless a later `remove` takes it out [T3].
 - An element without an `add` exists in State 0.
 - The `inactive` flag [E1] still applies in every State. It is not a construction stage [E1].

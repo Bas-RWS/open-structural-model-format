@@ -363,3 +363,9 @@ an earlier one, the entry states what it replaces.
 | GM1 | The Geometry Model is limited to imports from other applications (IFC, Tekla, …). OSMF defines no geometry modelling of its own. | Agreed |
 | GM2 | Per import OSMF stores the source file as an external file (path, format, SHA-256) and one Geometry Object per source object with its source identifier, class, name and a checksum. No geometry or tessellation is stored. A new import is matched on the source identifier to find new, removed and changed objects. | Agreed |
 | GM3 | Elements of the Structural Model have an optional `geometry_source`: an array of Geometry Object UUIDs. | Agreed |
+
+## 21. Prestress
+
+| # | Decision | Status |
+|---|----------|--------|
+| PT1 | A Tendon is an element in the core: path (global points, or points in a Beam or Shell with eccentricities), prestressing steel Material, area, jacking force, jacking end (`start`, `end`, `both`), friction μ, wobble k and anchor slip. Short-term losses follow from these. Creep, shrinkage and relaxation losses are in an extension. A Tendon is stressed in the State where it is added. | Agreed |

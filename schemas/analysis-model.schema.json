@@ -97,6 +97,14 @@
         "free_load_algorithm": {
           "type": "string"
         },
+        "tendons": {
+          "enum": [
+            "loads",
+            "elements"
+          ],
+          "default": "loads",
+          "description": "How Tendons are given to the solver [PT1]."
+        },
         "mass": {
           "type": "object",
           "properties": {

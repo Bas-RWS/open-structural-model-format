@@ -166,7 +166,7 @@ Each bar (reinforcement or prestressing steel as a point) has:
 
 The coordinates are relative to the Section origin, through which the Beam axis passes (§3.1). The centroid and the section properties are computed from the parts and bars, weighted by elastic modulus. Overlapping parts are invalid (`error`). A bar that lies outside every part is reported with a `warning`, because it may be intended (for example external prestressing in a box girder) [M14].
 
-*Note:* bars contribute to the stiffness of the Section. Prestressing (tendon geometry along the Beam, prestress force, losses) is not a Section property and is specified in a later document.
+*Note:* bars contribute to the stiffness of the Section. Prestressing (tendon geometry along the Beam, prestress force, losses) is not a Section property. It is a Tendon; see [`prestress.md`](prestress.md) [PT1].
 
 ### 3.6 Construction stages within a Section
 
