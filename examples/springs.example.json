@@ -66,6 +66,27 @@
       "xx": {
         "behaviour": "fixed"
       }
+    },
+    {
+      "id": "5e4d3c2b-1a0f-4e9d-9c8b-7a6f5e4d3c04",
+      "type": "SpringProperty",
+      "number": 2,
+      "name": "Elastomeric bearing 400x500, stiffer variant",
+      "z": {
+        "behaviour": "compression_only",
+        "k": 4000000000.0
+      },
+      "x": {
+        "behaviour": "linear",
+        "k": 7000000.0
+      },
+      "y": {
+        "behaviour": "linear",
+        "k": 7000000.0
+      },
+      "xx": {
+        "behaviour": "fixed"
+      }
     }
   ],
   "ground_spring_properties": [
