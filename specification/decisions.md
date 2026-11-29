@@ -40,7 +40,7 @@ an earlier one, the entry states what it replaces.
 
 | # | Decision | Status |
 |---|----------|--------|
-| O1 | Objects have a UUID, an object number where appropriate, an optional name and explicit references. The UUID is the identity; references always use the UUID. *Exception: the nodes of an analysis element (G16).* | Agreed |
+| O1 | Objects have a UUID, an object number where appropriate, an optional name and explicit references. The UUID is the identity; references always use the UUID. | Agreed |
 | O2 | Object numbers are positive integers with no encoded meaning; gaps are allowed. | Agreed |
 | O3 | Beam, Shell, Solid, Spring, Ground Spring and Constraint share **one element number sequence** (e.g. Beam 3 and Shell 3 cannot coexist). Other object types (Node, Material, Section, Properties, Mass, Loads, …) each have their own sequence. | Agreed |
 | O4 | Shared definitions (Materials, Sections, Properties) are separate objects referenced by instances. | Agreed |
@@ -321,7 +321,7 @@ an earlier one, the entry states what it replaces.
 | G13 | Each domain has exactly one JSON file (`structural/model.json`, `calculations/calculations.json`, …); the Analysis Model domain has one file per Analysis Model. A domain file holds one array per object type. *Refines G5.* *Refined by G16.* | Agreed |
 | G14 | The Project Core may hold a `georeference`: EPSG code, optional vertical EPSG code, the position of the local origin and a rotation about Z from east. Calculation stays in local coordinates. | Agreed |
 | G15 | Every file in the `.smf` ZIP is compressed with Deflate. Writers should write compact JSON without indentation; readers accept any whitespace. | Agreed |
-| G16 | In an Analysis Model file, `analysis_nodes` and `analysis_elements` are tables: one array (column) per property, row *k* made of entry *k* of each column, no `type` column, `null` for a property a row does not have. The `nodes` of an analysis element are 0-based row numbers in `analysis_nodes` of the same file, not UUIDs; all other references stay UUIDs. Couplings, masses and Loads stay arrays of objects. *Refines G13, exception to O1.* | Agreed |
+| G16 | In an Analysis Model file, `analysis_nodes` and `analysis_elements` are tables: one array (column) per property, row *k* made of entry *k* of each column, no `type` column, `null` for a property a row does not have. All references stay UUIDs, including the `nodes` of an analysis element. Couplings, masses and Loads stay arrays of objects. *Refines G13.* | Agreed |
 
 ## 17. Shells
 
