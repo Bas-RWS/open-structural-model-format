@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Bas-RWS/open-structural-model-format/schemas/manifest.schema.json",
+  "title": "OSMF Manifest",
+  "description": "manifest.json of an .smf package. See specification/package.md. Checksums, file presence and Case uniqueness are checked by validators.",
+  "type": "object",
+  "properties": {
+    "format_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "project": {
+      "$ref": "core.schema.json#/$defs/Uuid"
+    },
+    "generator": {
+      "type": "string"
+    },
+    "created": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/File"
+      }
+    },
+    "external": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ExternalFile"
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/ExtensionDeclaration"
+      }
+    }
+  },
+  "required": [
+    "format_version",
+    "project",
+    "files"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "File": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "domain": {
+          "enum": [
+            "project",
+            "geometry",
+            "structural",
+            "analysis",
+            "calculations",
+            "relationships",
+            "extension"
+          ]
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "path",
+        "domain",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "ExternalFile": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "results"
+          ]
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "cases": {
+          "type": "array",
+          "items": {
+            "$ref": "core.schema.json#/$defs/Uuid"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "path",
+        "kind",
+        "sha256"
+      ],
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "results"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "cases"
+        ]
+      },
+      "additionalProperties": false
+    },
+    "ExtensionDeclaration": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "version",
+        "required"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
