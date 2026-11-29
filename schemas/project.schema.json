@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Bas-RWS/open-structural-model-format/schemas/project.schema.json",
+  "title": "OSMF Project Core",
+  "description": "project.json of an .smf package. See specification/package.md.",
+  "allOf": [
+    {
+      "$ref": "core.schema.json#/$defs/ObjectBase"
+    }
+  ],
+  "properties": {
+    "id": true,
+    "type": {
+      "const": "Project"
+    },
+    "name": true,
+    "extensions": true,
+    "number": false,
+    "description": {
+      "type": "string"
+    },
+    "gravity": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3,
+      "default": [
+        0,
+        0,
+        -9.81
+      ]
+    },
+    "preferred_units": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "group_names": {
+      "$ref": "core.schema.json#/$defs/GroupNames"
+    },
+    "georeference": {
+      "$ref": "#/$defs/Georeference"
+    }
+  },
+  "unevaluatedProperties": false,
+  "$defs": {
+    "Georeference": {
+      "type": "object",
+      "properties": {
+        "epsg": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "vertical_epsg": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "origin": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "rotation": {
+          "type": "number",
+          "default": 0
+        }
+      },
+      "required": [
+        "epsg",
+        "origin"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

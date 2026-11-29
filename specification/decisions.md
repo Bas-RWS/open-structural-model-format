@@ -290,14 +290,17 @@ an earlier one, the entry states what it replaces.
 | G2 | The Analysis Model mesh is always stored inside the package. | Agreed |
 | G3 | Results: HDF5 files with extension **`.smr`**, stored next to the package and referenced by relative path and checksum in the manifest. Layout outline: one group per Case, one dataset per quantity, attributes referencing OSMF UUIDs. | Agreed |
 | G4 | `.smr` layout: root attributes (format version, project UUID, file UUID, generator, creation date); one entity list per Analysis Model, stored once per file with UUIDs as 36-character text; `cases/<case-UUID>/` with attributes (label, Task, Analysis Model and State UUIDs, analysis type), sub-index groups `1/`, `2/`, … only when sub-results exist, then one group per quantity holding optional `positions` (Beam positions, section points or layer positions) and `values` (entities × [positions] × components, float64, chunked and compressed) with component, unit, coordinate system and location type attributes; `envelopes/<UUID>/<quantity>/` with `values` (max and min) and `governing` (Case and sub-index). | Agreed |
-| G4a | By default one `.smr` file per Analysis Task; Combinations and Envelopes may use their own file. The manifest records which Case is in which file. | Agreed |
-| G5 | Serialization inside the package is JSON (UTF-8), one or more files per domain listed in the manifest; numbers are double precision. Binary mesh tables may be added in a later minor version if needed. | Agreed |
+| G4a | By default one `.smr` file per Analysis Task; Combinations and Envelopes may use their own file. The manifest records which Case is in which file. *Any other distribution is allowed (G12).* | Agreed |
+| G5 | Serialization inside the package is JSON (UTF-8), one or more files per domain listed in the manifest; numbers are double precision. Binary mesh tables may be added in a later minor version if needed. *Refined by G13.* | Agreed |
 | G6 | JSON Schema (2020-12) per domain in `schemas/`; schema and specification text are normative together. | Agreed |
 | G7 | Any object may carry an `extensions` block keyed by namespace. Each namespace is declared in the manifest with a version and a `required` flag. Unknown extensions are preserved unchanged; an unknown required extension causes a warning or refusal. | Agreed |
 | G8 | Format versioning uses SemVer (MAJOR.MINOR.PATCH) in the manifest. Minor versions are additive only; readers refuse a higher major version than they support. | Agreed |
 | G9 | JSON property names and enumerated values use `snake_case`; object type names use PascalCase. | Agreed |
 | G10 | Extension namespace names match `[a-z][a-z0-9_]*`. | Agreed |
 | G11 | Validation findings have severity `error`, `warning` or `info`, and should carry a stable message code, the UUIDs involved and a human-readable text. | Agreed |
+| G12 | The manifest holds `format_version`, `project`, `generator`, `created`, `files` (path, domain, SHA-256), `external` (path, kind, SHA-256 and, for results, the Cases in the file) and `extensions` (version, required). Cases may be distributed over `.smr` files in any way, including several Tasks in one file; each is in at most one file. A wrong checksum or a missing external file gives a `warning`. | Agreed |
+| G13 | Each domain has exactly one JSON file (`structural/model.json`, `calculations/calculations.json`, …); the Analysis Model domain has one file per Analysis Model. A domain file holds one array per object type. *Refines G5.* | Agreed |
+| G14 | The Project Core may hold a `georeference`: EPSG code, optional vertical EPSG code, the position of the local origin and a rotation about Z from east. Calculation stays in local coordinates. | Agreed |
 
 ## 17. Shells
 
