@@ -1,6 +1,6 @@
 # OSMF Analysis Model
 
-**Status:** Draft. Rules restate Agreed decisions from [`decisions.md`](decisions.md). The decision IDs are given in brackets. Rules marked *(Proposed)* are not yet agreed.
+**Status:** Draft. All rules restate Agreed decisions from [`decisions.md`](decisions.md). The decision IDs are given in brackets.
 
 Machine-readable schema: [`schemas/analysis-model.schema.json`](../schemas/analysis-model.schema.json).
 
@@ -25,7 +25,7 @@ Analysis Model objects have their own number sequences within each Analysis Mode
 
 | Property | Type | Required | Description |
 |---|---|---|---|
-| `id`, `type` = `"AnalysisModel"`, `number`, `name`, `extensions` | | | See [`core-objects.md`](core-objects.md) §1. `number` is in the per-type sequence of the project *(Proposed)*. |
+| `id`, `type` = `"AnalysisModel"`, `number`, `name`, `extensions` | | | See [`core-objects.md`](core-objects.md) §1. `number` is in the per-type sequence of the project [AM7]. |
 | `status` | enum | no, default `current` | `current` or `stale`; see §8 [AM6] |
 | `generation` | Generation | no | The settings used, §8 [AM6] |
 | `provenance` | Provenance | no | Who generated the mesh and from what, §8 [AM6] |
@@ -51,9 +51,9 @@ An analysis node without `source` was created by meshing. It gets a number above
 | `property` | UUID | depends | The Beam, Shell, Solid, Spring or Ground Spring Property, §4.2 [AM2] |
 | `x_axis`, `y_axis` | array of 3 numbers | for elements with local axes | Unit vectors of local x and y in global axes. Local z = x × y [AM4]. |
 | `source` | UUID → element | no | The Beam, Shell, Solid, Spring or Ground Spring it was generated from [AM1] |
-| `positions` | array of 2 numbers | no | Only `beam2`: relative start and end position along the source Beam, 0 to 1 *(Proposed)* |
-| `releases_i`, `releases_j` | Release | no | Only `beam2`: as [`beams.md`](beams.md) §3.3, at the ends that coincide with the source Beam ends *(Proposed)* |
-| `thickness` | array of numbers | no | Only shell shapes: thickness in m at each node, evaluated from the Thickness Field [H7] *(Proposed)* |
+| `positions` | array of 2 numbers | no | Only `beam2`: relative start and end position along the source Beam, 0 to 1 [AM8] |
+| `releases_i`, `releases_j` | Release | no | Only `beam2`: as [`beams.md`](beams.md) §3.3, at the ends that coincide with the source Beam ends [AM8] |
+| `thickness` | array of numbers | no | Only shell shapes: thickness in m at each node, evaluated from the Thickness Field [H7, AM9] |
 
 ### 4.1 Shapes
 
@@ -88,7 +88,7 @@ A Constraint is worked out into couplings between analysis nodes [AM6]. A solver
 | Property | Type | Required | Description |
 |---|---|---|---|
 | `id`, `type` = `"AnalysisCoupling"`, `number`, `name`, `extensions` | | | |
-| `source_nodes` | array of Weighted Node | yes | The master side: one node with weight 1, or two nodes with weights that add up to 1 for an interpolated point [C9] *(Proposed)* |
+| `source_nodes` | array of Weighted Node | yes | The master side: one node with weight 1, or two nodes with weights that add up to 1 for an interpolated point [C9, AM10] |
 | `target_node` | UUID → Analysis node | yes | The slave node |
 | `coupling` | enum | yes | `rigid` or `equal` [C3] |
 | `dofs` | object | yes | As [`constraints-mass.md`](constraints-mass.md) §1.2 [C11] |

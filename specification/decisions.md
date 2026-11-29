@@ -344,3 +344,7 @@ an earlier one, the entry states what it replaces.
 | AM4 | Analysis elements with local axes store `x_axis` and `y_axis` as unit vectors; z = x × y. Solvers use the stored axes. | Agreed |
 | AM5 | The Analysis Model holds the Loads worked out on the mesh, with the same Load types and a `source` to the original Load. Free Loads are stored as distributed. Mass is stored per analysis node with origin `explicit` or `generated`. Self-weight stays a Loadcase factor. | Agreed |
 | AM6 | The Analysis Model records `generation` (shell and solid shape and order, default `max_size` and `max_angle`, Free Load algorithm, mass generation) and `provenance` (application, time, checksum of the Structural Model); it becomes `stale` when the Structural Model changes. Constraints are worked out into couplings between analysis nodes. | Agreed |
+| AM7 | An Analysis Model has a `number` in a per-type sequence of the project. | Agreed |
+| AM8 | A `beam2` element has `positions`: its relative start and end along the source Beam. Releases are stored only at the ends that coincide with the source Beam ends. | Agreed |
+| AM9 | A shell element may have `thickness` per node, evaluated from the Thickness Field. | Agreed |
+| AM10 | A coupling has `source_nodes` with weights: one node, or two for an interpolated point. | Agreed |
