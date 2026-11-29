@@ -1,0 +1,37 @@
+{
+  "geometry_imports": [
+    {
+      "id": "e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a01",
+      "type": "GeometryImport",
+      "number": 1,
+      "name": "Steel model, revision C",
+      "format": "ifc",
+      "file": "source/bridge-steel-revC.ifc",
+      "sha256": "7e4a87179650df4e215aa241a9417899dd6a563af058e42118b12e2e17e9fa2e",
+      "application": "Example Importer 1.0",
+      "imported_at": "2026-11-29T11:00:00+01:00"
+    }
+  ],
+  "geometry_objects": [
+    {
+      "id": "e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a11",
+      "type": "GeometryObject",
+      "number": 1,
+      "name": "Main girder north",
+      "import": "e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a01",
+      "source_id": "2O2Fr$t4X7Zf8NOew3FLOH",
+      "class": "IfcBeam",
+      "checksum": "sha256:8b55480d306fe732c48567aafebb07b37221ccae55d8187d33fb2168e0e38e28"
+    },
+    {
+      "id": "e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a12",
+      "type": "GeometryObject",
+      "number": 2,
+      "name": "Deck slab",
+      "import": "e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a01",
+      "source_id": "1kTvXnbbzCWw8lcMd1dR4o",
+      "class": "IfcSlab",
+      "checksum": "sha256:d830325906c3d540ae219e6aba0f243d52cd708feea68355a3f63f76aff8da33"
+    }
+  ]
+}

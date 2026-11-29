@@ -8,7 +8,8 @@
       "group": "G1_1",
       "node_i": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c01",
       "node_j": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c03",
-      "beam_property": "7e6d5c4b-3a29-4180-9f7e-6d5c4b3a2901"
+      "beam_property": "7e6d5c4b-3a29-4180-9f7e-6d5c4b3a2901",
+      "geometry_source": ["e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a11"]
     },
     {
       "id": "3c2b1a09-8f7e-4d6c-9b5a-4f3e2d1c0b02",

@@ -53,12 +53,10 @@ Phases reflect specification priority, not data flow. The data flow is Geometry 
 
 ## Phase 5 — Geometry Model
 
-- Geometric primitives
-- Curves, surfaces and solids
-- Parametric operations
-- Transformations
-- Coordinate systems
-- Visualization representations
+- Imports from IFC, Tekla and other applications
+- Geometry Objects with source identifiers and checksums
+- Links from Structural Model elements
+- Comparison of a new import with the previous one
 
 ## Phase 6 — Results
 

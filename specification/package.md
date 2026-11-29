@@ -59,7 +59,7 @@ An External File is:
 | Key | Type | Required | Description |
 |---|---|---|---|
 | `path` | string | yes | Path relative to the package file, with `/` |
-| `kind` | enum | yes | `results` for an `.smr` file; other kinds may be added in a minor version |
+| `kind` | enum | yes | `results` for an `.smr` file, `geometry_source` for an imported source file such as an IFC file [GM2]; other kinds may be added in a minor version |
 | `sha256` | string | yes | SHA-256 checksum of the file [G12] |
 | `cases` | array of UUID | for `results` | The Cases, Combinations, Envelopes and Scaled Modes in the file [G4a] |
 

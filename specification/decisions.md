@@ -348,3 +348,11 @@ an earlier one, the entry states what it replaces.
 | AM8 | A `beam2` element has `positions`: its relative start and end along the source Beam. Releases are stored only at the ends that coincide with the source Beam ends. | Agreed |
 | AM9 | A shell element may have `thickness` per node, evaluated from the Thickness Field. | Agreed |
 | AM10 | A coupling has `source_nodes` with weights: one node, or two for an interpolated point. | Agreed |
+
+## 20. Geometry Model
+
+| # | Decision | Status |
+|---|----------|--------|
+| GM1 | The Geometry Model is limited to imports from other applications (IFC, Tekla, …). OSMF defines no geometry modelling of its own. | Agreed |
+| GM2 | Per import OSMF stores the source file as an external file (path, format, SHA-256) and one Geometry Object per source object with its source identifier, class, name and a checksum. No geometry or tessellation is stored. A new import is matched on the source identifier to find new, removed and changed objects. | Agreed |
+| GM3 | Elements of the Structural Model have an optional `geometry_source`: an array of Geometry Object UUIDs. | Agreed |

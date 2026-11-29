@@ -137,6 +137,15 @@
         },
         "group": {
           "$ref": "#/$defs/GroupLabel"
+        },
+        "geometry_source": {
+          "description": "Geometry Objects this element was derived from [GM3].",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Uuid"
+          },
+          "minItems": 1,
+          "uniqueItems": true
         }
       },
       "required": [

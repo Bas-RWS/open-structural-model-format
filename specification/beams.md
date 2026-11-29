@@ -14,6 +14,8 @@ Every element (Beam, Shell, Solid, Spring, Ground Spring, Constraint) has the co
 |---|---|---|---|
 | `inactive` | boolean | no, default `false` | An inactive element stays in the Structural Model with its properties, but is excluded from the Analysis Model. Loads and mass on it are skipped with a `warning` [E1]. |
 
+| `geometry_source` | array of UUID → Geometry Object | no | The imported objects this element was derived from [GM3]; see [`geometry.md`](geometry.md). |
+
 *Note:* `inactive` is not for construction stages. Those use Structural States [E1, T1].
 
 ## 2. Beam

@@ -11,6 +11,7 @@ JSON Schemas (draft 2020-12), normative together with the specification text.
 | [analysis-model.schema.json](analysis-model.schema.json) | [analysis-model.md](../specification/analysis-model.md) |
 | [beams.schema.json](beams.schema.json) | [beams.md](../specification/beams.md) |
 | [free-loads.schema.json](free-loads.schema.json) | [free-loads.md](../specification/free-loads.md) |
+| [geometry.schema.json](geometry.schema.json) | [geometry.md](../specification/geometry.md) |
 | [loads.schema.json](loads.schema.json) | [loads.md](../specification/loads.md) |
 | [materials-sections.schema.json](materials-sections.schema.json) | [materials-sections.md](../specification/materials-sections.md) |
 | [shells-solids.schema.json](shells-solids.schema.json) | [shells-solids.md](../specification/shells-solids.md) |

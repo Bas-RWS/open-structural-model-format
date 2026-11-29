@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Bas-RWS/open-structural-model-format/schemas/geometry.schema.json",
+  "title": "OSMF Geometry Model",
+  "description": "Imported geometry references (geometry/geometry.json). See specification/geometry.md.",
+  "type": "object",
+  "properties": {
+    "geometry_imports": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/GeometryImport"
+      }
+    },
+    "geometry_objects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/GeometryObject"
+      }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "GeometryImport": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "GeometryImport"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "format": {
+          "enum": [
+            "ifc",
+            "tekla",
+            "other"
+          ]
+        },
+        "format_name": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "application": {
+          "type": "string"
+        },
+        "imported_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "number",
+        "format",
+        "file",
+        "sha256"
+      ],
+      "unevaluatedProperties": false
+    },
+    "GeometryObject": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "GeometryObject"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "import": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "class": {
+          "type": "string"
+        },
+        "checksum": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "number",
+        "import",
+        "source_id"
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}
