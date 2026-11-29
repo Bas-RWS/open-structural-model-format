@@ -5,7 +5,7 @@
 | [core-objects.example.json](core-objects.example.json) | Group labels and names, elements in Groups and a dynamic List | [core.schema.json](../schemas/core.schema.json) |
 | [package/](package/) | Manifest with a result file holding two Tasks, and a Project Core with georeference | [manifest.schema.json](../schemas/manifest.schema.json), [project.schema.json](../schemas/project.schema.json) |
 | [nodes.example.json](nodes.example.json) | Free, pinned and fixed Nodes | [nodes.schema.json](../schemas/nodes.schema.json) |
-| [analysis-model.example.json](analysis-model.example.json) | Beam split into two elements, slab quad, Ground Spring, bedding node with factor, coupling, generated mass, mapped Beam Line Load | [analysis-model.schema.json](../schemas/analysis-model.schema.json) |
+| [analysis-model.example.json](analysis-model.example.json) | Nodes and elements as tables; Beam split into two elements, slab quad, Ground Spring, bedding node with factor, coupling, generated mass, mapped Beam Line Load | [analysis-model.schema.json](../schemas/analysis-model.schema.json) |
 | [beams.example.json](beams.example.json) | Straight, arc and stiffness-free Beams, tapered Beam Property | [beams.schema.json](../schemas/beams.schema.json) |
 | [free-loads.example.json](free-loads.example.json) | Deck Load Plane with a List, a Free Load of each type | [free-loads.schema.json](../schemas/free-loads.schema.json) |
 | [geometry.example.json](geometry.example.json) | One IFC import with a girder and a deck slab | [geometry.schema.json](../schemas/geometry.schema.json) |

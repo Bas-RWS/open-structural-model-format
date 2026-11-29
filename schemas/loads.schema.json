@@ -427,6 +427,12 @@
           "additionalProperties": false,
           "minProperties": 1
         },
+        "profile_y": {
+          "$ref": "#/$defs/TemperatureProfile"
+        },
+        "profile_z": {
+          "$ref": "#/$defs/TemperatureProfile"
+        },
         "source": {
           "$ref": "core.schema.json#/$defs/Uuid",
           "description": "Only in an Analysis Model: the Load this analysis Load comes from [AM5]."
@@ -435,10 +441,26 @@
       "required": [
         "number",
         "loadcase",
-        "beam",
-        "values"
+        "beam"
       ],
-      "unevaluatedProperties": false
+      "unevaluatedProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "values"
+          ]
+        },
+        {
+          "required": [
+            "profile_y"
+          ]
+        },
+        {
+          "required": [
+            "profile_z"
+          ]
+        }
+      ]
     },
     "BeamStrainLoad": {
       "allOf": [
@@ -857,6 +879,9 @@
           "additionalProperties": false,
           "minProperties": 1
         },
+        "profile": {
+          "$ref": "#/$defs/TemperatureProfile"
+        },
         "source": {
           "$ref": "core.schema.json#/$defs/Uuid",
           "description": "Only in an Analysis Model: the Load this analysis Load comes from [AM5]."
@@ -865,10 +890,21 @@
       "required": [
         "number",
         "loadcase",
-        "shell",
-        "values"
+        "shell"
       ],
-      "unevaluatedProperties": false
+      "unevaluatedProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "values"
+          ]
+        },
+        {
+          "required": [
+            "profile"
+          ]
+        }
+      ]
     },
     "SolidBodyLoad": {
       "allOf": [
@@ -1234,6 +1270,29 @@
         "values"
       ],
       "unevaluatedProperties": false
+    },
+    "TemperatureProfile": {
+      "type": "array",
+      "description": "Non-linear temperature profile: points with strictly increasing z, linear between points, 0 outside [L24, L25].",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "properties": {
+          "z": {
+            "type": "number",
+            "description": "Coordinate in m"
+          },
+          "dt": {
+            "type": "number",
+            "description": "Temperature change in K"
+          }
+        },
+        "required": [
+          "z",
+          "dt"
+        ],
+        "additionalProperties": false
+      }
     }
   }
 }

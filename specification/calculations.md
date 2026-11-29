@@ -224,7 +224,7 @@ Common forms: "A2 or A3" is `either` with fixed factors. "A2 or A3 or neither" i
 
 ### 4.2 Result of a Combination
 
-- A Combination without ranges and `either` is a plain sum. It has one result.
+- A Combination without ranges and `either` is a plain sum. It has one result. It is not stored in a result file; a reader computes it from the Case results [P15].
 - A Combination with a range or an `either` has, per quantity and location, a maximum and a minimum. With each extreme, the governing choice is stored: the factor of each range and the chosen term of each `either`, and the mode and sign of each Scaled Modes term [R5, R15, R18].
 - Terms MAY be calculated on different Analysis Models. This is reported with a `warning` [R17]. Results are combined per Analysis Model entity by UUID. An entity that has no result in every term is reported with a `warning` and gets no combined result; it is never skipped silently [R5, R17].
 - A Combination is evaluated by superposition. A Case that was calculated nonlinearly MAY be a term; the result is then the sum, and it is the user's responsibility that this is valid.

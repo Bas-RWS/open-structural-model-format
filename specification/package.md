@@ -23,6 +23,9 @@ project.smf
 - Each domain has exactly one JSON file. The Analysis Model domain has one file per Analysis Model [G13]. The Analysis Model mesh is always inside the package [G2].
 - There is no `libraries/` folder [G1]. Library items are copied into the project with their provenance [M5, M6].
 - Files are JSON in UTF-8. Numbers are double precision [G5].
+- Every file in the ZIP MUST be compressed with Deflate (ZIP method 8). Other methods may not be readable everywhere (`warning`) [G15].
+- Writers SHOULD write compact JSON, without indentation or line breaks. Readers accept any whitespace [G15].
+- In an Analysis Model file, the nodes and elements are tables with one column per property [G16]; see [`analysis-model.md`](analysis-model.md) §1.1.
 - Result files (`.smr`, HDF5) are stored next to the package, not inside it, and are referenced from the manifest [G3].
 
 ### 1.1 Domain files
@@ -61,7 +64,7 @@ An External File is:
 | `path` | string | yes | Path relative to the package file, with `/` |
 | `kind` | enum | yes | `results` for an `.smr` file, `geometry_source` for an imported source file such as an IFC file [GM2]; other kinds may be added in a minor version |
 | `sha256` | string | yes | SHA-256 checksum of the file [G12] |
-| `cases` | array of UUID | for `results` | The Cases, Combinations, Envelopes and Scaled Modes in the file [G4a] |
+| `cases` | array of UUID | for `results` | The Cases, Combinations with choices, Envelopes and Scaled Modes in the file [G4a]. A plain Combination is never in a file [P15]. |
 
 Rules:
 

@@ -8,16 +8,45 @@ An Analysis Model is the generated mesh that a solver calculates [A3, A5]. It is
 
 ## 1. File
 
-The file of an Analysis Model is an object with these arrays:
+The file of an Analysis Model is an object with these keys:
 
 | Key | Content |
 |---|---|
 | `analysis_model` | The Analysis Model object, §2 (one object, not an array) |
-| `analysis_nodes` | §3 |
-| `analysis_elements` | §4 |
+| `analysis_nodes` | §3, as a table (§1.1) |
+| `analysis_elements` | §4, as a table (§1.1) |
 | `analysis_couplings` | §5 |
 | `analysis_masses` | §6 |
 | `loads` | §7 |
+
+### 1.1 Table form
+
+A mesh has many nodes and elements, so `analysis_nodes` and `analysis_elements` are stored as tables, not as arrays of objects [G16]. A table is a JSON object with one array per property: a column. Row *k* is the analysis node or analysis element made of entry *k* of every column.
+
+```json
+"analysis_nodes": {
+  "id":       ["aa000000-…-000000000001", "aa000000-…-000000000002"],
+  "number":   [1, 2],
+  "position": [[0, 0, 0], [10, 0, 0]],
+  "source":   ["9a8b7c6d-…-1e0f9a8b7c01", null]
+},
+"analysis_elements": {
+  "id":     ["ee000000-…-000000000001"],
+  "number": [101],
+  "shape":  ["beam2"],
+  "nodes":  [["aa000000-…-000000000001", "aa000000-…-000000000002"]],
+  …
+}
+```
+
+- Every column MUST have as many entries as `id` (`error`).
+- The column names are the property names of §3 and §4. `type` has no column: it is always `AnalysisNode` or `AnalysisElement`.
+- `id` and each required property are required columns. An optional property may be left out as a whole column. In a column, `null` means that the row does not have the property.
+- Each row MUST meet all rules of §3 or §4, as if it were written as an object. The shape-dependent rules are checked by validators.
+- In `analysis_elements`, `nodes` holds the UUIDs of the analysis nodes, as everywhere else in OSMF [O1]. A row number is never a reference.
+- An unknown column is preserved and reported with a `warning`, as an unknown key.
+
+The other arrays of the file (`analysis_couplings`, `analysis_masses`, `loads`) stay arrays of objects.
 
 Analysis Model objects have their own number sequences within each Analysis Model [O14]: one for analysis nodes, one for analysis elements, one for couplings, one for masses and one per Load type. Generation keeps the numbers of the Structural Model where it can [O16]; see [`core-objects.md`](core-objects.md) §3.1.
 
@@ -34,7 +63,7 @@ Analysis Model objects have their own number sequences within each Analysis Mode
 
 | Property | Type | Required | Description |
 |---|---|---|---|
-| `id`, `type` = `"AnalysisNode"`, `number`, `name`, `extensions` | | | |
+| `id`, `number`, `name`, `extensions` | | | `type` is `"AnalysisNode"`, implied by the table; there is no `type` column (§1.1). |
 | `position` | array of 3 numbers | yes | Global `[x, y, z]` in m |
 | `support` | Simple Support | no | As [`nodes.md`](nodes.md) §2, in State 0 |
 | `source` | UUID → Node | no | The Node it was generated from [AM1] |
@@ -45,7 +74,7 @@ An analysis node without `source` was created by meshing. It gets a number above
 
 | Property | Type | Required | Description |
 |---|---|---|---|
-| `id`, `type` = `"AnalysisElement"`, `number`, `name`, `extensions` | | | |
+| `id`, `number`, `name`, `extensions` | | | `type` is `"AnalysisElement"`, implied by the table; there is no `type` column (§1.1). |
 | `shape` | enum | yes | §4.1 [AM3] |
 | `nodes` | array of UUID → Analysis node | yes | In the order of §4.1 [AM3] |
 | `property` | UUID | depends | The Beam, Shell, Solid, Spring or Ground Spring Property, §4.2 [AM2] |
@@ -172,4 +201,4 @@ One Analysis Model holds the mesh of all elements that exist in any State [AM1].
 
 ## 10. Example
 
-The [`examples/analysis-model.example.json`](../examples/analysis-model.example.json) file shows a Beam split into two `beam2` elements, a `quad4` slab element, a Ground Spring, one node of a bedding on a tunnel wall with its `factor`, a coupling, a generated mass and a Beam Line Load mapped onto the mesh.
+The [`examples/analysis-model.example.json`](../examples/analysis-model.example.json) file holds its nodes and elements as tables. It shows a Beam split into two `beam2` elements, a `quad4` slab element, a Ground Spring, one node of a bedding on a tunnel wall with its `factor`, a coupling, a generated mass and a Beam Line Load mapped onto the mesh.
