@@ -4,7 +4,7 @@
 
 Machine-readable schema: [`schemas/calculations.schema.json`](../schemas/calculations.schema.json).
 
-The Calculations domain holds Analysis Tasks, Analysis Cases, Combinations, Envelopes and Design Checks [A5]. All of them have the common object properties of [`core-objects.md`](core-objects.md) §1 and a `number` in their own sequence [O3]. None of them belongs to a Group [O12].
+The Calculations domain holds Analysis Tasks, Analysis Cases, Combinations, Envelopes, Scaled Modes and Design Checks [A5, R18]. All of them have the common object properties of [`core-objects.md`](core-objects.md) §1 and a `number` in their own sequence [O3]. None of them belongs to a Group [O12].
 
 Result values are not stored here. They are in external result files [P1, G3].
 
@@ -163,6 +163,7 @@ A Term is one of [R15]:
 | `{ "combination": UUID, "factor": f or [f_min, f_max] }` | Another Combination, as a nested term |
 | `{ "either": [Term, …] }` | Exactly one of the terms, whichever is less favourable. At least two terms. |
 | `{ "all": [Term, …] }` | All the terms together, as one term. Used as one alternative of `either`. |
+| `{ "scaled_modes": UUID }` | Exactly one of the scaled modes of a Scaled Modes object, with its sign, whichever is less favourable; see §6 [R18] |
 
 Rules:
 
@@ -170,7 +171,7 @@ Rules:
 - In a range, f_min ≤ f_max (`error` otherwise).
 - `either` and `all` may be nested in each other to any depth.
 - A Combination MUST NOT reference itself, directly or through nesting (`error`).
-- A Case with sub-results, such as a modal Case, MUST NOT be a term (`error`) *(Proposed)*.
+- A Case with sub-results, such as a modal Case, MUST NOT be a term (`error`) *(Proposed)*. Mode shapes enter a Combination through Scaled Modes [R18].
 
 *Example*, with Case names in place of UUIDs for readability: "A1 × 1.35 or 1.0; then either traffic leading with temperature accompanying, or temperature leading with traffic accompanying":
 
@@ -189,7 +190,7 @@ Common forms: "A2 or A3" is `either` with fixed factors. "A2 or A3 or neither" i
 ### 4.2 Result of a Combination
 
 - A Combination without ranges and `either` is a plain sum. It has one result.
-- A Combination with a range or an `either` has, per quantity and location, a maximum and a minimum. With each extreme, the governing choice is stored: the factor of each range and the chosen term of each `either` [R5, R15].
+- A Combination with a range or an `either` has, per quantity and location, a maximum and a minimum. With each extreme, the governing choice is stored: the factor of each range and the chosen term of each `either`, and the mode and sign of each Scaled Modes term [R5, R15, R18].
 - Terms MAY be calculated on different Analysis Models. This is reported with a `warning` [R17]. Results are combined per Analysis Model entity by UUID. An entity that has no result in every term is reported with a `warning` and gets no combined result; it is never skipped silently [R5, R17].
 - A Combination is evaluated by superposition. A Case that was calculated nonlinearly MAY be a term; the result is then the sum, and it is the user's responsibility that this is valid.
 
@@ -202,7 +203,7 @@ An Envelope gives the extremes over a set of members. It is not a sum [R5, R16].
 | `id`, `type` = `"Envelope"`, `number`, `name`, `extensions` | | | See [`core-objects.md`](core-objects.md) §1. |
 | `members` | array of Member | yes | At least one [R16] |
 
-A Member is `{ "case": UUID }`, `{ "combination": UUID }` or `{ "envelope": UUID }` [R16]. A Member that is a Case with sub-results includes all sub-results *(Proposed)*.
+A Member is `{ "case": UUID }`, `{ "combination": UUID }`, `{ "envelope": UUID }` or `{ "scaled_modes": UUID }` [R16, R18]. A Member that is a Case with sub-results includes all sub-results *(Proposed)*.
 
 Rules [R5]:
 
@@ -211,17 +212,35 @@ Rules [R5]:
 - An Envelope MUST NOT reference itself, directly or through nesting (`error`).
 - Per quantity and location, the Envelope stores the maximum and the minimum, the governing member with its sub-index, and for a Combination member the governing choice within it [R5, G4].
 
-## 6. Design Check
+## 6. Scaled Modes
+
+Scaled Modes takes the mode shapes of a buckling or modal Case, scales each one and gives the extremes over them. It is used, for example, for imperfections from buckling modes [R18].
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id`, `type` = `"ScaledModes"`, `number`, `name`, `extensions` | | | See [`core-objects.md`](core-objects.md) §1. |
+| `case` | UUID → Analysis Case | yes | A Case of a `linear_buckling` or `modal` Task [R18] |
+| `modes` | array of Scaled Mode | yes | At least one. Each mode at most once (`error`). |
+| `signs` | enum | no, default `both` | `both`: each mode is taken positive and negative. `positive`: positive only [R18]. |
+
+A Scaled Mode is `{ "sub_index": n, "amplitude": a }` [R18]:
+
+- `sub_index` is the mode number, an integer ≥ 1 [R6]. A `sub_index` above the number of modes of the Case is invalid (`error`).
+- `amplitude` is a number > 0 in m. The mode shape is scaled so that its largest translational displacement equals `amplitude`. This is independent of how the solver normalises the mode [R18]. *Example:* mode 1 with 0.020 and mode 2 with 0.035.
+
+Each mode has its own amplitude [R18]. The result is, per quantity and location, the maximum and the minimum over the scaled modes and signs, with the governing mode and sign [R5, R18]. As a Combination term, Scaled Modes acts as an `either` over these modes and signs.
+
+## 7. Design Check
 
 A Design Check is separate from the Analysis Tasks [R9]. The full model is planned for a later version.
 
 | Property | Type | Required | Description |
 |---|---|---|---|
 | `id`, `type` = `"DesignCheck"`, `number`, `name` | | | See [`core-objects.md`](core-objects.md) §1. |
-| `inputs` | array of Member | yes | Cases, Combinations or Envelopes, as §5 [R9] |
+| `inputs` | array of Member | yes | Cases, Combinations or Envelopes, as §5; a Scaled Modes member is also allowed [R9] |
 | `list` | UUID → List | yes | The objects to check [R9, O8] |
 | `extensions` | object | yes | At least one code namespace, for example `eurocode`. All code content lives there [R9, G7]. |
 
-## 7. Example
+## 8. Example
 
-The [`examples/calculations.example.json`](../examples/calculations.example.json) file shows a staged bridge calculation in two stages, a linear Task for traffic and temperature on the final State, a nonlinear traffic Task that starts from the last stage, a modal Task, a serviceability and an ultimate Combination, an Envelope and a Design Check.
+The [`examples/calculations.example.json`](../examples/calculations.example.json) file shows a staged bridge calculation in two stages, a linear Task for traffic and temperature on the final State, a nonlinear traffic Task that starts from the last stage, a modal Task, a buckling Task with Scaled Modes, a serviceability and an ultimate Combination, an Envelope and a Design Check.

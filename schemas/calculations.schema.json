@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Bas-RWS/open-structural-model-format/schemas/calculations.schema.json",
   "title": "OSMF Calculations",
-  "description": "Analysis Tasks, Analysis Cases, Combinations, Envelopes and Design Checks. See specification/calculations.md. Rules that need the whole model (stage order along the State tree, cycles, compatibility, f_min <= f_max) are checked by validators.",
+  "description": "Analysis Tasks, Analysis Cases, Combinations, Envelopes, Scaled Modes and Design Checks. See specification/calculations.md. Rules that need the whole model (stage order along the State tree, cycles, compatibility, f_min <= f_max) are checked by validators.",
   "type": "object",
   "properties": {
     "analysis_tasks": {
@@ -33,6 +33,12 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/DesignCheck"
+      }
+    },
+    "scaled_modes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ScaledModes"
       }
     }
   },
@@ -443,6 +449,18 @@
             "all"
           ],
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "scaled_modes": {
+              "$ref": "core.schema.json#/$defs/Uuid"
+            }
+          },
+          "required": [
+            "scaled_modes"
+          ],
+          "additionalProperties": false
         }
       ]
     },
@@ -511,6 +529,18 @@
             "envelope"
           ],
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "scaled_modes": {
+              "$ref": "core.schema.json#/$defs/Uuid"
+            }
+          },
+          "required": [
+            "scaled_modes"
+          ],
+          "additionalProperties": false
         }
       ]
     },
@@ -575,6 +605,63 @@
         "inputs",
         "list",
         "extensions"
+      ],
+      "unevaluatedProperties": false
+    },
+    "ScaledMode": {
+      "type": "object",
+      "properties": {
+        "sub_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "amplitude": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "sub_index",
+        "amplitude"
+      ],
+      "additionalProperties": false
+    },
+    "ScaledModes": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "ScaledModes"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "case": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "modes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ScaledMode"
+          },
+          "minItems": 1
+        },
+        "signs": {
+          "enum": [
+            "both",
+            "positive"
+          ],
+          "default": "both"
+        }
+      },
+      "required": [
+        "number",
+        "case",
+        "modes"
       ],
       "unevaluatedProperties": false
     }

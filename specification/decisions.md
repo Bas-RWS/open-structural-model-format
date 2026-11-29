@@ -254,6 +254,7 @@ an earlier one, the entry states what it replaces.
 | R15 | A Combination is a tree of terms: a Case or a nested Combination with a fixed factor or a range `[min, max]`, `either` (exactly one of the terms) and `all` (a group). With a range or `either`, it gives a maximum and a minimum with the governing choice; otherwise a plain sum. *Refines R4.* | Agreed |
 | R16 | An Envelope is its own object with `members`: Cases, Combinations or other Envelopes. | Agreed |
 | R17 | Combinations and Envelopes may combine Cases calculated on different Analysis Models, with a `warning`. Results are matched per Analysis Model entity by UUID; an entity missing in a member is reported, never skipped silently. *Refines R5.* | Agreed |
+| R18 | A Scaled Modes object takes modes of a buckling or modal Case, each with its own amplitude in m (the largest translational displacement after scaling), positive and negative by default, and gives the extremes over them with the governing mode and sign. It is a term in Combinations and a member of Envelopes. | Agreed |
 
 ## 15. Results
 
