@@ -17,7 +17,7 @@ A Constraint is a kinematic coupling between a source and a target [C1]. It is a
 | `dofs` | object | yes | Coupled, free and spring DOFs [C11, C12]; see §1.2 |
 | `source`, `target` | Point or Line | yes | The source (master) and target (slave) [C1]; see §1.1 |
 | `node_matching` | enum | no | Only for `line_to_line`: `none`, `source_from_target`, `target_from_source` or `both`. Default `source_from_target` [C9]; see §1.1 |
-| `reverse_target` | boolean | no, default `false` | Only for `line_to_line`: t on the source maps to 1 − t on the target; see §1.5 [C13] *(Proposed)* |
+| `reverse_target` | boolean | no, default `false` | Only for `line_to_line`: t on the source maps to 1 − t on the target; see §1.5 [C13] |
 
 ### 1.1 Source and target
 
@@ -33,7 +33,7 @@ The order matters: the target follows the source [C1].
 
 Mapping:
 
-- `line_to_line`: a target node at relative position t along the target Line couples to the source point at the same t. t = 0 is at the start of each Line. Lines of different length are allowed [C6]. With `reverse_target`, the target position is 1 − t [C13] *(Proposed)*.
+- `line_to_line`: a target node at relative position t along the target Line couples to the source point at the same t. t = 0 is at the start of each Line. Lines of different length are allowed [C6]. With `reverse_target`, the target position is 1 − t [C13].
 - `point_to_line`: every node on the target Line couples to the single source Node [C8]. The Node is the master, so the nodes of the Line follow it. With `rigid`, the Line moves as a rigid body with the Node. No projection is involved, and the Node may lie anywhere.
 
 `node_matching` controls which nodes the Analysis Model generator adds for a `line_to_line` Constraint [C9]:
@@ -102,7 +102,7 @@ OSMF has no separate line hinge object. A line hinge between two plates is two S
 
 A partially fixed hinge with a rotational stiffness of 2 MN·m/rad per m replaces the missing `xx` with `"xx": { "behaviour": "linear", "k": 2.0e6 }`.
 
-Two neighbouring Shells with their local z on the same side have outlines that run in opposite directions along the shared edge. t = 0 of the source edge is then at the far end of the target edge. *(Proposed)* [C13] `reverse_target` (boolean, default `false`, only for `line_to_line`) maps a source point at t to the target point at 1 − t, so that the example above has `"reverse_target": true`.
+Two neighbouring Shells with their local z on the same side have outlines that run in opposite directions along the shared edge. t = 0 of the source edge is then at the far end of the target edge. [C13] `reverse_target` (boolean, default `false`, only for `line_to_line`) maps a source point at t to the target point at 1 − t, so that the example above has `"reverse_target": true`.
 
 ## 2. Mass
 
