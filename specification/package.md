@@ -64,7 +64,7 @@ An External File is:
 | `path` | string | yes | Path relative to the package file, with `/` |
 | `kind` | enum | yes | `results` for an `.smr` file, `geometry_source` for an imported source file such as an IFC file [GM2]; other kinds may be added in a minor version |
 | `sha256` | string | yes | SHA-256 checksum of the file [G12] |
-| `cases` | array of UUID | for `results` | The Cases, Combinations, Envelopes and Scaled Modes in the file [G4a] |
+| `cases` | array of UUID | for `results` | The Cases, Combinations with choices, Envelopes and Scaled Modes in the file [G4a]. A plain Combination is never in a file [P15]. |
 
 Rules:
 
