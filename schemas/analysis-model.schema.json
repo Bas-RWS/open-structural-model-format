@@ -1,0 +1,864 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Bas-RWS/open-structural-model-format/schemas/analysis-model.schema.json",
+  "title": "OSMF Analysis Model",
+  "description": "One Analysis Model file (analysis/<UUID>.json). See specification/analysis-model.md. Unit vectors, property types, State activity and references are checked by validators.",
+  "type": "object",
+  "properties": {
+    "analysis_model": {
+      "$ref": "#/$defs/AnalysisModel"
+    },
+    "analysis_nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/AnalysisNode"
+      }
+    },
+    "analysis_elements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/AnalysisElement"
+      }
+    },
+    "analysis_couplings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/AnalysisCoupling"
+      }
+    },
+    "analysis_masses": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/AnalysisMass"
+      }
+    },
+    "loads": {
+      "$ref": "loads.schema.json#/properties/loads"
+    }
+  },
+  "required": [
+    "analysis_model"
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "CaseLoad": {
+      "type": "object",
+      "properties": {
+        "loadcase": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "factor": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "loadcase",
+        "factor"
+      ],
+      "additionalProperties": false
+    },
+    "Generation": {
+      "type": "object",
+      "properties": {
+        "shell_shape": {
+          "enum": [
+            "tri",
+            "quad",
+            "quad_dominant"
+          ]
+        },
+        "shell_order": {
+          "enum": [
+            "linear",
+            "quadratic"
+          ]
+        },
+        "solid_shape": {
+          "enum": [
+            "tet",
+            "hex_dominant"
+          ]
+        },
+        "solid_order": {
+          "enum": [
+            "linear",
+            "quadratic"
+          ]
+        },
+        "max_size": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "max_angle": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 10
+        },
+        "free_load_algorithm": {
+          "type": "string"
+        },
+        "mass": {
+          "type": "object",
+          "properties": {
+            "self_weight": {
+              "type": "boolean"
+            },
+            "loadcases": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/CaseLoad"
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "Provenance": {
+      "type": "object",
+      "properties": {
+        "application": {
+          "type": "string"
+        },
+        "application_version": {
+          "type": "string"
+        },
+        "generated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "structural_model_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "AnalysisModel": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "AnalysisModel"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "status": {
+          "enum": [
+            "current",
+            "stale"
+          ],
+          "default": "current"
+        },
+        "generation": {
+          "$ref": "#/$defs/Generation"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "number"
+      ],
+      "unevaluatedProperties": false
+    },
+    "AnalysisNode": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "AnalysisNode"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "position": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "support": {
+          "$ref": "nodes.schema.json#/$defs/SimpleSupport"
+        },
+        "source": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        }
+      },
+      "required": [
+        "number",
+        "position"
+      ],
+      "unevaluatedProperties": false
+    },
+    "AnalysisElement": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        },
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "beam2"
+              }
+            },
+            "required": [
+              "shape"
+            ]
+          },
+          "then": {
+            "properties": {
+              "nodes": {
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "required": [
+              "x_axis",
+              "y_axis"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "spring2"
+              }
+            },
+            "required": [
+              "shape"
+            ]
+          },
+          "then": {
+            "properties": {
+              "nodes": {
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "required": [
+              "x_axis",
+              "y_axis"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "ground_spring1"
+              }
+            },
+            "required": [
+              "shape"
+            ]
+          },
+          "then": {
+            "properties": {
+              "nodes": {
+                "minItems": 1,
+                "maxItems": 1
+              }
+            },
+            "required": [
+              "x_axis",
+              "y_axis"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "tri3"
+              }
+            },
+            "required": [
+              "shape"
+            ]
+          },
+          "then": {
+            "properties": {
+              "nodes": {
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "thickness": {
+                "minItems": 3,
+                "maxItems": 3
+              }
+            },
+            "required": [
+              "x_axis",
+              "y_axis"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "tri6"
+              }
+            },
+            "required": [
+              "shape"
+            ]
+          },
+          "then": {
+            "properties": {
+              "nodes": {
+                "minItems": 6,
+                "maxItems": 6
+              },
+              "thickness": {
+                "minItems": 6,
+                "maxItems": 6
+              }
+            },
+            "required": [
+              "x_axis",
+              "y_axis"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "quad4"
+              }
+            },
+            "required": [
+              "shape"
+            ]
+          },
+          "then": {
+            "properties": {
+              "nodes": {
+                "minItems": 4,
+                "maxItems": 4
+              },
+              "thickness": {
+                "minItems": 4,
+                "maxItems": 4
+              }
+            },
+            "required": [
+              "x_axis",
+              "y_axis"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "quad8"
+              }
+            },
+            "required": [
+              "shape"
+            ]
+          },
+          "then": {
+            "properties": {
+              "nodes": {
+                "minItems": 8,
+                "maxItems": 8
+              },
+              "thickness": {
+                "minItems": 8,
+                "maxItems": 8
+              }
+            },
+            "required": [
+              "x_axis",
+              "y_axis"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "quad9"
+              }
+            },
+            "required": [
+              "shape"
+            ]
+          },
+          "then": {
+            "properties": {
+              "nodes": {
+                "minItems": 9,
+                "maxItems": 9
+              },
+              "thickness": {
+                "minItems": 9,
+                "maxItems": 9
+              }
+            },
+            "required": [
+              "x_axis",
+              "y_axis"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "tet4"
+              }
+            },
+            "required": [
+              "shape"
+            ]
+          },
+          "then": {
+            "properties": {
+              "nodes": {
+                "minItems": 4,
+                "maxItems": 4
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "tet10"
+              }
+            },
+            "required": [
+              "shape"
+            ]
+          },
+          "then": {
+            "properties": {
+              "nodes": {
+                "minItems": 10,
+                "maxItems": 10
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "wedge6"
+              }
+            },
+            "required": [
+              "shape"
+            ]
+          },
+          "then": {
+            "properties": {
+              "nodes": {
+                "minItems": 6,
+                "maxItems": 6
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "wedge15"
+              }
+            },
+            "required": [
+              "shape"
+            ]
+          },
+          "then": {
+            "properties": {
+              "nodes": {
+                "minItems": 15,
+                "maxItems": 15
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "hex8"
+              }
+            },
+            "required": [
+              "shape"
+            ]
+          },
+          "then": {
+            "properties": {
+              "nodes": {
+                "minItems": 8,
+                "maxItems": 8
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "hex20"
+              }
+            },
+            "required": [
+              "shape"
+            ]
+          },
+          "then": {
+            "properties": {
+              "nodes": {
+                "minItems": 20,
+                "maxItems": 20
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "const": "pyramid5"
+              }
+            },
+            "required": [
+              "shape"
+            ]
+          },
+          "then": {
+            "properties": {
+              "nodes": {
+                "minItems": 5,
+                "maxItems": 5
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "not": {
+                  "const": "beam2"
+                }
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "positions"
+                  ]
+                },
+                {
+                  "required": [
+                    "releases_i"
+                  ]
+                },
+                {
+                  "required": [
+                    "releases_j"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "enum": [
+                  "beam2",
+                  "ground_spring1",
+                  "hex20",
+                  "hex8",
+                  "pyramid5",
+                  "spring2",
+                  "tet10",
+                  "tet4",
+                  "wedge15",
+                  "wedge6"
+                ]
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "thickness"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "shape": {
+                "enum": [
+                  "hex20",
+                  "hex8",
+                  "pyramid5",
+                  "tet10",
+                  "tet4",
+                  "wedge15",
+                  "wedge6"
+                ]
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "x_axis"
+                  ]
+                },
+                {
+                  "required": [
+                    "y_axis"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "AnalysisElement"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "shape": {
+          "enum": [
+            "beam2",
+            "spring2",
+            "ground_spring1",
+            "tri3",
+            "tri6",
+            "quad4",
+            "quad8",
+            "quad9",
+            "tet4",
+            "tet10",
+            "wedge6",
+            "wedge15",
+            "hex8",
+            "hex20",
+            "pyramid5"
+          ]
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "core.schema.json#/$defs/Uuid"
+          },
+          "uniqueItems": true
+        },
+        "property": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "x_axis": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "y_axis": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "source": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "positions": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "releases_i": {
+          "$ref": "beams.schema.json#/$defs/Release"
+        },
+        "releases_j": {
+          "$ref": "beams.schema.json#/$defs/Release"
+        },
+        "thickness": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      },
+      "required": [
+        "number",
+        "shape",
+        "nodes"
+      ],
+      "unevaluatedProperties": false
+    },
+    "WeightedNode": {
+      "type": "object",
+      "properties": {
+        "node": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "weight": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "node",
+        "weight"
+      ],
+      "additionalProperties": false
+    },
+    "AnalysisCoupling": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "AnalysisCoupling"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "source_nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/WeightedNode"
+          },
+          "minItems": 1,
+          "maxItems": 2
+        },
+        "target_node": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "coupling": {
+          "enum": [
+            "rigid",
+            "equal"
+          ]
+        },
+        "dofs": {
+          "$ref": "constraints-mass.schema.json#/$defs/Dofs"
+        },
+        "x_axis": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "y_axis": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "source": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        }
+      },
+      "required": [
+        "number",
+        "source_nodes",
+        "target_node",
+        "coupling",
+        "dofs"
+      ],
+      "unevaluatedProperties": false
+    },
+    "AnalysisMass": {
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "AnalysisMass"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "node": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "value": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "origin": {
+          "enum": [
+            "explicit",
+            "generated"
+          ]
+        },
+        "source": {
+          "$ref": "core.schema.json#/$defs/Uuid"
+        }
+      },
+      "required": [
+        "number",
+        "node",
+        "value",
+        "origin"
+      ],
+      "unevaluatedProperties": false
+    }
+  }
+}

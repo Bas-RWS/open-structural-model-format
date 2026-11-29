@@ -1,0 +1,158 @@
+# OSMF Analysis Model
+
+**Status:** Draft. Rules restate Agreed decisions from [`decisions.md`](decisions.md). The decision IDs are given in brackets. Rules marked *(Proposed)* are not yet agreed.
+
+Machine-readable schema: [`schemas/analysis-model.schema.json`](../schemas/analysis-model.schema.json).
+
+An Analysis Model is the generated mesh that a solver calculates [A3, A5]. It is normally generated from the Structural Model. It may also be imported or created without one [A2]. Each Analysis Model is stored in its own file `analysis/<UUID>.json` [G2, G13].
+
+## 1. File
+
+The file of an Analysis Model is an object with these arrays:
+
+| Key | Content |
+|---|---|
+| `analysis_model` | The Analysis Model object, §2 (one object, not an array) |
+| `analysis_nodes` | §3 |
+| `analysis_elements` | §4 |
+| `analysis_couplings` | §5 |
+| `analysis_masses` | §6 |
+| `loads` | §7 |
+
+Analysis Model objects have their own number sequences within each Analysis Model [O14]: one for analysis nodes, one for analysis elements, one for couplings, one for masses and one per Load type. Generation keeps the numbers of the Structural Model where it can [O16]; see [`core-objects.md`](core-objects.md) §3.1.
+
+## 2. Analysis Model object
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id`, `type` = `"AnalysisModel"`, `number`, `name`, `extensions` | | | See [`core-objects.md`](core-objects.md) §1. `number` is in the per-type sequence of the project *(Proposed)*. |
+| `status` | enum | no, default `current` | `current` or `stale`; see §8 [AM6] |
+| `generation` | Generation | no | The settings used, §8 [AM6] |
+| `provenance` | Provenance | no | Who generated the mesh and from what, §8 [AM6] |
+
+## 3. Analysis node
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id`, `type` = `"AnalysisNode"`, `number`, `name`, `extensions` | | | |
+| `position` | array of 3 numbers | yes | Global `[x, y, z]` in m |
+| `support` | Simple Support | no | As [`nodes.md`](nodes.md) §2, in State 0 |
+| `source` | UUID → Node | no | The Node it was generated from [AM1] |
+
+An analysis node without `source` was created by meshing. It gets a number above the highest Node number [O16].
+
+## 4. Analysis element
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id`, `type` = `"AnalysisElement"`, `number`, `name`, `extensions` | | | |
+| `shape` | enum | yes | §4.1 [AM3] |
+| `nodes` | array of UUID → Analysis node | yes | In the order of §4.1 [AM3] |
+| `property` | UUID | depends | The Beam, Shell, Solid, Spring or Ground Spring Property, §4.2 [AM2] |
+| `x_axis`, `y_axis` | array of 3 numbers | for elements with local axes | Unit vectors of local x and y in global axes. Local z = x × y [AM4]. |
+| `source` | UUID → element | no | The Beam, Shell, Solid, Spring or Ground Spring it was generated from [AM1] |
+| `positions` | array of 2 numbers | no | Only `beam2`: relative start and end position along the source Beam, 0 to 1 *(Proposed)* |
+| `releases_i`, `releases_j` | Release | no | Only `beam2`: as [`beams.md`](beams.md) §3.3, at the ends that coincide with the source Beam ends *(Proposed)* |
+| `thickness` | array of numbers | no | Only shell shapes: thickness in m at each node, evaluated from the Thickness Field [H7] *(Proposed)* |
+
+### 4.1 Shapes
+
+| `shape` | Nodes | Kind | Local axes |
+|---|---|---|---|
+| `beam2` | 2 | Beam | yes |
+| `spring2` | 2 | Spring | yes |
+| `ground_spring1` | 1 | Ground Spring | yes |
+| `tri3`, `tri6` | 3, 6 | Shell | yes |
+| `quad4`, `quad8`, `quad9` | 4, 8, 9 | Shell | yes |
+| `tet4`, `tet10` | 4, 10 | Solid | no, global [V4] |
+| `wedge6`, `wedge15` | 6, 15 | Solid | no |
+| `hex8`, `hex20` | 8, 20 | Solid | no |
+| `pyramid5` | 5 | Solid | no |
+
+The node order of each shape is the order of the corresponding VTK cell type: line, triangle, quadratic triangle, quad, quadratic quad, biquadratic quad, tetra, quadratic tetra, wedge, quadratic wedge, hexahedron, quadratic hexahedron and pyramid [AM3]. For `spring2` the first node is node I.
+
+A wrong number of nodes for the shape is invalid (`error`).
+
+### 4.2 Property and axes
+
+- `property` is required for every kind except a Beam without stiffness [B4]. Its type MUST match the kind of the shape (`error`) [AM2].
+- Properties, Materials and Sections are stored only in `structural/model.json`. An imported Analysis Model without a Structural Model has a `structural/model.json` that holds only these definitions [AM2].
+- `x_axis` and `y_axis` MUST be unit vectors within 1e-6 and perpendicular within 1e-6 (`error`). On a curved Shell they are the axes of that analysis element [AM4].
+- Local axes are generated with the rules of the Structural Model [B8, H10, K9], and then stored. A solver uses the stored axes [AM4].
+- A Beam section rotation, offsets and releases stay on the Beam Property; they are applied in the stored local axes.
+
+## 5. Coupling
+
+A Constraint is worked out into couplings between analysis nodes [AM6]. A solver does not have to apply the rules of [C6] and [C8] itself.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id`, `type` = `"AnalysisCoupling"`, `number`, `name`, `extensions` | | | |
+| `source_nodes` | array of Weighted Node | yes | The master side: one node with weight 1, or two nodes with weights that add up to 1 for an interpolated point [C9] *(Proposed)* |
+| `target_node` | UUID → Analysis node | yes | The slave node |
+| `coupling` | enum | yes | `rigid` or `equal` [C3] |
+| `dofs` | object | yes | As [`constraints-mass.md`](constraints-mass.md) §1.2 [C11] |
+| `x_axis`, `y_axis` | array of 3 numbers | for a local coordinate system | The axes of the coupled DOFs [C4, AM4] |
+| `source` | UUID → Constraint | no | [AM1] |
+
+A Weighted Node is `{ "node": UUID, "weight": w }` with 0 < w ≤ 1.
+
+## 6. Mass
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id`, `type` = `"AnalysisMass"`, `number`, `name`, `extensions` | | | |
+| `node` | UUID → Analysis node | yes | Mass is translational only [S1] |
+| `value` | number > 0 | yes | Mass in kg |
+| `origin` | enum | yes | `explicit` (from a Mass object) or `generated` (from self-weight or a Loadcase, [S4]) [AM5] |
+| `source` | UUID | no | The Mass or the Loadcase it comes from [AM1, AM5] |
+
+A Mass on a Beam is distributed over its analysis nodes [S2].
+
+## 7. Loads
+
+The Loads of the Structural Model are stored as worked out on the mesh [AM5]:
+
+- An analysis Load has the same type and keys as in [`loads.md`](loads.md). `node`, `beam`, `shell` and `solid` refer to analysis nodes and analysis elements; `loadcase` refers to the Loadcase in the Structural Model.
+- `source` refers to the Load it comes from [AM5]. One Load may give many analysis Loads.
+- A Free Load is stored as distributed by the generation, as Node, Beam, Shell or Solid Loads with `source` to the Free Load [F6, AM5]. The resultant force and moment can then be checked afterwards.
+- Self-weight is not stored as Loads. It stays the `self_weight_factor` of the Loadcase, and the solver computes it from the density and the gravity vector [L11, U4, AM5].
+
+## 8. Generation and provenance
+
+`generation` records the settings used [AM6]:
+
+| Key | Type | Description |
+|---|---|---|
+| `shell_shape` | enum | `tri`, `quad` or `quad_dominant` [H11] |
+| `shell_order` | enum | `linear` or `quadratic` [H11] |
+| `solid_shape` | enum | `tet` or `hex_dominant` |
+| `solid_order` | enum | `linear` or `quadratic` |
+| `max_size` | number > 0 | Default maximum element size in m, where an element gives none [H11] |
+| `max_angle` | number > 0 | Default maximum angle in degrees; 10 when not given [B3] |
+| `free_load_algorithm` | string | The name of the algorithm used to distribute Free Loads [F6] |
+| `mass` | object | `self_weight` (boolean) and `loadcases` (array of `{ loadcase, factor }`): what was turned into mass [S4] |
+
+`provenance` records [AM6]:
+
+| Key | Type | Description |
+|---|---|---|
+| `application`, `application_version` | string | The generator |
+| `generated_at` | string | Date and time, ISO 8601 with time zone |
+| `structural_model_sha256` | string | Checksum of `structural/model.json` at generation [G12] |
+
+When the Structural Model changes after generation, the Analysis Model becomes `stale` [AM6, R2].
+
+## 9. Structural States
+
+One Analysis Model holds the mesh of all elements that exist in any State [AM1]. What is active in a State follows from `source`:
+
+- An analysis element is active when its source element exists and is active in the State [T3, E1]. An analysis element without `source` is active in every State.
+- An analysis node is active when an active analysis element or coupling uses it [T8]. Its support in a State follows the `change_support` deltas on its source Node [T3].
+- A `replace` delta on a source element or Property changes the Property of its analysis elements in that State [T10, AM2].
+- A coupling, a mass and a Load are active when their source and the analysis objects they act on are active [T9].
+- An Analysis Model without Structural Model has no `source`. It can only be calculated in State 0 [AM1].
+
+## 10. Example
+
+The [`examples/analysis-model.example.json`](../examples/analysis-model.example.json) file shows a Beam split into two `beam2` elements, a `quad4` slab element, a Ground Spring, a coupling, a generated mass and a Beam Line Load mapped onto the mesh.

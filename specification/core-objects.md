@@ -1,6 +1,6 @@
 # OSMF Core Objects
 
-**Status:** Draft. All rules restate Agreed decisions from [`decisions.md`](decisions.md). The decision IDs are given in brackets. Items marked *(Proposed)* are not yet approved.
+**Status:** Draft. All rules restate Agreed decisions from [`decisions.md`](decisions.md). The decision IDs are given in brackets.
 
 Machine-readable schema: [`schemas/core.schema.json`](../schemas/core.schema.json).
 
@@ -62,7 +62,7 @@ Objects in an Analysis Model (the generated mesh) have their own number sequence
 - An analysis node that exists only because of meshing gets a number above the highest Node number in the Structural Model.
 - An analysis element that corresponds one-to-one to a Structural Model element MUST take over that element's number.
 - When an element is split into several analysis elements (arc segmentation [B3], intersections, maximum length, Shell and Solid meshing), the analysis elements get numbers above the highest element number in the Structural Model.
-- *(Proposed)* Every analysis node and analysis element carries a `source` reference (UUID) to the Structural Model object it was generated from, if there is one. The link is then kept even when numbers change.
+- Every analysis node and analysis element carries a `source` reference (UUID) to the Structural Model object it was generated from, if there is one. The link is then kept even when numbers change [AM1]. See [`analysis-model.md`](analysis-model.md).
 
 *Note:* results always reference Analysis Model UUIDs, never solver numbers [P2].
 

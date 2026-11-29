@@ -8,6 +8,7 @@ JSON Schemas (draft 2020-12), normative together with the specification text.
 | [manifest.schema.json](manifest.schema.json) | [package.md](../specification/package.md) |
 | [project.schema.json](project.schema.json) | [package.md](../specification/package.md) |
 | [nodes.schema.json](nodes.schema.json) | [nodes.md](../specification/nodes.md) |
+| [analysis-model.schema.json](analysis-model.schema.json) | [analysis-model.md](../specification/analysis-model.md) |
 | [beams.schema.json](beams.schema.json) | [beams.md](../specification/beams.md) |
 | [free-loads.schema.json](free-loads.schema.json) | [free-loads.md](../specification/free-loads.md) |
 | [loads.schema.json](loads.schema.json) | [loads.md](../specification/loads.md) |

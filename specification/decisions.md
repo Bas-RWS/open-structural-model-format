@@ -333,3 +333,14 @@ an earlier one, the entry states what it replaces.
 | V5 | Solid meshing follows the Shell rules: optional `mesh` with `max_size` and `max_angle`; Nodes, Beams and Shells within 1e-6 m in or on the Solid are included automatically. | Agreed |
 | V6 | Faces of a Solid may have openings; their edge numbers continue as for a Shell (H14). | Agreed |
 | V7 | A Solid edge is referenced as face number plus edge number. Both faces that share the edge give a valid reference to the same edge. | Agreed |
+
+## 19. Analysis Model
+
+| # | Decision | Status |
+|---|----------|--------|
+| AM1 | One Analysis Model holds the mesh of all elements that exist in any Structural State. Analysis nodes, elements, couplings, masses and Loads carry a `source` (UUID of the Structural Model object). Activity per State follows from the deltas through `source`. Without a Structural Model there is no `source` and only State 0. | Agreed |
+| AM2 | Materials, Sections and Properties are stored only in `structural/model.json`; the mesh references them by UUID. A standalone Analysis Model has a `structural/model.json` with only these definitions. `replace` deltas act on the mesh through `source`. | Agreed |
+| AM3 | Analysis element shapes: `beam2`, `spring2`, `ground_spring1`, `tri3`, `tri6`, `quad4`, `quad8`, `quad9`, `tet4`, `tet10`, `wedge6`, `wedge15`, `hex8`, `hex20`, `pyramid5`. The node order is that of the corresponding VTK cell type. | Agreed |
+| AM4 | Analysis elements with local axes store `x_axis` and `y_axis` as unit vectors; z = x × y. Solvers use the stored axes. | Agreed |
+| AM5 | The Analysis Model holds the Loads worked out on the mesh, with the same Load types and a `source` to the original Load. Free Loads are stored as distributed. Mass is stored per analysis node with origin `explicit` or `generated`. Self-weight stays a Loadcase factor. | Agreed |
+| AM6 | The Analysis Model records `generation` (shell and solid shape and order, default `max_size` and `max_angle`, Free Load algorithm, mass generation) and `provenance` (application, time, checksum of the Structural Model); it becomes `stale` when the Structural Model changes. Constraints are worked out into couplings between analysis nodes. | Agreed |
