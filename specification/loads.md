@@ -36,6 +36,7 @@ Every Load has the common object properties and a `number` in the sequence of it
 |---|---|---|---|
 | `id`, `type`, `number`, `name`, `extensions` | | | See [`core-objects.md`](core-objects.md) §1. |
 | `loadcase` | UUID → Loadcase | yes | [L1] |
+| `source` | UUID → Load | no | Only in an Analysis Model: the Load this analysis Load comes from [AM5] |
 
 Rules:
 

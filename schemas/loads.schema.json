@@ -185,6 +185,10 @@
         },
         "values": {
           "$ref": "#/$defs/ForceMoment"
+        },
+        "source": {
+          "$ref": "core.schema.json#/$defs/Uuid",
+          "description": "Only in an Analysis Model: the Load this analysis Load comes from [AM5]."
         }
       },
       "required": [
@@ -248,6 +252,10 @@
             "projected"
           ],
           "default": "true_length"
+        },
+        "source": {
+          "$ref": "core.schema.json#/$defs/Uuid",
+          "description": "Only in an Analysis Model: the Load this analysis Load comes from [AM5]."
         }
       },
       "required": [
@@ -298,6 +306,10 @@
         },
         "values": {
           "$ref": "#/$defs/ForceMoment"
+        },
+        "source": {
+          "$ref": "core.schema.json#/$defs/Uuid",
+          "description": "Only in an Analysis Model: the Load this analysis Load comes from [AM5]."
         }
       },
       "required": [
@@ -345,6 +357,10 @@
           },
           "additionalProperties": false,
           "minProperties": 1
+        },
+        "source": {
+          "$ref": "core.schema.json#/$defs/Uuid",
+          "description": "Only in an Analysis Model: the Load this analysis Load comes from [AM5]."
         }
       },
       "required": [
@@ -497,6 +513,10 @@
             "global",
             "local"
           ]
+        },
+        "source": {
+          "$ref": "core.schema.json#/$defs/Uuid",
+          "description": "Only in an Analysis Model: the Load this analysis Load comes from [AM5]."
         }
       },
       "required": [
@@ -558,6 +578,10 @@
             "global",
             "local"
           ]
+        },
+        "source": {
+          "$ref": "core.schema.json#/$defs/Uuid",
+          "description": "Only in an Analysis Model: the Load this analysis Load comes from [AM5]."
         }
       },
       "required": [
@@ -608,6 +632,10 @@
           },
           "additionalProperties": false,
           "minProperties": 1
+        },
+        "source": {
+          "$ref": "core.schema.json#/$defs/Uuid",
+          "description": "Only in an Analysis Model: the Load this analysis Load comes from [AM5]."
         }
       },
       "required": [
@@ -640,6 +668,10 @@
         },
         "values": {
           "$ref": "#/$defs/Force"
+        },
+        "source": {
+          "$ref": "core.schema.json#/$defs/Uuid",
+          "description": "Only in an Analysis Model: the Load this analysis Load comes from [AM5]."
         }
       },
       "required": [
@@ -790,6 +822,10 @@
         "face": {
           "type": "integer",
           "minimum": 1
+        },
+        "source": {
+          "$ref": "core.schema.json#/$defs/Uuid",
+          "description": "Only in an Analysis Model: the Load this analysis Load comes from [AM5]."
         }
       },
       "required": [
@@ -849,6 +885,10 @@
         "face": {
           "type": "integer",
           "minimum": 1
+        },
+        "source": {
+          "$ref": "core.schema.json#/$defs/Uuid",
+          "description": "Only in an Analysis Model: the Load this analysis Load comes from [AM5]."
         }
       },
       "required": [
@@ -899,6 +939,10 @@
           },
           "additionalProperties": false,
           "minProperties": 1
+        },
+        "source": {
+          "$ref": "core.schema.json#/$defs/Uuid",
+          "description": "Only in an Analysis Model: the Load this analysis Load comes from [AM5]."
         }
       },
       "required": [
@@ -953,6 +997,10 @@
           },
           "additionalProperties": false,
           "minProperties": 1
+        },
+        "source": {
+          "$ref": "core.schema.json#/$defs/Uuid",
+          "description": "Only in an Analysis Model: the Load this analysis Load comes from [AM5]."
         }
       },
       "required": [

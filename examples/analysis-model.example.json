@@ -1,0 +1,281 @@
+{
+  "analysis_model": {
+    "id": "2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c01",
+    "type": "AnalysisModel",
+    "number": 1,
+    "name": "Bridge mesh",
+    "status": "current",
+    "generation": {
+      "shell_shape": "quad_dominant",
+      "shell_order": "linear",
+      "solid_shape": "tet",
+      "solid_order": "quadratic",
+      "max_size": 0.5,
+      "max_angle": 10,
+      "free_load_algorithm": "example_tributary_area",
+      "mass": {
+        "self_weight": true,
+        "loadcases": [
+          {
+            "loadcase": "0c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d402",
+            "factor": 1.0
+          }
+        ]
+      }
+    },
+    "provenance": {
+      "application": "Example Mesher",
+      "application_version": "2.1",
+      "generated_at": "2026-11-29T10:30:00+01:00",
+      "structural_model_sha256": "5f2b7c0e9a1d4e3f8b6a0c9d2e1f4a7b3c6d9e0f1a2b3c4d5e6f7a8b9c0d1e2f"
+    }
+  },
+  "analysis_nodes": [
+    {
+      "id": "aa000000-0000-4000-8000-000000000001",
+      "type": "AnalysisNode",
+      "number": 1,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "support": {
+        "x": "fixed",
+        "y": "fixed",
+        "z": "fixed"
+      },
+      "source": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c01"
+    },
+    {
+      "id": "aa000000-0000-4000-8000-000000000002",
+      "type": "AnalysisNode",
+      "number": 2,
+      "position": [
+        10,
+        0,
+        0
+      ],
+      "source": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c02"
+    },
+    {
+      "id": "aa000000-0000-4000-8000-000000000003",
+      "type": "AnalysisNode",
+      "number": 101,
+      "position": [
+        5,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "aa000000-0000-4000-8000-000000000004",
+      "type": "AnalysisNode",
+      "number": 102,
+      "position": [
+        0,
+        0,
+        0.5
+      ]
+    },
+    {
+      "id": "aa000000-0000-4000-8000-000000000005",
+      "type": "AnalysisNode",
+      "number": 103,
+      "position": [
+        5,
+        0,
+        0.5
+      ]
+    },
+    {
+      "id": "aa000000-0000-4000-8000-000000000006",
+      "type": "AnalysisNode",
+      "number": 104,
+      "position": [
+        5,
+        2,
+        0.5
+      ]
+    },
+    {
+      "id": "aa000000-0000-4000-8000-000000000007",
+      "type": "AnalysisNode",
+      "number": 105,
+      "position": [
+        0,
+        2,
+        0.5
+      ]
+    }
+  ],
+  "analysis_elements": [
+    {
+      "id": "ee000000-0000-4000-8000-000000000001",
+      "type": "AnalysisElement",
+      "number": 101,
+      "shape": "beam2",
+      "nodes": [
+        "aa000000-0000-4000-8000-000000000001",
+        "aa000000-0000-4000-8000-000000000003"
+      ],
+      "property": "7e6d5c4b-3a29-4180-9f7e-6d5c4b3a2901",
+      "x_axis": [
+        1,
+        0,
+        0
+      ],
+      "y_axis": [
+        0,
+        1,
+        0
+      ],
+      "source": "3c2b1a09-8f7e-4d6c-9b5a-4f3e2d1c0b01",
+      "positions": [
+        0,
+        0.5
+      ],
+      "releases_i": {
+        "yy": "released"
+      }
+    },
+    {
+      "id": "ee000000-0000-4000-8000-000000000002",
+      "type": "AnalysisElement",
+      "number": 102,
+      "shape": "beam2",
+      "nodes": [
+        "aa000000-0000-4000-8000-000000000003",
+        "aa000000-0000-4000-8000-000000000002"
+      ],
+      "property": "7e6d5c4b-3a29-4180-9f7e-6d5c4b3a2901",
+      "x_axis": [
+        1,
+        0,
+        0
+      ],
+      "y_axis": [
+        0,
+        1,
+        0
+      ],
+      "source": "3c2b1a09-8f7e-4d6c-9b5a-4f3e2d1c0b01",
+      "positions": [
+        0.5,
+        1
+      ]
+    },
+    {
+      "id": "ee000000-0000-4000-8000-000000000003",
+      "type": "AnalysisElement",
+      "number": 103,
+      "shape": "quad4",
+      "nodes": [
+        "aa000000-0000-4000-8000-000000000004",
+        "aa000000-0000-4000-8000-000000000005",
+        "aa000000-0000-4000-8000-000000000006",
+        "aa000000-0000-4000-8000-000000000007"
+      ],
+      "property": "8b7a6c5d-4e3f-4a2b-9c1d-0e2f3a4b5c21",
+      "x_axis": [
+        1,
+        0,
+        0
+      ],
+      "y_axis": [
+        0,
+        1,
+        0
+      ],
+      "source": "8b7a6c5d-4e3f-4a2b-9c1d-0e2f3a4b5c01",
+      "thickness": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    {
+      "id": "ee000000-0000-4000-8000-000000000004",
+      "type": "AnalysisElement",
+      "number": 2,
+      "shape": "ground_spring1",
+      "nodes": [
+        "aa000000-0000-4000-8000-000000000002"
+      ],
+      "property": "5e4d3c2b-1a0f-4e9d-9c8b-7a6f5e4d3c02",
+      "x_axis": [
+        1,
+        0,
+        0
+      ],
+      "y_axis": [
+        0,
+        1,
+        0
+      ],
+      "source": "4d3c2b1a-0f9e-4d8c-8b7a-6f5e4d3c2b02"
+    }
+  ],
+  "analysis_couplings": [
+    {
+      "id": "cc000000-0000-4000-8000-000000000001",
+      "type": "AnalysisCoupling",
+      "number": 1,
+      "source_nodes": [
+        {
+          "node": "aa000000-0000-4000-8000-000000000003",
+          "weight": 1.0
+        }
+      ],
+      "target_node": "aa000000-0000-4000-8000-000000000005",
+      "coupling": "rigid",
+      "dofs": {
+        "x": "coupled",
+        "y": "coupled",
+        "z": "coupled",
+        "xx": "coupled",
+        "yy": "coupled",
+        "zz": "coupled"
+      },
+      "source": "c0c0c0c0-0000-4000-8000-000000000001"
+    }
+  ],
+  "analysis_masses": [
+    {
+      "id": "dd000000-0000-4000-8000-000000000001",
+      "type": "AnalysisMass",
+      "number": 1,
+      "node": "aa000000-0000-4000-8000-000000000003",
+      "value": 1250.0,
+      "origin": "generated",
+      "source": "0c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d402"
+    }
+  ],
+  "loads": [
+    {
+      "id": "bb000000-0000-4000-8000-000000000001",
+      "type": "BeamLineLoad",
+      "number": 1,
+      "loadcase": "0c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d403",
+      "beam": "ee000000-0000-4000-8000-000000000001",
+      "coordinate_system": "global",
+      "values_start": {
+        "fz": -10000
+      },
+      "source": "b1b1b1b1-0000-4000-8000-000000000001"
+    },
+    {
+      "id": "bb000000-0000-4000-8000-000000000002",
+      "type": "BeamLineLoad",
+      "number": 2,
+      "loadcase": "0c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d403",
+      "beam": "ee000000-0000-4000-8000-000000000002",
+      "coordinate_system": "global",
+      "values_start": {
+        "fz": -10000
+      },
+      "source": "b1b1b1b1-0000-4000-8000-000000000001"
+    }
+  ]
+}
