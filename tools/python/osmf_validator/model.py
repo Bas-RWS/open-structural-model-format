@@ -1,0 +1,576 @@
+"""Model-wide checks: identity, references, numbering, Lists and the Analysis Model.
+
+The schemas check single objects. The rules here need the whole model
+(schemas/README.md).
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from .findings import ERROR, WARNING, Report
+
+UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+GROUP_RE = re.compile(r"^G[1-9][0-9]*(_[1-9][0-9]*){0,2}$")
+
+ELEMENT_TYPES = {"Beam", "Shell", "Solid", "Spring", "GroundSpring", "Constraint", "Tendon"}
+PER_TYPE_NUMBERED = {
+    "Node", "Material", "Section", "BeamProperty", "ShellProperty", "SolidProperty",
+    "SpringProperty", "GroundSpringProperty", "SpringCurve", "Mass", "Loadcase",
+    "AnalysisModel", "LoadPlane", "StructuralState", "AnalysisTask", "AnalysisCase",
+    "Combination", "Envelope", "ScaledModes", "DesignCheck", "List",
+}
+ANALYSIS_NUMBERED = {"AnalysisNode", "AnalysisElement", "AnalysisCoupling", "AnalysisMass"}
+PROPERTY_TYPES = {
+    "BeamProperty", "ShellProperty", "SolidProperty", "SpringProperty", "GroundSpringProperty",
+}
+
+
+def is_load_type(t: str) -> bool:
+    return t.endswith("Load")
+
+
+def needs_number(t: str) -> bool:
+    return t in ELEMENT_TYPES or t in PER_TYPE_NUMBERED or t in ANALYSIS_NUMBERED or is_load_type(t)
+
+
+# Allowed target types of a reference, by property name [conventions.md 7].
+# A property that is not listed is only checked for existence.
+REF_TYPES = {
+    "node_i": {"Node"},
+    "node_j": {"Node"},
+    "node": {"Node"},
+    "beam_property": {"BeamProperty"},
+    "shell_property": {"ShellProperty"},
+    "solid_property": {"SolidProperty"},
+    "spring_property": {"SpringProperty"},
+    "ground_spring_property": {"GroundSpringProperty"},
+    "material": {"Material"},
+    "section_i": {"Section"},
+    "section_j": {"Section"},
+    "curve": {"SpringCurve"},
+    "loadcase": {"Loadcase"},
+    "load_plane": {"LoadPlane"},
+    "list": {"List"},
+    "parent": {"StructuralState"},
+    "state": {"StructuralState"},
+    "structural_state": {"StructuralState"},
+    "self_weight_state": {"StructuralState"},
+    "active_from": {"StructuralState"},
+    "analysis_model": {"AnalysisModel"},
+    "task": {"AnalysisTask"},
+    "beam": {"Beam"},
+    "shell": {"Shell"},
+    "solid": {"Solid"},
+    "ground_spring": {"GroundSpring"},
+    "import": {"GeometryImport"},
+    "geometry_source": {"GeometryObject"},
+    "case": {"AnalysisCase"},
+    "cases": {"AnalysisCase"},
+    "initial_case": {"AnalysisCase"},
+    "modal_case": {"AnalysisCase"},
+    "combination": {"Combination"},
+    "envelope": {"Envelope"},
+    "scaled_modes": {"ScaledModes"},
+}
+
+# In an Analysis Model file, these refer to analysis nodes and elements [analysis-model.md 7].
+ANALYSIS_REF_TYPES = {
+    "node": {"AnalysisNode"},
+    "nodes": {"AnalysisNode"},
+    "target_node": {"AnalysisNode"},
+    "beam": {"AnalysisElement"},
+    "shell": {"AnalysisElement"},
+    "solid": {"AnalysisElement"},
+    "ground_spring": {"AnalysisElement"},
+}
+
+REPLACE_FIELD_TYPES = {
+    "beam_property": {"BeamProperty"},
+    "shell_property": {"ShellProperty"},
+    "solid_property": {"SolidProperty"},
+    "spring_property": {"SpringProperty"},
+    "ground_spring_property": {"GroundSpringProperty"},
+    "material": {"Material"},
+    "section_i": {"Section"},
+    "section_j": {"Section"},
+}
+
+# Analysis element shapes [analysis-model.md 4.1]: node count and kind.
+SHAPES = {
+    "beam2": (2, "beam"),
+    "spring2": (2, "spring"),
+    "ground_spring1": (1, "ground_spring"),
+    "tri3": (3, "shell"),
+    "tri6": (6, "shell"),
+    "quad4": (4, "shell"),
+    "quad8": (8, "shell"),
+    "quad9": (9, "shell"),
+    "tet4": (4, "solid"),
+    "tet10": (10, "solid"),
+    "wedge6": (6, "solid"),
+    "wedge15": (15, "solid"),
+    "hex8": (8, "solid"),
+    "hex20": (20, "solid"),
+    "pyramid5": (5, "solid"),
+}
+KIND_PROPERTY = {
+    "beam": "BeamProperty",
+    "spring": "SpringProperty",
+    "ground_spring": "GroundSpringProperty",
+    "shell": "ShellProperty",
+    "solid": "SolidProperty",
+}
+KIND_LOCAL_AXES = {"beam", "spring", "ground_spring", "shell"}
+
+
+@dataclass
+class Obj:
+    id: str
+    type: str
+    data: dict
+    file: str
+    path: str
+    domain: str
+    analysis_model: str | None = None  # set for objects inside an Analysis Model file
+
+
+@dataclass
+class Model:
+    """All objects of a package or of a set of fragments."""
+
+    objects: dict[str, Obj] = field(default_factory=dict)
+    files: list[tuple[str, str, object]] = field(default_factory=list)  # (file, domain, data)
+    fragments: bool = False
+
+    def add_file(self, file: str, domain: str, data) -> None:
+        self.files.append((file, domain, data))
+
+    def of_type(self, *types: str) -> list[Obj]:
+        return [o for o in self.objects.values() if o.type in types]
+
+
+# ---------------------------------------------------------------------------
+# Collecting objects
+
+
+def table_rows(table: dict) -> list[dict]:
+    """Rows of an Analysis Model table as objects; null entries are left out [G16]."""
+    ids = table.get("id")
+    if not isinstance(ids, list):
+        return []
+    rows = []
+    for k in range(len(ids)):
+        row = {}
+        for col, values in table.items():
+            if isinstance(values, list) and k < len(values) and values[k] is not None:
+                row[col] = values[k]
+        rows.append(row)
+    return rows
+
+
+def _iter_objects(data, file, domain, analysis_model=None):
+    """Yield (path, dict, implied_type) for every object with an id."""
+    if domain == "analysis" and isinstance(data, dict):
+        am = data.get("analysis_model")
+        if isinstance(am, dict):
+            yield "/analysis_model", am, None
+        for key, implied in (("analysis_nodes", "AnalysisNode"), ("analysis_elements", "AnalysisElement")):
+            table = data.get(key)
+            if isinstance(table, dict):
+                for k, row in enumerate(table_rows(table)):
+                    yield f"/{key}[{k}]", row, implied
+        for key in ("analysis_couplings", "analysis_masses", "loads"):
+            for k, item in enumerate(data.get(key) or []):
+                if isinstance(item, dict):
+                    yield f"/{key}/{k}", item, None
+        return
+
+    def walk(o, path):
+        if isinstance(o, dict):
+            if isinstance(o.get("id"), str) and isinstance(o.get("type"), str):
+                yield path or "/", o, None
+            for k, v in o.items():
+                if k != "extensions":
+                    yield from walk(v, f"{path}/{k}")
+        elif isinstance(o, list):
+            for i, v in enumerate(o):
+                yield from walk(v, f"{path}/{i}")
+
+    yield from walk(data, "")
+
+
+def collect(model: Model, report: Report) -> None:
+    for file, domain, data in model.files:
+        am_id = None
+        if domain == "analysis" and isinstance(data, dict):
+            am_id = (data.get("analysis_model") or {}).get("id")
+        for path, obj, implied in _iter_objects(data, file, domain):
+            oid = obj.get("id")
+            otype = implied or obj.get("type")
+            if not isinstance(oid, str) or not isinstance(otype, str):
+                continue
+            rec = Obj(oid, otype, obj, file, path, domain, am_id if otype != "AnalysisModel" else None)
+            if oid in model.objects:
+                first = model.objects[oid]
+                report.error(
+                    "DUPLICATE_UUID",
+                    f"UUID {oid} is used by {first.type} at {first.file} {first.path} "
+                    f"and by {otype} at {file} {path}; a UUID MUST be unique in the package [O1]",
+                    file=file,
+                    path=path,
+                    uuids=[oid],
+                )
+                continue
+            model.objects[oid] = rec
+
+
+# ---------------------------------------------------------------------------
+# References
+
+
+def _expected_types(key, parent, owner, domain, model):
+    if key == "ref" and isinstance(parent, dict):
+        kind = parent.get("kind")
+        if kind == "list":
+            return {"List"}
+        if kind == "property":
+            return PROPERTY_TYPES | {"Material", "Section"}
+        return None
+    if key == "value" and isinstance(parent, dict) and parent.get("kind") == "replace":
+        return REPLACE_FIELD_TYPES.get(parent.get("field"))
+    if key == "property" and owner is not None and owner.type == "AnalysisElement":
+        kind = SHAPES.get(owner.data.get("shape"), (None, None))[1]
+        return {KIND_PROPERTY[kind]} if kind else PROPERTY_TYPES
+    if key == "source":
+        return None
+    if domain == "analysis" and key in ANALYSIS_REF_TYPES:
+        return ANALYSIS_REF_TYPES[key]
+    return REF_TYPES.get(key)
+
+
+def check_references(model: Model, report: Report, strict: bool) -> None:
+    for file, domain, data in model.files:
+        if domain == "manifest":
+            continue
+        for path, obj, implied in _iter_objects(data, file, domain):
+            owner = model.objects.get(obj.get("id"))
+            if owner is None or owner.data is not obj:
+                continue
+            for key, value in obj.items():
+                if key in ("id", "extensions"):
+                    continue
+                _check_value(model, report, strict, key, value, obj, owner, domain, f"{path}/{key}")
+
+
+def _check_value(model, report, strict, key, value, parent, owner, domain, path):
+    if isinstance(value, str):
+        if UUID_RE.match(value):
+            _check_ref(model, report, strict, key, value, parent, owner, domain, path)
+    elif isinstance(value, list):
+        for i, v in enumerate(value):
+            # Items of a list take the key of the list (nodes, cases, geometry_source).
+            _check_value(model, report, strict, key, v, parent, owner, domain, f"{path}/{i}")
+    elif isinstance(value, dict):
+        if isinstance(value.get("id"), str) and isinstance(value.get("type"), str):
+            return  # a nested object is checked on its own
+        for k, v in value.items():
+            if k != "extensions":
+                _check_value(model, report, strict, k, v, value, owner, domain, f"{path}/{k}")
+
+
+def _check_ref(model, report, strict, key, value, parent, owner, domain, path):
+    target = model.objects.get(value)
+    expected = _expected_types(key, parent, owner, domain, model)
+    if target is None:
+        if key == "geometry_source":
+            severity = WARNING  # [geometry.md 3]
+        else:
+            severity = ERROR if strict else WARNING
+        note = "" if strict else " (fragments: the target may be in a file that was not given)"
+        report.add(
+            severity,
+            "REF_UNRESOLVED",
+            f"{owner.type} {owner.id} property '{key}' refers to {value}, which does not exist{note}",
+            file=owner.file,
+            path=path,
+            uuids=[owner.id, value],
+        )
+        return
+    if expected and target.type not in expected:
+        report.error(
+            "REF_WRONG_TYPE",
+            f"{owner.type} {owner.id} property '{key}' refers to a {target.type}; "
+            f"expected {' or '.join(sorted(expected))} [conventions.md 7]",
+            file=owner.file,
+            path=path,
+            uuids=[owner.id, value],
+        )
+
+
+# ---------------------------------------------------------------------------
+# Numbering [O2, O3, O14, O15, O16]
+
+
+def check_numbers(model: Model, report: Report) -> None:
+    seen: dict[tuple, Obj] = {}
+    for o in model.objects.values():
+        if not needs_number(o.type):
+            continue
+        number = o.data.get("number")
+        if number is None:
+            report.error(
+                "NUMBER_MISSING", f"{o.type} {o.id} has no number [O14]", file=o.file, path=o.path, uuids=[o.id]
+            )
+            continue
+        if o.analysis_model:
+            sequence = o.type
+            key = (o.analysis_model, sequence, number)
+        else:
+            sequence = "Element" if o.type in ELEMENT_TYPES else o.type
+            key = (None, sequence, number)
+        if key in seen:
+            other = seen[key]
+            report.error(
+                "NUMBER_DUPLICATE",
+                f"{o.type} {o.id} and {other.type} {other.id} both have number {number} "
+                f"in the {sequence} sequence [O3, O14]",
+                file=o.file,
+                path=o.path,
+                uuids=[other.id, o.id],
+            )
+        else:
+            seen[key] = o
+
+
+# ---------------------------------------------------------------------------
+# Groups and Lists [core-objects.md 4, 5]
+
+
+def check_lists(model: Model, report: Report) -> None:
+    used_labels = {o.data.get("group") for o in model.objects.values() if o.type in ELEMENT_TYPES}
+    used_labels.discard(None)
+    prefixes = set()
+    for label in used_labels:
+        parts = label.split("_")
+        for n in range(1, len(parts) + 1):
+            prefixes.add("_".join(parts[:n]))
+
+    lists = {o.id: o for o in model.of_type("List")}
+    for lst in lists.values():
+        for i, term in enumerate(lst.data.get("terms") or []):
+            if term.get("kind") == "group":
+                label = term.get("label")
+                if label and label not in prefixes and not model.fragments:
+                    report.warning(
+                        "LIST_GROUP_EMPTY",
+                        f"List {lst.id} term {i} refers to Group {label}, which no element uses",
+                        file=lst.file,
+                        path=f"{lst.path}/terms/{i}",
+                        uuids=[lst.id],
+                    )
+
+    # Cycles between Lists are invalid [core-objects.md 5.2].
+    graph = {
+        lid: [t.get("ref") for t in (o.data.get("terms") or []) if t.get("kind") == "list" and t.get("ref") in lists]
+        for lid, o in lists.items()
+    }
+    state: dict[str, int] = {}
+    reported = set()
+
+    def visit(node, stack):
+        state[node] = 1
+        stack.append(node)
+        for nxt in graph[node]:
+            if state.get(nxt) == 1:
+                cycle = stack[stack.index(nxt):]
+                key = frozenset(cycle)
+                if key not in reported:
+                    reported.add(key)
+                    o = lists[nxt]
+                    report.error(
+                        "LIST_CYCLE",
+                        "Lists refer to each other in a cycle: " + " -> ".join(cycle + [nxt]),
+                        file=o.file,
+                        path=o.path,
+                        uuids=cycle,
+                    )
+            elif state.get(nxt) is None:
+                visit(nxt, stack)
+        stack.pop()
+        state[node] = 2
+
+    for lid in lists:
+        if lid not in state:
+            visit(lid, [])
+
+
+# ---------------------------------------------------------------------------
+# Analysis Model [analysis-model.md]
+
+
+def check_analysis_tables(report: Report, schemas, file: str, data: dict) -> None:
+    """Column lengths and row-by-row schema checks of the mesh tables [G16]."""
+    for key, definition in (("analysis_nodes", "AnalysisNode"), ("analysis_elements", "AnalysisElement")):
+        table = data.get(key)
+        if not isinstance(table, dict) or not isinstance(table.get("id"), list):
+            continue
+        n = len(table["id"])
+        known = set(schemas.docs["analysis-model"]["$defs"][f"{definition}Table"].get("properties", {}))
+        for col, values in table.items():
+            if isinstance(values, list) and len(values) != n:
+                report.error(
+                    "TABLE_COLUMN_LENGTH",
+                    f"column '{col}' has {len(values)} entries, 'id' has {n} [analysis-model.md 1.1]",
+                    file=file,
+                    path=f"/{key}/{col}",
+                )
+            if col not in known:
+                report.warning("UNKNOWN_KEY", f"unknown column '{col}' is kept", file=file, path=f"/{key}/{col}")
+        errors = 0
+        for k, row in enumerate(table_rows(table)):
+            errors += schemas.check(report, row, "analysis-model", file, definition, f"/{key}[{k}]", limit=5)
+            if errors >= 20:
+                report.error("SCHEMA", f"stopped checking rows of {key} after 20 errors", file=file)
+                break
+
+
+def check_analysis_model(model: Model, report: Report) -> None:
+    structural_numbers: dict[str, int] = {}
+    max_node = max((o.data.get("number") or 0 for o in model.of_type("Node") if not o.analysis_model), default=0)
+    max_elem = max(
+        (o.data.get("number") or 0 for o in model.of_type(*ELEMENT_TYPES) if not o.analysis_model), default=0
+    )
+    for o in model.of_type("Node", *ELEMENT_TYPES):
+        if o.data.get("number") is not None:
+            structural_numbers[o.id] = o.data["number"]
+
+    elements = model.of_type("AnalysisElement")
+    per_source: dict[tuple, int] = {}
+    for e in elements:
+        src = e.data.get("source")
+        if src:
+            per_source[(e.analysis_model, src)] = per_source.get((e.analysis_model, src), 0) + 1
+
+    for e in elements:
+        d = e.data
+        shape = d.get("shape")
+        nodes = d.get("nodes") or []
+        where = dict(file=e.file, path=e.path, uuids=[e.id])
+        if shape not in SHAPES:
+            continue  # reported by the schema
+        count, kind = SHAPES[shape]
+        if len(nodes) != count:
+            report.error("SHAPE_NODE_COUNT", f"{shape} needs {count} nodes, has {len(nodes)} [AM3]", **where)
+        if len(set(nodes)) != len(nodes):
+            report.error("SHAPE_REPEATED_NODE", f"{shape} uses the same analysis node twice", **where)
+        if shape == "spring2" and (("property" in d) == ("dofs" in d)):
+            report.error("SPRING2_PROPERTY_DOFS", "a spring2 has exactly one of 'property' and 'dofs' [AM2]", **where)
+        if shape != "spring2" and "dofs" in d:
+            report.error("ANALYSIS_KEY_SHAPE", f"'dofs' is only for spring2, not {shape}", **where)
+        if "factor" in d and shape not in ("spring2", "ground_spring1"):
+            report.error("ANALYSIS_KEY_SHAPE", f"'factor' is only for spring2 and ground_spring1, not {shape}", **where)
+        for key in ("positions", "releases_i", "releases_j"):
+            if key in d and shape != "beam2":
+                report.error("ANALYSIS_KEY_SHAPE", f"'{key}' is only for beam2, not {shape}", **where)
+        if "thickness" in d:
+            if kind != "shell":
+                report.error("ANALYSIS_KEY_SHAPE", f"'thickness' is only for shell shapes, not {shape}", **where)
+            elif len(d["thickness"]) != len(nodes):
+                report.error(
+                    "ANALYSIS_THICKNESS_LENGTH",
+                    f"'thickness' has {len(d['thickness'])} values for {len(nodes)} nodes [AM9]",
+                    **where,
+                )
+        if kind != "beam" and kind != "spring" and "property" not in d:
+            report.error("ANALYSIS_PROPERTY_MISSING", f"{shape} needs a 'property' [AM2]", **where)
+        if kind in KIND_LOCAL_AXES:
+            if "x_axis" not in d or "y_axis" not in d:
+                report.error("AXES_MISSING", f"{shape} needs 'x_axis' and 'y_axis' [AM4]", **where)
+            else:
+                _check_axes(report, d["x_axis"], d["y_axis"], where)
+        _check_element_number(model, report, e, per_source, max_elem, where)
+
+    for n in model.of_type("AnalysisNode"):
+        src = n.data.get("source")
+        number = n.data.get("number")
+        where = dict(file=n.file, path=n.path, uuids=[n.id])
+        if number is None:
+            continue
+        if src in structural_numbers and number != structural_numbers[src]:
+            report.add(
+                WARNING if model.fragments else ERROR,
+                "ANALYSIS_NUMBER",
+                f"analysis node {number} comes from Node {structural_numbers[src]} and MUST take over its number [O16]",
+                **where,
+            )
+        if not src and max_node and number <= max_node and not model.fragments:
+            report.error(
+                "ANALYSIS_NUMBER",
+                f"analysis node {number} was created by meshing and needs a number above {max_node} [O16]",
+                **where,
+            )
+
+    for c in model.of_type("AnalysisCoupling"):
+        weights = [sn.get("weight", 0) for sn in c.data.get("source_nodes") or []]
+        where = dict(file=c.file, path=c.path, uuids=[c.id])
+        if len(weights) == 1 and abs(weights[0] - 1) > 1e-9:
+            report.error("COUPLING_WEIGHTS", "one source node has weight 1 [AM10]", **where)
+        elif len(weights) == 2 and abs(sum(weights) - 1) > 1e-9:
+            report.error("COUPLING_WEIGHTS", f"the two weights add up to {sum(weights)}, not 1 [AM10]", **where)
+        elif len(weights) > 2:
+            report.error("COUPLING_WEIGHTS", "a coupling has one or two source nodes [AM10]", **where)
+        if "x_axis" in c.data and "y_axis" in c.data:
+            _check_axes(report, c.data["x_axis"], c.data["y_axis"], where)
+
+
+def _one_to_one_source(src: Obj) -> bool:
+    """Whether a Structural Model element gives a single analysis element when it is not split."""
+    if src.type in ("Beam", "Spring"):
+        return True
+    if src.type == "GroundSpring":
+        return "node" in src.data  # a Ground Spring on a line or face gives one per node [N10]
+    return False  # Shells and Solids are meshed; Constraints become couplings
+
+
+def _check_element_number(model, report, e, per_source, max_elem, where):
+    """Numbers of analysis elements [O16]. In fragments, the highest element number of the
+    Structural Model is not known, so only the one-to-one rule is checked, as a warning."""
+    src = model.objects.get(e.data.get("source") or "")
+    number = e.data.get("number")
+    if src is None or number is None or src.analysis_model or src.data.get("number") is None:
+        return
+    count = per_source.get((e.analysis_model, src.id), 0)
+    if count == 1 and _one_to_one_source(src):
+        if number != src.data["number"]:
+            report.add(
+                WARNING if model.fragments else ERROR,
+                "ANALYSIS_NUMBER",
+                f"analysis element {number} corresponds one-to-one to {src.type} {src.data['number']} "
+                f"and MUST take over its number [O16]",
+                **where,
+            )
+    elif number <= max_elem and not model.fragments:
+        report.error(
+            "ANALYSIS_NUMBER",
+            f"analysis element {number} is one of the elements generated from {src.type} "
+            f"{src.data['number']} and needs a number above {max_elem} [O16]",
+            **where,
+        )
+
+
+def _check_axes(report, x, y, where, tol=1e-6):
+    try:
+        x = np.asarray(x, dtype=float)
+        y = np.asarray(y, dtype=float)
+    except (TypeError, ValueError):
+        return
+    if x.shape != (3,) or y.shape != (3,):
+        return
+    if abs(np.linalg.norm(x) - 1) > tol or abs(np.linalg.norm(y) - 1) > tol:
+        report.error("AXES_NOT_UNIT", "x_axis and y_axis MUST be unit vectors within 1e-6 [AM4]", **where)
+    if abs(float(x @ y)) > tol:
+        report.error("AXES_NOT_PERPENDICULAR", "x_axis and y_axis MUST be perpendicular within 1e-6 [AM4]", **where)

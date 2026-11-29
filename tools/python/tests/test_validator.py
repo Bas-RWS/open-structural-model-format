@@ -1,0 +1,259 @@
+"""Tests of the reference validator. Run with: python -m pytest (from tools/python)."""
+
+from __future__ import annotations
+
+import json
+import zipfile
+
+import pytest
+
+from osmf_validator import Validator
+from osmf_validator.cli import main
+from tests import minimal as mm
+from tests.examples import validate_examples
+
+
+@pytest.fixture(scope="module")
+def validator():
+    return Validator()
+
+
+def run(validator, tmp_path, data=None, **kw):
+    smf = mm.build_package(tmp_path, data, **kw)
+    return validator.validate_paths([smf])
+
+
+def errors(report):
+    return {f.code for f in report.findings if f.severity == "error"}
+
+
+def warnings(report):
+    return {f.code for f in report.findings if f.severity == "warning"}
+
+
+def edited(fn):
+    data = mm.contents()
+    fn(data)
+    return data
+
+
+# ---------------------------------------------------------------------------
+# Valid input
+
+
+def test_examples_have_no_errors():
+    report = validate_examples()
+    assert not report.has_errors, report.to_text()
+
+
+def test_minimal_package_is_clean(validator, tmp_path):
+    report = run(validator, tmp_path)
+    assert report.findings == [], report.to_text()
+
+
+def test_unpacked_folder(validator, tmp_path):
+    smf = mm.build_package(tmp_path / "zip")
+    folder = tmp_path / "zip" / "unpacked"
+    with zipfile.ZipFile(smf) as zf:
+        zf.extractall(folder)
+    (tmp_path / "zip" / "minimal.smr").rename(tmp_path / "zip" / "unpacked" / "minimal.smr")
+    report = validator.validate_paths([folder])
+    # The .smr now sits inside the folder, where the manifest does not list it.
+    assert not report.has_errors, report.to_text()
+
+
+def test_cli_exit_codes(tmp_path, capsys):
+    smf = mm.build_package(tmp_path)
+    assert main([str(smf), "--format", "json"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["summary"]["error"] == 0
+
+
+# ---------------------------------------------------------------------------
+# Package and manifest
+
+
+def test_stored_zip_method_warns(validator, tmp_path):
+    report = run(validator, tmp_path, zip_method=zipfile.ZIP_STORED)
+    assert "ZIP_METHOD" in warnings(report)
+
+
+def test_checksum_mismatch_warns(validator, tmp_path):
+    def edit(m):
+        m["files"][0]["sha256"] = "0" * 64
+
+    assert "CHECKSUM_MISMATCH" in warnings(run(validator, tmp_path, manifest_edit=edit))
+
+
+def test_higher_major_version_is_refused(validator, tmp_path):
+    def edit(m):
+        m["format_version"] = "1.0.0"
+
+    assert "VERSION_UNSUPPORTED" in errors(run(validator, tmp_path, manifest_edit=edit))
+
+
+def test_listed_file_missing(validator, tmp_path):
+    def edit(m):
+        m["files"].append({"path": "geometry/geometry.json", "domain": "geometry", "sha256": "0" * 64})
+
+    assert "FILE_MISSING" in errors(run(validator, tmp_path, manifest_edit=edit))
+
+
+def test_missing_external_file_warns(validator, tmp_path):
+    def edit(m):
+        m["external"][0]["path"] = "elsewhere.smr"
+
+    assert "EXTERNAL_MISSING" in warnings(run(validator, tmp_path, manifest_edit=edit))
+
+
+def test_case_in_two_files(validator, tmp_path):
+    def edit(m):
+        m["external"].append(dict(m["external"][0], path="copy.smr"))
+
+    assert "CASE_IN_TWO_FILES" in errors(run(validator, tmp_path, manifest_edit=edit))
+
+
+def test_plain_combination_listed_warns(validator, tmp_path):
+    def edit(m):
+        m["external"][0]["cases"].append(mm.COMB)
+
+    report = run(validator, tmp_path, manifest_edit=edit)
+    assert "PLAIN_COMBINATION_STORED" in warnings(report)
+
+
+def test_undeclared_extension_warns(validator, tmp_path):
+    data = edited(lambda d: d["structural/model.json"]["nodes"][0].update(extensions={"vendor_x": {"a": 1}}))
+    assert "EXTENSION_UNDECLARED" in warnings(run(validator, tmp_path, data))
+
+
+# ---------------------------------------------------------------------------
+# Schema and model
+
+
+def test_schema_error(validator, tmp_path):
+    data = edited(lambda d: d["structural/model.json"]["nodes"][0].update(position=[0, 0]))
+    assert "SCHEMA" in errors(run(validator, tmp_path, data))
+
+
+def test_duplicate_uuid(validator, tmp_path):
+    data = edited(lambda d: d["structural/model.json"]["loadcases"][0].update(id=mm.N1))
+    assert "DUPLICATE_UUID" in errors(run(validator, tmp_path, data))
+
+
+def test_unresolved_reference(validator, tmp_path):
+    data = edited(lambda d: d["structural/model.json"]["beams"][0].update(node_j="10000000-0000-4000-8000-0000000000ff"))
+    assert "REF_UNRESOLVED" in errors(run(validator, tmp_path, data))
+
+
+def test_reference_of_wrong_type(validator, tmp_path):
+    data = edited(lambda d: d["structural/model.json"]["beams"][0].update(beam_property=mm.MAT))
+    assert "REF_WRONG_TYPE" in errors(run(validator, tmp_path, data))
+
+
+def test_analysis_load_refers_to_analysis_node(validator, tmp_path):
+    data = edited(lambda d: d[f"analysis/{mm.AM}.json"]["loads"][0].update(node=mm.N1))
+    assert "REF_WRONG_TYPE" in errors(run(validator, tmp_path, data))
+
+
+def test_duplicate_number_in_element_sequence(validator, tmp_path):
+    def edit(d):
+        d["structural/model.json"]["shells"] = []
+        d["structural/model.json"]["beams"].append(
+            dict(d["structural/model.json"]["beams"][0], id="30000000-0000-4000-8000-000000000002")
+        )
+
+    assert "NUMBER_DUPLICATE" in errors(run(validator, tmp_path, edited(edit)))
+
+
+def test_list_cycle(validator, tmp_path):
+    a, b = "80000000-0000-4000-8000-000000000001", "80000000-0000-4000-8000-000000000002"
+
+    def edit(d):
+        d["structural/model.json"]["lists"] = [
+            {"id": a, "type": "List", "number": 1, "terms": [{"mode": "include", "kind": "list", "ref": b}]},
+            {"id": b, "type": "List", "number": 2, "terms": [{"mode": "include", "kind": "list", "ref": a}]},
+        ]
+
+    assert "LIST_CYCLE" in errors(run(validator, tmp_path, edited(edit)))
+
+
+def test_table_column_length(validator, tmp_path):
+    data = edited(lambda d: d[f"analysis/{mm.AM}.json"]["analysis_nodes"]["number"].pop())
+    assert "TABLE_COLUMN_LENGTH" in errors(run(validator, tmp_path, data))
+
+
+def test_shape_node_count(validator, tmp_path):
+    data = edited(lambda d: d[f"analysis/{mm.AM}.json"]["analysis_elements"]["nodes"][0].append(mm.AN2))
+    assert "SHAPE_NODE_COUNT" in errors(run(validator, tmp_path, data))
+
+
+def test_axes_not_perpendicular(validator, tmp_path):
+    data = edited(lambda d: d[f"analysis/{mm.AM}.json"]["analysis_elements"].update(y_axis=[[0.6, 0.8, 0]] * 2))
+    assert "AXES_NOT_PERPENDICULAR" in errors(run(validator, tmp_path, data))
+
+
+def test_analysis_node_number_from_node(validator, tmp_path):
+    data = edited(lambda d: d[f"analysis/{mm.AM}.json"]["analysis_nodes"].update(number=[1, 7, 3]))
+    assert "ANALYSIS_NUMBER" in errors(run(validator, tmp_path, data))
+
+
+def test_split_beam_numbers_above_structural(validator, tmp_path):
+    data = edited(lambda d: d[f"analysis/{mm.AM}.json"]["analysis_elements"].update(number=[1, 2]))
+    assert "ANALYSIS_NUMBER" in errors(run(validator, tmp_path, data))
+
+
+# ---------------------------------------------------------------------------
+# Specification rules
+
+
+def test_orthotropic_not_positive_definite(validator, tmp_path):
+    def edit(d):
+        d["structural/model.json"]["materials"][0]["properties"] = {
+            "density": 450,
+            "orthotropic": {
+                "e_1": 1.1e10, "e_2": 3.7e8, "e_3": 1.1e10,
+                "nu_12": 0.4, "nu_13": 0.4, "nu_23": 0.9,
+                "g_12": 6.9e8, "g_13": 6.9e8, "g_23": 5e7,
+            },
+        }
+
+    assert "ORTHOTROPIC_NOT_POSITIVE_DEFINITE" in errors(run(validator, tmp_path, edited(edit)))
+
+
+def test_plate_stiffness_not_positive_definite(validator, tmp_path):
+    def edit(d):
+        d["structural/model.json"]["shell_properties"] = [
+            {"id": "20000000-0000-4000-8000-000000000009", "type": "ShellProperty", "number": 1,
+             "element_type": "plate", "material": mm.MAT, "thickness": 0.2,
+             "stiffness": {"membrane": [[1e9, 2e9, 0], [2e9, 1e9, 0], [0, 0, 1e8]],
+                           "bending": [[1e6, 0, 0], [0, 1e6, 0], [0, 0, 1e5]]}}
+        ]
+
+    assert "PLATE_STIFFNESS_NOT_POSITIVE_DEFINITE" in errors(run(validator, tmp_path, edited(edit)))
+
+
+# ---------------------------------------------------------------------------
+# Results (.smr)
+
+
+def test_smr_components(validator, tmp_path):
+    report = run(validator, tmp_path, smr_options={"components": "n vy vz mt my"})
+    assert "SMR_COMPONENTS" in errors(report)
+
+
+def test_smr_beam_section_positions_match_beam_force(validator, tmp_path):
+    report = run(validator, tmp_path, smr_options={"section_positions": [0, 0.25, 0.75]})
+    assert "SMR_BEAM_POSITIONS" in errors(report)
+
+
+def test_smr_filters(validator, tmp_path):
+    report = run(validator, tmp_path, smr_options={"compression": None})
+    assert {"SMR_FILTERS", "SMR_NOT_CHUNKED"} <= warnings(report)
+
+
+def test_smr_case_not_in_manifest(validator, tmp_path):
+    def edit(m):
+        m["external"][0]["cases"] = []
+
+    report = run(validator, tmp_path, manifest_edit=edit)
+    assert "SMR_CASE_UNLISTED" in warnings(report)

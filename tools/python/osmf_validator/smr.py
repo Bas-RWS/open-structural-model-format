@@ -1,0 +1,399 @@
+"""Checks of an .smr result file (HDF5), see specification/results.md.
+
+Where results.md does not fix a name or a layout, this module makes an
+assumption and says so in the docstring of the check (marked ASSUMPTION).
+"""
+
+from __future__ import annotations
+
+import json
+
+import numpy as np
+
+from .findings import Report
+from .model import UUID_RE, Model
+from .rules import is_plain_combination
+
+try:  # h5py is optional: without it .smr files are skipped with a warning
+    import h5py
+except ImportError:  # pragma: no cover
+    h5py = None
+
+# results.md section 4
+QUANTITIES = {
+    "node_displacement": ("ux uy uz rx ry rz", "node"),
+    "node_reaction": ("fx fy fz mx my mz", "node"),
+    "beam_force": ("n vy vz mt my mz", "beam_position"),
+    "beam_section": ("sx ex epl", "beam_position"),
+    "spring_force": ("fx fy fz mx my mz", "element"),
+    "spring_deformation": ("dx dy dz rx ry rz", "element"),
+    "shell_force": ("nx ny nxy mx my mxy qx qy", "element"),
+    "shell_stress": ("sx sy txy s1 s2 von_mises", "element"),
+    "solid_stress": ("sx sy sz txy tyz tzx s1 s2 s3 von_mises tmax", "element"),
+    "solid_strain": ("ex ey ez gxy gyz gzx", "element"),
+}
+COORDINATE_SYSTEMS = {"global", "element_local", "node_local"}
+LOCATION_TYPES = {"node", "element_node", "element_centroid", "beam_position", "evaluation_point"}
+
+# ASSUMPTION: results.md G4 lists the root attributes by meaning only. These
+# names follow the manifest.
+ROOT_ATTRIBUTES = ("format_version", "project", "file", "generator", "created")
+
+
+def _text(v) -> str:
+    if isinstance(v, bytes):
+        return v.decode("utf-8")
+    if isinstance(v, np.ndarray) and v.shape == ():
+        return _text(v[()])
+    return str(v)
+
+
+def _texts(v) -> list[str]:
+    if isinstance(v, (str, bytes)):
+        return _text(v).split()
+    return [_text(x) for x in np.asarray(v).ravel()]
+
+
+def check_smr(
+    path,
+    report: Report,
+    name: str,
+    model: Model | None = None,
+    manifest_cases: list[str] | None = None,
+    supported_major: int = 0,
+) -> None:
+    if h5py is None:
+        report.warning("SMR_SKIPPED", "h5py is not installed; .smr checks skipped", file=name)
+        return
+    try:
+        f = h5py.File(path, "r")
+    except OSError as exc:
+        report.error("SMR_UNREADABLE", f"not a readable HDF5 file: {exc}", file=name)
+        return
+    with f:
+        _check_root(f, report, name, model, supported_major)
+        entities = _check_entities(f, report, name, model)
+        stored = set()
+        for case_id, grp in (f.get("cases") or {}).items():
+            stored.add(case_id)
+            _check_case(case_id, grp, report, name, model, entities)
+        for env_id, grp in (f.get("envelopes") or {}).items():
+            stored.add(env_id)
+            _check_envelope(env_id, grp, report, name, model, entities)
+        if manifest_cases is not None:
+            for cid in sorted(set(manifest_cases) - stored):
+                report.error(
+                    "SMR_CASE_MISSING",
+                    f"the manifest lists {cid} in this file, but the file has no group for it [G12]",
+                    file=name,
+                    uuids=[cid],
+                )
+            for cid in sorted(stored - set(manifest_cases)):
+                report.warning(
+                    "SMR_CASE_UNLISTED",
+                    f"the file holds {cid}, which the manifest does not list for it [G12]",
+                    file=name,
+                    uuids=[cid],
+                )
+
+
+def _check_root(f, report, name, model, supported_major):
+    missing = [a for a in ROOT_ATTRIBUTES if a not in f.attrs]
+    if missing:
+        report.warning(
+            "SMR_ROOT_ATTRIBUTES",
+            f"root attribute(s) missing: {', '.join(missing)} [G4]",
+            file=name,
+            path="/",
+        )
+    if "format_version" in f.attrs:
+        version = _text(f.attrs["format_version"])
+        try:
+            major = int(version.split(".")[0])
+        except ValueError:
+            report.error("SMR_VERSION", f"format_version '{version}' is not SemVer [G8]", file=name)
+        else:
+            if major > supported_major:
+                report.error(
+                    "VERSION_UNSUPPORTED",
+                    f"format_version {version} has a higher major version than {supported_major} [G8]",
+                    file=name,
+                )
+    if model is not None and "project" in f.attrs:
+        project = _text(f.attrs["project"])
+        projects = model.of_type("Project")
+        if projects and projects[0].id != project:
+            report.error(
+                "SMR_PROJECT",
+                f"root attribute project {project} is not the project {projects[0].id}",
+                file=name,
+                uuids=[project],
+            )
+
+
+def _check_entities(f, report, name, model) -> dict[str, list[str]]:
+    """ASSUMPTION: entities/<UUID> is a dataset of 36-character text, or a group holding one dataset."""
+    out: dict[str, list[str]] = {}
+    grp = f.get("entities")
+    if grp is None:
+        if "cases" in f or "envelopes" in f:
+            report.error("SMR_ENTITIES_MISSING", "the file has no entities/ group [G4]", file=name)
+        return out
+    for am_id, item in grp.items():
+        if isinstance(item, h5py.Group):
+            datasets = [v for v in item.values() if isinstance(v, h5py.Dataset)]
+            if len(datasets) != 1:
+                report.error(
+                    "SMR_ENTITIES_LAYOUT",
+                    "entities/<UUID> holds no single dataset of UUIDs",
+                    file=name,
+                    path=item.name,
+                )
+                continue
+            item = datasets[0]
+        ids = [_text(x) for x in item[()].ravel()]
+        bad = [x for x in ids if not UUID_RE.match(x)]
+        if bad:
+            report.error(
+                "SMR_ENTITIES_UUID",
+                f"{len(bad)} entity entries are not lowercase UUIDs, e.g. '{bad[0]}' [P2]",
+                file=name,
+                path=item.name,
+            )
+        if len(set(ids)) != len(ids):
+            report.error("SMR_ENTITIES_DUPLICATE", "the entity list holds a UUID twice", file=name, path=item.name)
+        if model is not None and not model.fragments:
+            missing = [x for x in ids if x not in model.objects]
+            if am_id not in model.objects:
+                report.error(
+                    "SMR_ENTITIES_MODEL",
+                    f"entities/{am_id} names no Analysis Model of the package",
+                    file=name,
+                    uuids=[am_id],
+                )
+            elif missing:
+                report.error(
+                    "SMR_ENTITY_UNRESOLVED",
+                    f"{len(missing)} entities are not in Analysis Model {am_id}, e.g. {missing[0]} [P2]",
+                    file=name,
+                    path=item.name,
+                    uuids=missing[:5],
+                )
+        out[am_id] = ids
+    return out
+
+
+def _check_dataset_storage(ds, report, name, integer=False):
+    """Chunked, shuffle + gzip, float32/float64 or int32 [P14]."""
+    if ds.chunks is None:
+        report.warning("SMR_NOT_CHUNKED", "dataset is not chunked [P14]", file=name, path=ds.name)
+    if not ds.shuffle or ds.compression != "gzip":
+        report.warning(
+            "SMR_FILTERS",
+            f"dataset does not use shuffle + gzip (shuffle={ds.shuffle}, compression={ds.compression}) [P14]",
+            file=name,
+            path=ds.name,
+        )
+    if integer:
+        if ds.dtype != np.int32:
+            report.error("SMR_DTYPE", f"'governing' is {ds.dtype}, not a 32-bit integer [P14]", file=name, path=ds.name)
+    elif ds.dtype not in (np.float32, np.float64):
+        report.error("SMR_DTYPE", f"values are {ds.dtype}, not float32 or float64 [P14]", file=name, path=ds.name)
+
+
+def _quantity_groups(grp):
+    """Yield (sub_index, quantity name, group) under a Case or Envelope group [R6]."""
+    for key, item in grp.items():
+        if not isinstance(item, h5py.Group):
+            continue
+        if key.isdigit():
+            for qname, qgrp in item.items():
+                if isinstance(qgrp, h5py.Group):
+                    yield key, qname, qgrp
+        else:
+            yield None, key, item
+
+
+def _check_quantity(qname, q, report, name, entities, envelope=False):
+    known = QUANTITIES.get(qname)
+    if known is None:
+        report.warning("SMR_UNKNOWN_QUANTITY", f"unknown quantity '{qname}' is kept", file=name, path=q.name)
+    values = q.get("values")
+    if not isinstance(values, h5py.Dataset):
+        report.error("SMR_VALUES_MISSING", "quantity group has no 'values' dataset [G4]", file=name, path=q.name)
+        return None
+    _check_dataset_storage(values, report, name)
+    for attr in ("components", "coordinate_system", "location_type", "entities"):
+        if attr not in q.attrs:
+            report.error("SMR_ATTRIBUTE_MISSING", f"attribute '{attr}' is missing [P2]", file=name, path=q.name)
+    components = _texts(q.attrs["components"]) if "components" in q.attrs else None
+    if known and components is not None and components != known[0].split():
+        report.error(
+            "SMR_COMPONENTS",
+            f"components are {' '.join(components)}, expected {known[0]} [P9]",
+            file=name,
+            path=q.name,
+        )
+    if "coordinate_system" in q.attrs and _text(q.attrs["coordinate_system"]) not in COORDINATE_SYSTEMS:
+        report.error("SMR_ATTRIBUTE_VALUE", "unknown coordinate_system", file=name, path=q.name)
+    if "location_type" in q.attrs and _text(q.attrs["location_type"]) not in LOCATION_TYPES:
+        report.error("SMR_ATTRIBUTE_VALUE", "unknown location_type", file=name, path=q.name)
+    if "units" in q.attrs and components is not None and len(_texts(q.attrs["units"])) != len(components):
+        report.warning("SMR_UNITS", "attribute 'units' does not have one unit per component", file=name, path=q.name)
+
+    shape = values.shape
+    n_comp = len(components) if components is not None else None
+    comp_axis = -2 if envelope else -1
+    if envelope and (len(shape) < 3 or shape[-1] != 2):
+        report.error("SMR_SHAPE", f"Envelope values {shape} do not end in max/min (2) [R5]", file=name, path=values.name)
+    elif n_comp is not None and len(shape) >= 2 and shape[comp_axis] != n_comp:
+        report.error(
+            "SMR_SHAPE",
+            f"values have {shape[comp_axis]} components on the component axis, attribute lists {n_comp}",
+            file=name,
+            path=values.name,
+        )
+    ent = _text(q.attrs["entities"]) if "entities" in q.attrs else None
+    if ent is not None and ent not in entities:
+        report.error("SMR_ENTITIES_REF", f"attribute entities {ent} has no entity list", file=name, path=q.name)
+    elif ent is not None and shape and shape[0] > len(entities[ent]):
+        report.error(
+            "SMR_SHAPE",
+            f"values have {shape[0]} entity rows, the entity list has {len(entities[ent])}",
+            file=name,
+            path=values.name,
+        )
+    pos = q.get("positions")
+    if isinstance(pos, h5py.Dataset):
+        _check_dataset_storage(pos, report, name)
+        if q.attrs.get("location_type") is not None and _text(q.attrs["location_type"]) == "beam_position" and pos.ndim == 1:
+            p = pos[()]
+            if p.size and (np.nanmin(p) < 0 or np.nanmax(p) > 1):
+                report.error("SMR_POSITIONS", "Beam positions are outside 0 to 1 [P3]", file=name, path=pos.name)
+    data = values[()] if values.size <= 5_000_000 else None
+    if data is not None and data.dtype.kind == "f" and np.isinf(data).any():
+        report.error("SMR_INFINITE", "values hold infinity [conventions.md 5]", file=name, path=values.name)
+    if data is not None and data.dtype.kind == "f" and np.isnan(data).any():
+        report.warning("SMR_NAN", "values hold NaN: entities without a value [P11]", file=name, path=values.name)
+    return values
+
+
+def _check_case(case_id, grp, report, name, model, entities):
+    where = dict(file=name, path=grp.name, uuids=[case_id])
+    if not UUID_RE.match(case_id):
+        report.error("SMR_GROUP_NAME", f"cases/{case_id} is not a UUID", **where)
+    # ASSUMPTION: State 0 has no UUID, so a Case in State 0 has no structural_state attribute.
+    for attr in ("label", "task", "analysis_model", "analysis_type"):
+        if attr not in grp.attrs:
+            report.error("SMR_ATTRIBUTE_MISSING", f"Case attribute '{attr}' is missing [G4]", **where)
+    target = model.objects.get(case_id) if model is not None else None
+    if model is not None and not model.fragments:
+        if target is None:
+            report.error("SMR_CASE_UNKNOWN", f"cases/{case_id} is not a Case of the package", **where)
+        elif target.type == "Combination":
+            if is_plain_combination(model, case_id):
+                report.warning(
+                    "SMR_PLAIN_COMBINATION",
+                    "results of a plain Combination MUST NOT be stored; they are ignored [P15]",
+                    **where,
+                )
+        elif target.type != "AnalysisCase":
+            report.error("SMR_CASE_UNKNOWN", f"cases/{case_id} is a {target.type}, not a Case", **where)
+    if target is not None and target.type == "AnalysisCase":
+        snap = target.data.get("snapshot") or {}
+        for attr in ("task", "analysis_model", "structural_state"):
+            if attr in grp.attrs and attr in snap and _text(grp.attrs[attr]) != snap[attr]:
+                report.error(
+                    "SMR_SNAPSHOT",
+                    f"Case attribute {attr} = {_text(grp.attrs[attr])} differs from the snapshot {snap[attr]} [R19]",
+                    **where,
+                )
+    by_sub: dict = {}
+    for sub, qname, q in _quantity_groups(grp):
+        values = _check_quantity(qname, q, report, name, entities)
+        by_sub.setdefault(sub, {})[qname] = (q, values)
+    for sub, quantities in by_sub.items():
+        _check_same_positions(quantities, report, name)
+
+
+def _check_same_positions(quantities, report, name):
+    """beam_section and beam_force have the same Beam positions in a Case [P17].
+
+    ASSUMPTION: axis 1 of both 'values' datasets is the Beam position, and a
+    1-D 'positions' dataset holds the Beam positions.
+    """
+    if "beam_section" not in quantities or "beam_force" not in quantities:
+        return
+    (qs, vs), (qf, vf) = quantities["beam_section"], quantities["beam_force"]
+    if vs is None or vf is None:
+        return
+    if len(vs.shape) < 2 or len(vf.shape) < 2 or vs.shape[1] != vf.shape[1]:
+        report.error(
+            "SMR_BEAM_POSITIONS",
+            f"beam_section {vs.shape} and beam_force {vf.shape} do not have the same number of Beam positions [P17]",
+            file=name,
+            path=qs.name,
+        )
+        return
+    ps, pf = qs.get("positions"), qf.get("positions")
+    if isinstance(ps, h5py.Dataset) and isinstance(pf, h5py.Dataset) and ps.ndim == 1 and pf.ndim == 1:
+        if ps.shape != pf.shape or not np.allclose(ps[()], pf[()], rtol=0, atol=1e-9):
+            report.error(
+                "SMR_BEAM_POSITIONS",
+                "beam_section and beam_force have different Beam positions [P17]",
+                file=name,
+                path=qs.name,
+            )
+
+
+def _check_envelope(env_id, grp, report, name, model, entities):
+    where = dict(file=name, path=grp.name, uuids=[env_id])
+    if model is not None and not model.fragments:
+        target = model.objects.get(env_id)
+        if target is None or target.type not in ("Envelope", "Combination", "ScaledModes"):
+            report.error(
+                "SMR_ENVELOPE_UNKNOWN",
+                f"envelopes/{env_id} is not an Envelope, Combination or Scaled Modes of the package [G4]",
+                **where,
+            )
+        elif target.type == "Combination" and is_plain_combination(model, env_id):
+            report.warning(
+                "SMR_PLAIN_COMBINATION",
+                "a plain Combination is a sum and MUST NOT be stored [P15]",
+                **where,
+            )
+    conf = grp.get("configurations")
+    rows = None
+    if not isinstance(conf, h5py.Dataset):
+        report.error("SMR_CONFIGURATIONS", "envelope has no 'configurations' dataset [P10]", **where)
+    elif conf.ndim != 1:
+        report.error("SMR_CONFIGURATIONS", "'configurations' is not one-dimensional [P13]", **where)
+    else:
+        rows = conf.shape[0]
+        for i, text in enumerate(conf[()]):
+            try:
+                row = json.loads(_text(text))
+            except ValueError:
+                report.error("SMR_CONFIGURATIONS", f"configurations row {i} is not JSON text [P13]", **where)
+                break
+            if not isinstance(row, dict) or not ({"case", "terms", "sub_index"} & set(row)):
+                report.error("SMR_CONFIGURATIONS", f"configurations row {i} has an unknown form [P10]", **where)
+                break
+    for sub, qname, q in _quantity_groups(grp):
+        values = _check_quantity(qname, q, report, name, entities, envelope=True)
+        gov = q.get("governing")
+        if not isinstance(gov, h5py.Dataset):
+            report.error("SMR_GOVERNING", "envelope quantity has no 'governing' dataset [R5]", file=name, path=q.name)
+            continue
+        _check_dataset_storage(gov, report, name, integer=True)
+        if values is not None and gov.shape != values.shape:
+            report.error("SMR_GOVERNING", f"'governing' {gov.shape} differs from 'values' {values.shape}", file=name, path=gov.name)
+        elif rows is not None and gov.size and gov.size <= 5_000_000:
+            g = gov[()]
+            if g.min() < 0 or g.max() >= rows:
+                report.error(
+                    "SMR_GOVERNING",
+                    f"'governing' points outside the {rows} configurations rows",
+                    file=name,
+                    path=gov.name,
+                )

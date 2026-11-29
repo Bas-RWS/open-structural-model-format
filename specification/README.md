@@ -1,6 +1,6 @@
 # OSMF Specification
 
-Normative specification documents. Status labels and decision IDs refer to [`decisions.md`](decisions.md).
+Normative specification documents for format version 0.9.0 (see [`../CHANGELOG.md`](../CHANGELOG.md)). Status labels and decision IDs refer to [`decisions.md`](decisions.md).
 
 | Document | Content | Status |
 |---|---|---|
