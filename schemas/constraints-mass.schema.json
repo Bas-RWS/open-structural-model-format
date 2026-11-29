@@ -277,7 +277,7 @@
         "reverse_target": {
           "type": "boolean",
           "default": false,
-          "description": "Only for line_to_line: t on the source maps to 1 - t on the target. (Proposed)"
+          "description": "Only for line_to_line: t on the source maps to 1 - t on the target [C13]."
         }
       },
       "required": [

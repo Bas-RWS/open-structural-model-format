@@ -177,7 +177,7 @@ an earlier one, the entry states what it replaces.
 | C10 | Each Constraint has exactly one source and one target. A Point is `{node}`; a Line is `{beam}` or `{shell, edge}`. | Agreed |
 | C11 | `dofs` is an object with one key per DOF (`x`, `y`, `z`, `xx`, `yy`, `zz`) and the value `coupled` or `free`. A missing key means free; at least one DOF must be coupled. *Refined by C12: a DOF may also have a DOF Behaviour.* | Agreed |
 | C12 | With `coupling` `equal`, a Constraint DOF may have a DOF Behaviour: a spring between source and target, per m of target Line for a Line target. Not with `rigid`, and not with `node_matching` `none`. The Analysis Model generates one `spring2` per node pair with `dofs`, `factor` and `source`. The axes of a Shell edge are x along the edge, z the Shell z, y = z × x. A line hinge between plates is two Shell edges with a Line-to-Line Constraint. | Agreed |
-| C13 | A Line-to-Line Constraint has optional `reverse_target` (default false): source t maps to target 1 − t, for neighbouring Shells whose edges run in opposite directions. | Proposed |
+| C13 | A Line-to-Line Constraint has optional `reverse_target` (default false): source t maps to target 1 − t, for neighbouring Shells whose edges run in opposite directions. | Agreed |
 
 ## 11. Loads and Loadcases
 
