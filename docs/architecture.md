@@ -28,23 +28,14 @@ All values are stored in fixed SI units per quantity. An optional preferred-unit
 
 ## 3. Geometry Model
 
-Describes geometry, which may be physical, conceptual, design-based or parametric.
+Records geometry imported from other applications, such as IFC files or Tekla models. OSMF defines no geometry modelling of its own; the geometry stays in the source file.
 
-Potential entities include:
+Entities:
 
-- Points, lines, curves and arcs
-- Polylines
-- Surfaces
-- Solids
-- Profiles and cross-sections
-- Transformations
-- Extrusions, sweeps, lofts and revolves
-- Boolean operations
-- Visualization representations
+- Geometry Imports: the source file, its format and checksum
+- Geometry Objects: one per source object, with its source identifier, class and checksum
 
-Geometry may exist without a Structural Model or Analysis Model.
-
-Visualization tessellation should be distinguishable from original geometry.
+Structural Model elements refer to the Geometry Objects they were derived from. A new import is compared with the previous one on the source identifiers.
 
 ## 4. Structural Model
 

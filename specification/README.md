@@ -11,6 +11,7 @@ Normative specification documents. Status labels and decision IDs refer to [`dec
 | [analysis-model.md](analysis-model.md) | Analysis Model: mesh, couplings, mass, mapped Loads, generation | Draft |
 | [beams.md](beams.md) | Common element properties, Beams, Beam Properties | Draft |
 | [free-loads.md](free-loads.md) | Free Loads and Grid Planes | Draft |
+| [geometry.md](geometry.md) | Geometry Model: imported source files and Geometry Objects | Draft |
 | [loads.md](loads.md) | Loadcases and Loads on Nodes, Beams, Shells and Solids | Draft |
 | [materials-sections.md](materials-sections.md) | Materials, Sections and library provenance | Draft |
 | [shells-solids.md](shells-solids.md) | Shells, Shell Properties, Solids and Solid Properties | Draft |
