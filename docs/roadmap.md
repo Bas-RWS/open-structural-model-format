@@ -36,7 +36,7 @@ Phases reflect specification priority, not data flow. The data flow is Geometry 
 - Mass
 - Groups and Lists
 - Loadcases and Loads
-- Free Loads and Grid Planes
+- Free Loads and Load Planes
 - Structural States
 - Mesh instructions and geometry references
 

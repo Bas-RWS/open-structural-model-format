@@ -1,8 +1,8 @@
 {
-  "grid_planes": [
+  "load_planes": [
     {
       "id": "2e3f4a5b-6c7d-4e8f-9a0b-c1d2e3f4a501",
-      "type": "GridPlane",
+      "type": "LoadPlane",
       "number": 1,
       "name": "Deck surface",
       "points": [
@@ -36,7 +36,7 @@
       "number": 1,
       "name": "Wheel load",
       "loadcase": "0c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d403",
-      "grid_plane": "2e3f4a5b-6c7d-4e8f-9a0b-c1d2e3f4a501",
+      "load_plane": "2e3f4a5b-6c7d-4e8f-9a0b-c1d2e3f4a501",
       "position": [
         12.0,
         3.5,
@@ -52,7 +52,7 @@
       "number": 1,
       "name": "Parapet along curved edge",
       "loadcase": "0c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d403",
-      "grid_plane": "2e3f4a5b-6c7d-4e8f-9a0b-c1d2e3f4a501",
+      "load_plane": "2e3f4a5b-6c7d-4e8f-9a0b-c1d2e3f4a501",
       "points": [
         {
           "point": [
@@ -92,7 +92,7 @@
       "number": 1,
       "name": "Lane 1",
       "loadcase": "0c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d403",
-      "grid_plane": "2e3f4a5b-6c7d-4e8f-9a0b-c1d2e3f4a501",
+      "load_plane": "2e3f4a5b-6c7d-4e8f-9a0b-c1d2e3f4a501",
       "polygon": [
         [
           0,
@@ -126,7 +126,7 @@
       "number": 2,
       "name": "Ponding water",
       "loadcase": "0c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d403",
-      "grid_plane": "2e3f4a5b-6c7d-4e8f-9a0b-c1d2e3f4a501",
+      "load_plane": "2e3f4a5b-6c7d-4e8f-9a0b-c1d2e3f4a501",
       "polygon": [
         [
           0,
@@ -189,7 +189,7 @@
       "number": 1,
       "name": "Sun on south side",
       "loadcase": "0c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d404",
-      "grid_plane": "2e3f4a5b-6c7d-4e8f-9a0b-c1d2e3f4a501",
+      "load_plane": "2e3f4a5b-6c7d-4e8f-9a0b-c1d2e3f4a501",
       "field": [
         {
           "point": [

@@ -4,7 +4,7 @@
 
 Machine-readable schema: [`schemas/loads.schema.json`](../schemas/loads.schema.json).
 
-This document defines the Loadcase and the Loads that act directly on Nodes, Beams, Shells and Solids. Free Loads and the Grid Plane have their own document.
+This document defines the Loadcase and the Loads that act directly on Nodes, Beams, Shells and Solids. Free Loads and the Load Plane have their own document.
 
 ## 1. Loadcase
 

@@ -42,7 +42,7 @@ All values MUST be stored in the fixed SI units listed below [U1–U3]. Files co
 | Translational stiffness | N/m |
 | Rotation (result, DOF) | rad |
 | Rotational stiffness | N·m/rad |
-| Input angle (Section rotation, Grid Plane distribution angle) | degree |
+| Input angle (Section rotation, Load Plane distribution angle) | degree |
 
 An optional preferred-units setting in the Project Core MAY record display preferences. It MUST NOT change stored values.
 

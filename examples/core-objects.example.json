@@ -33,7 +33,7 @@
       "type": "List",
       "number": 1,
       "name": "Deck and piers without bearing beam 17, plus node 3",
-      "source_text": "G1 G2 not E17 N3",
+      "source_text": "G1+G2-Elem17+Node3",
       "terms": [
         {
           "mode": "include",
