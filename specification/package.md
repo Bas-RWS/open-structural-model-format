@@ -1,6 +1,6 @@
 # OSMF Package, Manifest and Project Core
 
-**Status:** Draft. Rules restate Agreed decisions from [`decisions.md`](decisions.md). The decision IDs are given in brackets. Items marked *(Proposed)* are not yet agreed.
+**Status:** Draft. All rules restate Agreed decisions from [`decisions.md`](decisions.md). The decision IDs are given in brackets.
 
 Machine-readable schemas: [`schemas/manifest.schema.json`](../schemas/manifest.schema.json) and [`schemas/project.schema.json`](../schemas/project.schema.json).
 
@@ -81,7 +81,7 @@ Rules:
 | `description` | string | no | Free text |
 | `gravity` | array of 3 numbers | no, default `[0, 0, -9.81]` | Gravity vector in m/s² [U4] |
 | `preferred_units` | object | no | Display preferences only; see §3.1 [U3] |
-| `group_names` | object | no | Names of Group labels; see [`core-objects.md`](core-objects.md) §4.2 *(Proposed)* |
+| `group_names` | object | no | Names of Group labels; see [`core-objects.md`](core-objects.md) §4.2 [O20] |
 | `georeference` | Georeference | no | §3.2 [G14] |
 
 ### 3.1 Preferred units

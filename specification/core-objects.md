@@ -80,7 +80,7 @@ A Group is an organizational label on an element. It is not an object, and it do
 
 ### 4.2 Group names
 
-*(Proposed)* Names are stored in an optional map `group_names` in the Project Core, from label to name:
+Names are stored in an optional map `group_names` in the Project Core, from label to name [O20]:
 
 ```json
 "group_names": { "G1": "Pier", "G1_2": "Pier cap" }

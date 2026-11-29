@@ -59,6 +59,7 @@ an earlier one, the entry states what it replaces.
 | O17 | `include_subgroups` on a Group term defaults to `true`. | Agreed |
 | O18 | A Property term may also reference a Material or Section; it selects objects that use it directly or through their Property. | Agreed |
 | O19 | List resolution does not depend on term order: union of includes minus union of excludes, so an exclude always wins. | Agreed |
+| O20 | Group names are stored in an optional map `group_names` in the Project Core, from label to name. A label without a name is allowed; a name of an unused label may be kept. | Agreed |
 
 ## 4. Nodes and supports
 
