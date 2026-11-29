@@ -68,12 +68,13 @@ an earlier one, the entry states what it replaces.
 | N1 | Node: UUID, number, optional name, global X/Y/Z, optional Simple Support. No local orientation. *Refined by O12: a Node has no Group.* | Agreed |
 | N2 | Simple Support: six DOFs (X, Y, Z, XX, YY, ZZ), each Free or Fixed, stored on the Node. | Agreed |
 | N3 | Complex and angled supports use Ground Springs. Simple Support and Ground Spring must not conflict on the same DOF. *Refined by N9: a conflict is a warning, not an error.* | Agreed |
-| N4 | Line and area supports are not dataset entities; postprocessing reconstructs them from nodal reactions and constraints. | Agreed |
+| N4 | Line and area supports are not dataset entities; postprocessing reconstructs them from nodal reactions and constraints. *Replaced by N10.* | Agreed |
 | N5 | Documentation uses only Simple Support, Ground Spring, Spring and Constraint. "Rigid link" is not a separate concept: use a Rigid Point-to-Point Constraint. | Agreed |
 | N6 | Node coordinates are stored as `position: [x, y, z]` in m, global axes. | Agreed |
 | N7 | A Simple Support is an object with keys `x`, `y`, `z`, `xx`, `yy`, `zz` and values `free` or `fixed`; a missing key means free. | Agreed |
 | N8 | Nodes closer than 1e-6 m give a warning and are not merged by the format. | Agreed |
 | N9 | A Simple Support and a Ground Spring on the same DOF give a warning: the Simple Support wins and the Ground Spring is ignored for that DOF. | Agreed |
+| N10 | A Ground Spring is on exactly one of a Node, a line (`{beam}` or `{shell, edge}`) or a face (`{shell}` or `{solid, face}`). The Ground Spring Property has `distribution` `point`, `line` or `area`, which sets the unit of `k` (per point, per m, per m²); a mismatch is an error. Local axes default to the Beam or Shell axes, or `orientation`. The Analysis Model has one `ground_spring1` per node with a `factor` (tributary length or area) and `source`. Line and area supports and bedding are therefore stored. Replaces N4. | Agreed |
 
 ## 5. Elements: common
 
@@ -95,7 +96,7 @@ an earlier one, the entry states what it replaces.
 | B8 | Reference-switch tolerance is 1e-6 in the projection/parallelism test (numeric, not an angle). | Agreed |
 | B9 | Positions along a Beam (loads, taper) are measured from Node I, along the arc length for arcs. | Agreed |
 | B10 | Offsets are (dy, dz) only, independently at I and J; no axial offsets. The offset is a vector from the Node to the actual member end (end = node + offset), in the local axes of the node line I→J. Node geometry is unchanged; section alignments are converted to explicit offsets. *Replaces the earlier (dx, dy, dz).* | Agreed |
-| B11 | Simple releases on the Beam at I/J; complex releases may use a separate Release object; no conflicting definitions per DOF/end; no along-length releases. | Agreed |
+| B11 | Simple releases on the Beam at I/J; complex releases may use a separate Release object; no conflicting definitions per DOF/end; no along-length releases. *Refined by B24: partial and nonlinear releases are a DOF Behaviour in the release, not a separate object.* | Agreed |
 | B12 | Tapered Beam: Sections at I and J; one Section applies over the full length; identical Sections mean prismatic. | Agreed |
 | B13 | Taper requires the same definition method and shape type at both ends, otherwise the model is invalid (reported). Parametric: dimensions vary linearly, properties are derived from the interpolated geometry. User-defined: same topology, coordinates vary linearly. Explicit properties: values vary linearly. Profile library: not taperable (convert to parametric first). Non-linear haunches: split the member. | Agreed |
 | B14 | Sections are reusable objects: explicit properties, parametric, profile library, or user-defined/composite geometry retaining design-check metadata. | Agreed |
@@ -104,10 +105,11 @@ an earlier one, the entry states what it replaces.
 | B17 | Element type values: `beam`, `beam_no_shear`, `bar`, `strut`, `tie`. | Agreed |
 | B18 | Beam Property has a required `section_i` and an optional `section_j`; missing or equal means prismatic. | Agreed |
 | B19 | Offsets are stored as `offset_i` and `offset_j`, each `[dy, dz]` in m, default `[0, 0]`. | Agreed |
-| B20 | Simple releases are stored as `releases_i` and `releases_j`, objects with local DOF keys `x` … `zz` and values `connected` or `released`; a missing key means connected. | Agreed |
+| B20 | Simple releases are stored as `releases_i` and `releases_j`, objects with local DOF keys `x` … `zz` and values `connected` or `released`; a missing key means connected. *Refined by B24.* | Agreed |
 | B21 | Releases on `bar`, `strut` and `tie` are ignored with a warning. | Agreed |
 | B22 | Releasing `x` or `xx` at both ends of a Beam is reported as a mechanism with a warning. | Agreed |
 | B23 | The Beam axis passes through the Section origin; the centroid may differ from it. A replaced Section in a Structural State therefore keeps its position. | Agreed |
+| B24 | A release value per DOF is `connected`, `released` or a DOF Behaviour as for Springs (K4, K10): a spring or nonlinear hinge between Node and member end, deformation member end minus Node in Beam axes. The Analysis Model generates a zero-length `spring2` with `dofs` and `source` to the Beam. Refines B11 and B20. | Agreed |
 
 ## 7. Materials and libraries
 
@@ -121,7 +123,7 @@ an earlier one, the entry states what it replaces.
 | M6 | Library provenance is stored as `provenance` with required `library`, `version` and `item_id`. | Agreed |
 | M7 | The four Material parts are nested objects `general`, `properties`, `strength` and `additional`. | Agreed |
 | M8 | Material categories: `concrete`, `steel`, `reinforcement`, `prestressing_steel`, `cable`, `timber`, `aluminium`, `masonry`, `glass`, `frp`, `other`. | Agreed |
-| M9 | The core Material is isotropic; `shear_modulus` is optional and defaults to E / (2(1 + ν)). Orthotropic and anisotropic materials use an extension. | Agreed |
+| M9 | The core Material is isotropic; `shear_modulus` is optional and defaults to E / (2(1 + ν)). Orthotropic and anisotropic materials use an extension. *Refined by M17: orthotropic materials are in the core.* | Agreed |
 | M10 | `strength` holds characteristic values in Pa under fixed names (`f_y`, `f_u`, `f_p01`, `f_ck`, `f_ctm`, `f_m`) plus optional extra keys; code-specific values go in an extension. | Agreed |
 | M11 | Section properties are about centroidal axes parallel to the Section y and z axes, with `i_yz`; not about principal axes. | Agreed |
 | M12 | A Section without shear areas has no shear deformation; a Beam of element type `beam` with such a Section gives a warning. | Agreed |
@@ -129,6 +131,7 @@ an earlier one, the entry states what it replaces.
 | M14 | Geometry Sections have `parts` (outline, holes, optional material) and optional `bars` (position, area, material). A bar outside every part gives a warning. | Agreed |
 | M15 | Parts and bars of a geometry Section may have `active_from` (a Structural State); they are active in that State and its descendants. The Section describes the final composition. Complements T3. | Agreed |
 | M16 | The holes of a geometry Section part may run in either direction; only the outline is counterclockwise. Readers normalize the direction where they need it. | Agreed |
+| M17 | A Material may be orthotropic: `properties.orthotropic` with `e_1`–`e_3`, `nu_12`, `nu_13`, `nu_23`, `g_12`–`g_23` and optional `alpha_1`–`alpha_3`, in place of the isotropic constants; `density` stays; the compliance must be positive definite. Material axes: Beam local axes; Shell local x rotated by `material_angle` on the Shell; Solid `material_axes` or global. Refines M9 and V4. | Agreed |
 
 ## 8. Mass
 
@@ -144,7 +147,7 @@ an earlier one, the entry states what it replaces.
 
 | # | Decision | Status |
 |---|----------|--------|
-| K1 | Ground Spring connects one Node to ground and references a Ground Spring Property; orientation belongs to the instance. | Agreed |
+| K1 | Ground Spring connects one Node to ground and references a Ground Spring Property; orientation belongs to the instance. *Refined by N10: also a line or a face.* | Agreed |
 | K2 | Spring connects Nodes I/J with finite stiffness and references a Spring Property; local axes follow the Beam rule; orientation belongs to the instance. | Agreed |
 | K3 | (Ground) Spring Properties define six DOFs; no coupled cross terms. | Agreed |
 | K4 | Per-DOF behaviour type: Free; Fixed; Linear (k); Compression-only (k); Tension-only (k); Gap (k, gap + and −); Lockup (k, free travel + and −); Elastic-plastic (k, yield force + and −); Curve. | Agreed |
@@ -172,7 +175,9 @@ an earlier one, the entry states what it replaces.
 | C8 | The Line-to-Point topology is renamed Point-to-Line (`point_to_line`): the source is a Node (master) and the target is a Line. Every node on the target Line couples to the Node; no projection. Local axes come from the target Line. Refines C1 and C4. | Agreed |
 | C9 | Line-to-Line has an optional `node_matching`: `none`, `source_from_target` (default), `target_from_source` or `both`. It controls which nodes the Analysis Model generator adds so that coupled nodes lie opposite each other. The Structural Model is not changed. | Agreed |
 | C10 | Each Constraint has exactly one source and one target. A Point is `{node}`; a Line is `{beam}` or `{shell, edge}`. | Agreed |
-| C11 | `dofs` is an object with one key per DOF (`x`, `y`, `z`, `xx`, `yy`, `zz`) and the value `coupled` or `free`. A missing key means free; at least one DOF must be coupled. | Agreed |
+| C11 | `dofs` is an object with one key per DOF (`x`, `y`, `z`, `xx`, `yy`, `zz`) and the value `coupled` or `free`. A missing key means free; at least one DOF must be coupled. *Refined by C12: a DOF may also have a DOF Behaviour.* | Agreed |
+| C12 | With `coupling` `equal`, a Constraint DOF may have a DOF Behaviour: a spring between source and target, per m of target Line for a Line target. Not with `rigid`, and not with `node_matching` `none`. The Analysis Model generates one `spring2` per node pair with `dofs`, `factor` and `source`. The axes of a Shell edge are x along the edge, z the Shell z, y = z × x. A line hinge between plates is two Shell edges with a Line-to-Line Constraint. | Agreed |
+| C13 | A Line-to-Line Constraint has optional `reverse_target` (default false): source t maps to target 1 − t, for neighbouring Shells whose edges run in opposite directions. | Proposed |
 
 ## 11. Loads and Loadcases
 
@@ -198,6 +203,9 @@ an earlier one, the entry states what it replaces.
 | L18 | A Beam Line Load may contain distributed moments `mx`, `my` and `mz` in N·m/m. | Agreed |
 | L19 | A global Beam Line Load acts on the true length (default) or the projected length, as L8 for face loads. | Agreed |
 | L20 | The `mass_factor` of a Shell or Solid Property applies to the mass only, not to the self-weight. | Agreed |
+| L21 | A Support Displacement Load moves the ground: on a Node with a Simple Support (global, only on fixed DOFs, otherwise error) or on a Ground Spring (its local axes, along its whole line or face). Components `ux` … `rz`. | Agreed |
+| L22 | A Beam Strain Load imposes `ex` (axial strain, + elongation), `ky` and `kz` (curvatures in 1/m) in local axes, uniform over the Beam or a part (L14). | Agreed |
+| L23 | A Beam Initial Force Load gives an initial internal force `n`, `my`, `mz` in local axes with the Beam result signs; it acts as the opposite imposed strain. | Agreed |
 
 ## 12. Free Loads and Grid Plane
 
@@ -245,7 +253,7 @@ an earlier one, the entry states what it replaces.
 | R5 | Envelopes are extrema, not sums; strict compatibility; no silent exclusions; governing location and configuration stored. *Compatibility relaxed by R17.* | Agreed |
 | R6 | Sub-result indexing (e.g. A5_1 for modes); one-result Cases have no suffix. | Agreed |
 | R7 | Base Analysis Types: Linear static; Nonlinear static (geometric y/n, material y/n, load steps, convergence criterion); Modal (number of modes, mass source); Linear buckling (number of modes, reference load); Staged (sequence of Structural States, linear or nonlinear per stage). | Agreed |
-| R8 | Dynamics (time history, response spectrum, harmonic) and creep/shrinkage are planned for later versions. Solver-specific settings only in namespaced extensions. | Agreed |
+| R8 | Dynamics (time history, response spectrum, harmonic) and creep/shrinkage are planned for later versions. Solver-specific settings only in namespaced extensions. *Refined by R26 and R27: response spectrum and creep and shrinkage are now in the core.* | Agreed |
 | R9 | Design Checks are separate from Analysis Tasks. A Design Check object in Calculations references Cases, Combinations or Envelopes, target objects (via a List) and a namespaced code extension (e.g. `eurocode`). All code content lives in extensions. Full model in a later version. | Agreed |
 | R10 | An Analysis Case is its own object with `loads`: an array of `{loadcase, factor}`. The loads are applied together in one calculation. | Agreed |
 | R11 | The Analysis Type and its settings are embedded in the Task as `analysis_type` with a `kind` and the settings of that kind. | Agreed |
@@ -263,6 +271,8 @@ an earlier one, the entry states what it replaces.
 | R23 | Modal `mass_source` is `model` only for now: the Mass of the Analysis Model, explicit and generated (S4). | Agreed |
 | R24 | A Case with sub-results is not a Combination term; mode shapes enter through Scaled Modes (R18). | Agreed |
 | R25 | An Envelope member that is a Case with sub-results includes all sub-results. | Agreed |
+| R26 | Analysis type `response_spectrum`: refers to a modal Case; per global direction a spectrum as points (period, acceleration) with a factor; modal combination `cqc` (with damping), `srss` or `abs`; directional combination `srss` or `rule_100_30`. One Case per Task. Results are unsigned peaks; in a Combination the Case counts as plus or minus. Time history and harmonic stay planned. | Agreed |
+| R27 | Creep and shrinkage: a stage has an optional `time` in days from the start; the staged type has `time_dependent`, which requires a non-decreasing `time` on every stage. Element age follows from the stage that adds it. Creep, shrinkage and relaxation parameters of a Material are in a code extension. | Agreed |
 
 ## 15. Results
 
@@ -321,6 +331,7 @@ an earlier one, the entry states what it replaces.
 | H12 | Every Node and Beam within 1e-6 m in or on a Shell is included in its mesh automatically. | Agreed |
 | H13 | A Loop `{ nodes, edges }` (edges optional, one item per edge with an optional `arc_point`) is the building block for Shell outlines, Shell openings and Solid faces. | Agreed |
 | H14 | Edge numbers of openings continue after the outline, in the order of the openings, so an edge reference stays a single number (C5, L7). | Agreed |
+| H15 | A Shell Property may have `stiffness`: membrane A (3×3, N/m), bending D (3×3, N·m), optional coupling B (3×3, N) and shear (2×2, N/m) in the material axes. It replaces the stiffness from Material and thickness; `material` and `thickness` stay for mass, self-weight and thermal expansion. | Agreed |
 
 ## 18. Solids
 
@@ -329,7 +340,7 @@ an earlier one, the entry states what it replaces.
 | V1 | A Solid in the Structural Model is a closed polyhedron bounded by faces. Each face has the build-up of a Shell outline: Nodes, optional arc edges and an optional surface. | Agreed |
 | V2 | The faces must form a closed volume (every edge in exactly two faces) that does not intersect itself; otherwise `error`. The direction of a face is free. Face k is the k-th face in the list; edges per face follow L7. *Refines L9.* | Agreed |
 | V3 | A shared Solid Property holds `material` and optional `stiffness_factor` and `mass_factor`, default 1. The solid element type is a meshing setting. | Agreed |
-| V4 | A Solid has no local axes; loads and results use the global axes. Orthotropic materials with material axes are a planned additive extension. | Agreed |
+| V4 | A Solid has no local axes; loads and results use the global axes. Orthotropic materials with material axes are a planned additive extension. *Refined by M17: a Solid may have `material_axes`.* | Agreed |
 | V5 | Solid meshing follows the Shell rules: optional `mesh` with `max_size` and `max_angle`; Nodes, Beams and Shells within 1e-6 m in or on the Solid are included automatically. | Agreed |
 | V6 | Faces of a Solid may have openings; their edge numbers continue as for a Shell (H14). | Agreed |
 | V7 | A Solid edge is referenced as face number plus edge number. Both faces that share the edge give a valid reference to the same edge. | Agreed |
@@ -356,3 +367,9 @@ an earlier one, the entry states what it replaces.
 | GM1 | The Geometry Model is limited to imports from other applications (IFC, Tekla, …). OSMF defines no geometry modelling of its own. | Agreed |
 | GM2 | Per import OSMF stores the source file as an external file (path, format, SHA-256) and one Geometry Object per source object with its source identifier, class, name and a checksum. No geometry or tessellation is stored. A new import is matched on the source identifier to find new, removed and changed objects. | Agreed |
 | GM3 | Elements of the Structural Model have an optional `geometry_source`: an array of Geometry Object UUIDs. | Agreed |
+
+## 21. Prestress
+
+| # | Decision | Status |
+|---|----------|--------|
+| PT1 | A Tendon is an element in the core: path (global points, or points in a Beam or Shell with eccentricities), prestressing steel Material, area, jacking force, jacking end (`start`, `end`, `both`), friction μ, wobble k and anchor slip. Short-term losses follow from these. Creep, shrinkage and relaxation losses are in an extension. A Tendon is stressed in the State where it is added. | Agreed |

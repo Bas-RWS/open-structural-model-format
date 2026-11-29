@@ -120,14 +120,57 @@
             },
             "thermal_expansion": {
               "type": "number"
+            },
+            "orthotropic": {
+              "$ref": "#/$defs/Orthotropic"
             }
           },
           "required": [
-            "elastic_modulus",
-            "poisson_ratio",
             "density"
           ],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "required": [
+                "elastic_modulus",
+                "poisson_ratio"
+              ],
+              "not": {
+                "required": [
+                  "orthotropic"
+                ]
+              }
+            },
+            {
+              "required": [
+                "orthotropic"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "elastic_modulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "poisson_ratio"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "shear_modulus"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "thermal_expansion"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
         },
         "strength": {
           "type": "object",
@@ -538,6 +581,66 @@
         "definition"
       ],
       "unevaluatedProperties": false
+    },
+    "Orthotropic": {
+      "description": "Orthotropic constants along material axes 1, 2, 3 [M17].",
+      "type": "object",
+      "properties": {
+        "e_1": {
+          "$ref": "#/$defs/Positive"
+        },
+        "e_2": {
+          "$ref": "#/$defs/Positive"
+        },
+        "e_3": {
+          "$ref": "#/$defs/Positive"
+        },
+        "nu_12": {
+          "type": "number",
+          "exclusiveMinimum": -1,
+          "exclusiveMaximum": 1
+        },
+        "nu_13": {
+          "type": "number",
+          "exclusiveMinimum": -1,
+          "exclusiveMaximum": 1
+        },
+        "nu_23": {
+          "type": "number",
+          "exclusiveMinimum": -1,
+          "exclusiveMaximum": 1
+        },
+        "g_12": {
+          "$ref": "#/$defs/Positive"
+        },
+        "g_13": {
+          "$ref": "#/$defs/Positive"
+        },
+        "g_23": {
+          "$ref": "#/$defs/Positive"
+        },
+        "alpha_1": {
+          "type": "number"
+        },
+        "alpha_2": {
+          "type": "number"
+        },
+        "alpha_3": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "e_1",
+        "e_2",
+        "e_3",
+        "nu_12",
+        "nu_13",
+        "nu_23",
+        "g_12",
+        "g_13",
+        "g_23"
+      ],
+      "additionalProperties": false
     }
   }
 }

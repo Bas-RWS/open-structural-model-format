@@ -103,14 +103,23 @@ A Release is an object with one key per local DOF at that end [B20], like the Si
 | `x`, `y`, `z` | translation along local x, y, z |
 | `xx`, `yy`, `zz` | rotation about local x, y, z |
 
-Each value is `"connected"` or `"released"`. A missing key means connected.
+Each value is `"connected"`, `"released"` or a DOF Behaviour [B24]. A missing key means connected.
 
 *Example:* a pinned end about both bending axes is `"releases_j": { "yy": "released", "zz": "released" }`.
 
-Rules [B11]:
+A DOF Behaviour makes the end a spring or nonlinear hinge. It has the form and units of [`springs.md`](springs.md) §4.1, for example a rotational spring about local y and a pin about local z:
+
+```json
+"releases_i": { "yy": { "behaviour": "linear", "k": 5.0e7 }, "zz": "released" }
+```
+
+The hinge acts between the Node and the member end. Its deformation is the displacement of the member end minus that of the Node, in the local axes of the Beam, with the sign convention of [`springs.md`](springs.md) §4.2 [B24]. `fixed` is the same as `connected` and `free` the same as `released`.
+
+Rules [B11, B24]:
 
 - Releases along the length are not possible.
-- Complex releases (partial stiffness, nonlinear) use a separate Release object, to be specified in a later document. A simple release and a complex release on the same DOF and end are invalid (`error`).
+- One value per DOF and end, so a simple and a spring release on the same DOF cannot conflict.
+- `curve` refers to a Spring Curve. Its `kind` MUST match the DOF, as [K13] (`error`).
 - Releasing `x` or `xx` at both ends creates a mechanism and is reported with a `warning` [B22]. It is not an error, because Springs, Constraints or other members may restrain it. Releasing `yy` and `zz` at both ends is a normal pin-ended member.
 
 ### 3.4 Taper

@@ -233,6 +233,69 @@
       ],
       "additionalProperties": false
     },
+    "PlateStiffness": {
+      "description": "Explicit plate stiffness in material axes [H15].",
+      "type": "object",
+      "properties": {
+        "membrane": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "bending": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "coupling": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "shear": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "membrane",
+        "bending"
+      ],
+      "additionalProperties": false
+    },
     "Shell": {
       "allOf": [
         {
@@ -272,6 +335,11 @@
         },
         "x_direction": {
           "$ref": "#/$defs/Point"
+        },
+        "material_angle": {
+          "type": "number",
+          "default": 0,
+          "description": "Degrees about local z from local x to material axis 1 [M17, H15]."
         },
         "mesh": {
           "$ref": "#/$defs/Mesh"
@@ -343,6 +411,9 @@
           "type": "number",
           "minimum": 0,
           "default": 1
+        },
+        "stiffness": {
+          "$ref": "#/$defs/PlateStiffness"
         }
       },
       "required": [
@@ -381,6 +452,9 @@
         },
         "solid_property": {
           "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "material_axes": {
+          "$ref": "springs.schema.json#/$defs/Orientation"
         },
         "mesh": {
           "$ref": "#/$defs/Mesh"

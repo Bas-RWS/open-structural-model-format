@@ -18,7 +18,7 @@ Every OSMF object has these properties:
 | `name` | string | no | Optional name. Need not be unique. |
 | `extensions` | object | no | Namespaced extension data [G7]. |
 
-Elements (Beam, Shell, Solid, Spring, Ground Spring, Constraint) also have:
+Elements (Beam, Shell, Solid, Spring, Ground Spring, Constraint, Tendon) also have:
 
 | Property | Type | Required | Description |
 |---|---|---|---|
@@ -46,7 +46,7 @@ Numbers MUST be unique within their **number sequence**:
 
 | Sequence | Object types |
 |---|---|
-| Element | Beam, Shell, Solid, Spring, Ground Spring, Constraint [O3] |
+| Element | Beam, Shell, Solid, Spring, Ground Spring, Constraint, Tendon [O3, PT1] |
 | Per type | Node, Material, Section, Beam Property, Shell Property, Solid Property, Spring Property, Ground Spring Property, Spring Curve, Mass, Loadcase, Analysis Model, Grid Plane, Structural State, Analysis Task, Analysis Case, Combination, Envelope, Scaled Modes, Design Check, List |
 | Per Load type | Node Load, Beam Line Load and every other Load type, each with its own sequence [O15] |
 

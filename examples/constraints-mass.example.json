@@ -70,6 +70,37 @@
       "target": {
         "beam": "3c2b1a09-8f7e-4d6c-9b5a-4f3e2d1c0b01"
       }
+    },
+    {
+      "id": "7a6b5c4d-3e2f-4a1b-8c9d-0e1f2a3b4c04",
+      "type": "Constraint",
+      "number": 204,
+      "name": "Line hinge deck slab to cantilever slab",
+      "group": "G1",
+      "topology": "line_to_line",
+      "coupling": "equal",
+      "coordinate_system": "local",
+      "dofs": {
+        "x": "coupled",
+        "y": "coupled",
+        "z": "coupled",
+        "xx": {
+          "behaviour": "linear",
+          "k": 2000000.0
+        },
+        "yy": "coupled",
+        "zz": "coupled"
+      },
+      "source": {
+        "shell": "8b7a6c5d-4e3f-4a2b-9c1d-0e2f3a4b5c01",
+        "edge": 3
+      },
+      "target": {
+        "shell": "8b7a6c5d-4e3f-4a2b-9c1d-0e2f3a4b5c03",
+        "edge": 1
+      },
+      "node_matching": "both",
+      "reverse_target": true
     }
   ],
   "masses": [

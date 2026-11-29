@@ -161,6 +161,62 @@
       "element_type": "shell",
       "material": "1f2e3d4c-5b6a-4798-8a7b-6c5d4e3f2a02",
       "thickness": 0.4
+    },
+    {
+      "id": "6a5b4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c03",
+      "type": "ShellProperty",
+      "number": 3,
+      "name": "Hollow-core slab 200, span along axis 1",
+      "element_type": "shell",
+      "material": "1f2e3d4c-5b6a-4798-8a7b-6c5d4e3f2a02",
+      "thickness": 0.2,
+      "mass_factor": 0.55,
+      "stiffness": {
+        "membrane": [
+          [
+            3600000000.0,
+            400000000.0,
+            0.0
+          ],
+          [
+            400000000.0,
+            2000000000.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            800000000.0
+          ]
+        ],
+        "bending": [
+          [
+            16000000.0,
+            1200000.0,
+            0.0
+          ],
+          [
+            1200000.0,
+            4000000.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            2500000.0
+          ]
+        ],
+        "shear": [
+          [
+            600000000.0,
+            0.0
+          ],
+          [
+            0.0,
+            300000000.0
+          ]
+        ]
+      }
     }
   ],
   "solids": [

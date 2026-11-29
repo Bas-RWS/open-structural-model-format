@@ -59,6 +59,7 @@ Rules:
 | `shell_property` | UUID → Shell Property | yes | [H6] |
 | `thickness_field` | Thickness Field | no | Overrides the thickness of the Shell Property [H7]; see §3.2 |
 | `x_direction` | array of 3 numbers | no | Reference direction for local x [H10]; see §3.1 |
+| `material_angle` | number | no, default 0 | Angle in degrees about local z from local x to material axis 1, for an orthotropic Material or a `stiffness` [M17, H15] |
 | `mesh` | Mesh | no | Mesh instructions [H11]; see §5 |
 
 Rules:
@@ -99,6 +100,7 @@ A Shell Property is a shared definition referenced by Shells [O4, H6]. It has th
 | `offset` | number | no, default 0 | Extra offset along local z in m [H8] |
 | `membrane_factor`, `bending_factor`, `shear_factor` | number > 0 | no, default 1 | Factors on the membrane, bending and transverse shear stiffness [H9] |
 | `mass_factor` | number ≥ 0 | no, default 1 | Factor on the mass [H9] |
+| `stiffness` | Plate Stiffness | no | Explicit stiffness in place of Material and thickness [H15]; see §4.3 |
 
 ### 4.1 Element types
 
@@ -123,6 +125,26 @@ The element formulation (linear or quadratic, triangle or quadrilateral) is a se
 
 The middle surface of the plate is then shifted by `offset` along local z. Alignments are stored as given and are not converted to offsets, because the thickness may vary [H8].
 
+
+### 4.3 Plate stiffness
+
+A Plate Stiffness gives the stiffness of the plate directly, for example for a ribbed slab, a hollow-core slab or an orthotropic steel deck [H15]. It is in the material axes: the local axes of §3.1 rotated by `material_angle`, about the Shell Surface moved by `offset`:
+
+| Key | Type | Required | Description |
+|---|---|---|---|
+| `membrane` | 3×3 numbers | yes | A in N/m: [nx, ny, nxy] = A · [εx, εy, γxy] |
+| `bending` | 3×3 numbers | yes | D in N·m: [mx, my, mxy] = D · [κx, κy, κxy] |
+| `coupling` | 3×3 numbers | no, default zero | B in N, between membrane and bending, for example for ribs below the plate |
+| `shear` | 2×2 numbers | for `shell` | In N/m: [qx, qy] = S · [γxz, γyz] |
+
+Rules [H15]:
+
+- Each matrix MUST be symmetric within a relative 1e-6, and the whole stiffness MUST be positive definite (`error`).
+- The stiffness replaces the stiffness from `material` and `thickness`. `material` and `thickness` stay required: they give the mass, the self-weight and the thermal expansion.
+- `membrane_factor`, `bending_factor` and `shear_factor` also apply to the matrices.
+- `alignment` has no effect with a stiffness and gives a `warning` when it is not `centre`.
+- With a stiffness, `shell_stress` results are not defined; `shell_force` is.
+
 ## 5. Mesh
 
 A Mesh object holds the mesh instructions of a Shell or a Solid [H11, V5]:
@@ -143,6 +165,7 @@ A Solid is a closed volume bounded by faces [V1].
 | `id`, `type` = `"Solid"`, `number`, `name`, `extensions`, `group`, `inactive` | | | See [`beams.md`](beams.md) §1. |
 | `faces` | array of Face | yes | At least 4 faces [V1] |
 | `solid_property` | UUID → Solid Property | yes | [V3] |
+| `material_axes` | Orientation | no | Material axes for an orthotropic Material; see §6.1 [M17] |
 | `mesh` | Mesh | no | Mesh instructions [V5]; see §5 |
 
 A Face is a Loop with two optional keys [V1]:
@@ -165,7 +188,7 @@ Rules [V2]:
 
 A Solid has no local axes. Loads and results of a Solid use the global axes [V4, P7].
 
-*Note:* orthotropic materials are a planned extension. They will add optional material axes to the Solid, with the global axes as default. This is an additive change [G8, V4].
+For an orthotropic Material, `material_axes` on the Solid gives the material axes as an Orientation (`local_x`, `local_xy`), as in [`springs.md`](springs.md) §3 [M17]. Without it, the material axes are the global axes. Results stay in the global axes.
 
 ### 6.2 Embedded objects
 
@@ -188,4 +211,4 @@ Shell and Solid loads are specified with the Loads. A varying face load on a She
 
 ## 9. Example
 
-The [`examples/shells-solids.example.json`](../examples/shells-solids.example.json) file shows a deck slab with an opening and a curved edge, a cylindrical tunnel wall, a Shell with a thickness field, two Shell Properties, a block-shaped Solid and a Solid Property.
+The [`examples/shells-solids.example.json`](../examples/shells-solids.example.json) file shows a deck slab with an opening and a curved edge, a cylindrical tunnel wall, a Shell with a thickness field, three Shell Properties (one with a Plate Stiffness for a hollow-core slab), a block-shaped Solid and a Solid Property.

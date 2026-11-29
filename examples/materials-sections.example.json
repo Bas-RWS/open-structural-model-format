@@ -63,6 +63,54 @@
         "f_y": 500000000.0,
         "f_u": 540000000.0
       }
+    },
+    {
+      "id": "1f2e3d4c-5b6a-4798-8a7b-6c5d4e3f2a04",
+      "type": "Material",
+      "number": 4,
+      "name": "Y1860S7",
+      "general": {
+        "category": "prestressing_steel",
+        "grade": "Y1860S7"
+      },
+      "properties": {
+        "elastic_modulus": 195000000000.0,
+        "poisson_ratio": 0.3,
+        "density": 7850.0,
+        "thermal_expansion": 1.2e-05
+      },
+      "strength": {
+        "f_u": 1860000000.0,
+        "f_p01": 1600000000.0
+      }
+    },
+    {
+      "id": "1f2e3d4c-5b6a-4798-8a7b-6c5d4e3f2a05",
+      "type": "Material",
+      "number": 5,
+      "name": "GL24h",
+      "general": {
+        "category": "timber",
+        "grade": "GL24h"
+      },
+      "properties": {
+        "density": 420.0,
+        "orthotropic": {
+          "e_1": 11500000000.0,
+          "e_2": 300000000.0,
+          "e_3": 300000000.0,
+          "nu_12": 0.4,
+          "nu_13": 0.4,
+          "nu_23": 0.3,
+          "g_12": 650000000.0,
+          "g_13": 650000000.0,
+          "g_23": 65000000.0,
+          "alpha_1": 5e-06
+        }
+      },
+      "strength": {
+        "f_m": 24000000.0
+      }
     }
   ],
   "sections": [

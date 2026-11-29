@@ -132,7 +132,8 @@
             "Solid",
             "Spring",
             "GroundSpring",
-            "Constraint"
+            "Constraint",
+            "Tendon"
           ]
         },
         "group": {

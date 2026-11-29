@@ -32,6 +32,17 @@
           0.0
         ]
       }
+    },
+    {
+      "id": "4d3c2b1a-0f9e-4d8c-8b7a-6f5e4d3c2b03",
+      "type": "GroundSpring",
+      "number": 103,
+      "name": "Soil bedding on tunnel wall",
+      "group": "G3",
+      "face": {
+        "shell": "8b7a6c5d-4e3f-4a2b-9c1d-0e2f3a4b5c02"
+      },
+      "ground_spring_property": "5e4d3c2b-1a0f-4e9d-9c8b-7a6f5e4d3c03"
     }
   ],
   "spring_properties": [
@@ -75,6 +86,17 @@
       "z": {
         "behaviour": "curve",
         "curve": "6f5e4d3c-2b1a-4f0e-8d9c-8b7a6f5e4d01"
+      }
+    },
+    {
+      "id": "5e4d3c2b-1a0f-4e9d-9c8b-7a6f5e4d3c03",
+      "type": "GroundSpringProperty",
+      "number": 2,
+      "name": "Soil bedding 50 MN/m3, compression only",
+      "distribution": "area",
+      "z": {
+        "behaviour": "compression_only",
+        "k": 50000000.0
       }
     }
   ],

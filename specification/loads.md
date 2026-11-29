@@ -52,6 +52,11 @@ Rules:
 | Force | `fx`, `fy`, `fz` | N/m for line loads, N/m² for area loads, N/m³ for body loads |
 | Temperature | `dt` (K), `dt_x`, `dt_y`, `dt_z` (K/m) | [L15] |
 | Strain | `ex`, `ey`, `ez`, `gxy`, `gyz`, `gzx` | – |
+| Beam strain | `ex` (–), `ky`, `kz` (1/m) | [L22] |
+| Beam force | `n` (N), `my`, `mz` (N·m) | [L23] |
+| Displacement | `ux`, `uy`, `uz` (m), `rx`, `ry`, `rz` (rad) | [L21] |
+
+The Beam components use the names of the Beam results [P9]. `ky` and `kz` are curvatures, the change of the rotation about local y and z along local x. An imposed Beam strain gives the strain ex + ky·z − kz·y at a point (y, z) of the section, so `ky` = α·`dt_z` and `kz` = −α·`dt_y` give the same effect as a Beam Thermal Load [L22].
 
 `dt` is a uniform temperature change. `dt_x`, `dt_y` and `dt_z` are temperature gradients along the local x, y and z axes, in K/m. A code value given as a difference between two faces is converted by dividing it by the distance between those faces [L15].
 
@@ -61,7 +66,7 @@ Rules:
 
 ### 2.3 Positions along a Beam or an edge
 
-Beam Line, Beam Point and Edge Loads have [L14]:
+Beam Line, Beam Point, Beam Strain, Beam Initial Force and Edge Loads have [L14]:
 
 | Property | Type | Required | Description |
 |---|---|---|---|
@@ -77,6 +82,9 @@ Positions on a Beam are measured from Node I, along the arc for an arc [B9]. Pos
 | `BeamLineLoad` | `beam` | §3.1 | `global` or `local` |
 | `BeamPointLoad` | `beam` | `position`, Force and moment `values` | `global` or `local` |
 | `BeamThermalLoad` | `beam` | `dt`, `dt_y`, `dt_z` | local |
+| `BeamStrainLoad` | `beam` | §3.4 | local [L22] |
+| `BeamInitialForceLoad` | `beam` | §3.4 | local [L23] |
+| `SupportDisplacementLoad` | `node` or `ground_spring` | §3.5 | §3.5 [L21] |
 | `ShellFaceLoad` | `shell` | §3.2 | `global` or `local` |
 | `ShellEdgeLoad` | `shell`, `edge` | §3.3 | `global` or `local` |
 | `ShellThermalLoad` | `shell` | `dt`, `dt_x`, `dt_y`, `dt_z` | local |
@@ -130,6 +138,33 @@ Rules [L6, L10]:
 | `values_start` | Force | yes | Values per m at `start` |
 | `values_end` | Force | no | Default equal to `values_start` |
 
+### 3.4 Beam Strain and Beam Initial Force Load
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `positions`, `start`, `end` | | no | §2.3 and §3.1. Default the full length. |
+| `values` | Beam strain or Beam force | yes | Uniform between `start` and `end` |
+
+A Beam Strain Load imposes a strain and curvature, for example for shrinkage or precamber [L22]. `ex` > 0 is elongation. A free Beam deforms without internal forces; a restrained Beam gets forces.
+
+A Beam Initial Force Load gives the Beam an initial internal force, for example a prestressing force [L23]. It uses the sign convention of the Beam results, so `n` > 0 is tension [P5]. It acts as the imposed strain ex = −n/(E·A), ky = −my/(E·Iy) and kz = −mz/(E·Iz): a fully restrained Beam keeps the force, and a free Beam loses it by deforming. In a geometrically nonlinear analysis the initial force also acts in the geometric stiffness.
+
+### 3.5 Support Displacement Load
+
+A Support Displacement Load moves the ground under a support, for example a settlement [L21]. It has exactly one of (`error` otherwise):
+
+| Property | Type | Description |
+|---|---|---|
+| `node` | UUID → Node | A Node with a Simple Support. `values` are in global axes. |
+| `ground_spring` | UUID → Ground Spring | `values` are in the local axes of the Ground Spring, and act along its whole line or face [N10]. |
+| `values` | Displacement | Required. The ground displacement |
+
+Rules [L21]:
+
+- On a Node, a component on a DOF that is not `fixed` in the Simple Support is invalid (`error`).
+- On a Ground Spring, the ground end moves and the spring deforms between the ground and the structure. A component on a `free` DOF of the Ground Spring Property has no effect (`warning`).
+- `coordinate_system` follows from the target and is not stored.
+
 ## 4. Example
 
-The [`examples/loads.example.json`](../examples/loads.example.json) file shows four Loadcases (self-weight with wet concrete, staged self-weight of the slab, traffic and temperature) and a Load of each main type.
+The [`examples/loads.example.json`](../examples/loads.example.json) file shows six Loadcases (self-weight with wet concrete, staged self-weight of the slab, traffic, temperature, settlement and prestress) and a Load of each main type, including a Beam Strain Load, a Beam Initial Force Load and a settlement of a support.

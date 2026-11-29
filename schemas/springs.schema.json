@@ -240,10 +240,63 @@
       ],
       "additionalProperties": false
     },
+    "Face": {
+      "description": "A Shell, or a face of a Solid [N10].",
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "shell": {
+              "$ref": "core.schema.json#/$defs/Uuid"
+            }
+          },
+          "required": [
+            "shell"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "solid": {
+              "$ref": "core.schema.json#/$defs/Uuid"
+            },
+            "face": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "solid",
+            "face"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
     "GroundSpring": {
       "allOf": [
         {
           "$ref": "core.schema.json#/$defs/ElementBase"
+        },
+        {
+          "description": "Exactly one of node, line and face [N10].",
+          "oneOf": [
+            {
+              "required": [
+                "node"
+              ]
+            },
+            {
+              "required": [
+                "line"
+              ]
+            },
+            {
+              "required": [
+                "face"
+              ]
+            }
+          ]
         }
       ],
       "properties": {
@@ -262,6 +315,12 @@
         "node": {
           "$ref": "core.schema.json#/$defs/Uuid"
         },
+        "line": {
+          "$ref": "constraints-mass.schema.json#/$defs/Line"
+        },
+        "face": {
+          "$ref": "#/$defs/Face"
+        },
         "ground_spring_property": {
           "$ref": "core.schema.json#/$defs/Uuid"
         },
@@ -270,7 +329,6 @@
         }
       },
       "required": [
-        "node",
         "ground_spring_property"
       ],
       "unevaluatedProperties": false
@@ -379,6 +437,15 @@
         "number": true,
         "name": true,
         "extensions": true,
+        "distribution": {
+          "enum": [
+            "point",
+            "line",
+            "area"
+          ],
+          "default": "point",
+          "description": "Sets the unit of k: per point, per m of length or per m2 [N10]."
+        },
         "provenance": {
           "$ref": "materials-sections.schema.json#/$defs/Provenance"
         },
