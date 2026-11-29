@@ -40,7 +40,7 @@ an earlier one, the entry states what it replaces.
 
 | # | Decision | Status |
 |---|----------|--------|
-| O1 | Objects have a UUID, an object number where appropriate, an optional name and explicit references. The UUID is the identity; references always use the UUID. | Agreed |
+| O1 | Objects have a UUID, an object number where appropriate, an optional name and explicit references. The UUID is the identity; references always use the UUID. *Exception: the nodes of an analysis element (G16).* | Agreed |
 | O2 | Object numbers are positive integers with no encoded meaning; gaps are allowed. | Agreed |
 | O3 | Beam, Shell, Solid, Spring, Ground Spring and Constraint share **one element number sequence** (e.g. Beam 3 and Shell 3 cannot coexist). Other object types (Node, Material, Section, Properties, Mass, Loads, …) each have their own sequence. | Agreed |
 | O4 | Shared definitions (Materials, Sections, Properties) are separate objects referenced by instances. | Agreed |
@@ -52,7 +52,7 @@ an earlier one, the entry states what it replaces.
 | O10 | Lists do not affect Group membership or object properties. An object may be in multiple Lists. | Agreed |
 | O11 | Every object has a required `type` field with its type name in PascalCase. | Agreed |
 | O12 | A Group is a label on an element (`group: "G1_2"`), not an object. Only elements (Beam, Shell, Solid, Spring, Ground Spring, Constraint) have a Group; Nodes, Mass, shared definitions, Loads and Lists do not. The hierarchy follows from the label. Without user Groups, writers use `G1`. Group names are kept in a separate table (label → name). Lists and Group copies [O6] use the label. *Refines O6, O7 and O8.* | Agreed |
-| O13 | Writers generate UUID version 4 or 7; readers accept any version. | Agreed |
+| O13 | Writers generate UUID version 4 or 7; readers accept any version. *Refined by O21.* | Agreed |
 | O14 | `number` is required for every type with a number sequence. Analysis Model objects have their own sequences per Analysis Model. | Agreed |
 | O15 | Each Load type has its own number sequence (Node Load, Beam Line Load, …). | Agreed |
 | O16 | Analysis Model generation keeps numbers: an analysis node for a Structural Model Node takes over its number, and an analysis element that corresponds one-to-one to an element takes over its number. Nodes and elements created by meshing or splitting get numbers above the highest Structural Model number. | Agreed |
@@ -60,6 +60,7 @@ an earlier one, the entry states what it replaces.
 | O18 | A Property term may also reference a Material or Section; it selects objects that use it directly or through their Property. | Agreed |
 | O19 | List resolution does not depend on term order: union of includes minus union of excludes, so an exclude always wins. | Agreed |
 | O20 | Group names are stored in an optional map `group_names` in the Project Core, from label to name. A label without a name is allowed; a name of an unused label may be kept. | Agreed |
+| O21 | Writers should generate UUID version 7, because consecutive time-ordered UUIDs compress better; version 4 stays allowed and readers accept any version. *Refines O13.* | Agreed |
 
 ## 4. Nodes and supports
 
@@ -312,8 +313,10 @@ an earlier one, the entry states what it replaces.
 | G10 | Extension namespace names match `[a-z][a-z0-9_]*`. | Agreed |
 | G11 | Validation findings have severity `error`, `warning` or `info`, and should carry a stable message code, the UUIDs involved and a human-readable text. | Agreed |
 | G12 | The manifest holds `format_version`, `project`, `generator`, `created`, `files` (path, domain, SHA-256), `external` (path, kind, SHA-256 and, for results, the Cases in the file) and `extensions` (version, required). Cases may be distributed over `.smr` files in any way, including several Tasks in one file; each is in at most one file. A wrong checksum or a missing external file gives a `warning`. | Agreed |
-| G13 | Each domain has exactly one JSON file (`structural/model.json`, `calculations/calculations.json`, …); the Analysis Model domain has one file per Analysis Model. A domain file holds one array per object type. *Refines G5.* | Agreed |
+| G13 | Each domain has exactly one JSON file (`structural/model.json`, `calculations/calculations.json`, …); the Analysis Model domain has one file per Analysis Model. A domain file holds one array per object type. *Refines G5.* *Refined by G16.* | Agreed |
 | G14 | The Project Core may hold a `georeference`: EPSG code, optional vertical EPSG code, the position of the local origin and a rotation about Z from east. Calculation stays in local coordinates. | Agreed |
+| G15 | Every file in the `.smf` ZIP is compressed with Deflate. Writers should write compact JSON without indentation; readers accept any whitespace. | Agreed |
+| G16 | In an Analysis Model file, `analysis_nodes` and `analysis_elements` are tables: one array (column) per property, row *k* made of entry *k* of each column, no `type` column, `null` for a property a row does not have. The `nodes` of an analysis element are 0-based row numbers in `analysis_nodes` of the same file, not UUIDs; all other references stay UUIDs. Couplings, masses and Loads stay arrays of objects. *Refines G13, exception to O1.* | Agreed |
 
 ## 17. Shells
 
