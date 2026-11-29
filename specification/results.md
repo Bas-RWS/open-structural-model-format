@@ -75,6 +75,7 @@ Sign conventions:
 - A reaction is the sum of the Simple Support and the Ground Springs at the node [P5].
 - Spring deformation is u_J − u_I in local axes, positive for elongation. Ground Spring deformation is the node displacement along the local axis [K6].
 - `beam_section` is required for Nonlinear static with material nonlinearity and optional otherwise [P5a].
+- `sx` of `beam_section` and `sx`, `sy` of `shell_stress` include the self-equilibrating stress of a temperature profile ([`loads.md`](loads.md) §2.4) [L24, L25]. The principal and Von Mises stresses are computed from these totals.
 - Warping bimoment, Solid plastic strain, energy and damage are stored in an extension [P5, P7].
 
 ## 5. Positions

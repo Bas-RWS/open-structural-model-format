@@ -94,6 +94,21 @@
       }
     },
     {
+      "id": "1d2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e531",
+      "type": "BeamThermalLoad",
+      "number": 2,
+      "name": "Non-linear temperature difference, heating (EN 1991-1-5 Fig. 6.2, illustrative values)",
+      "loadcase": "0c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d404",
+      "beam": "3c2b1a09-8f7e-4d6c-9b5a-4f3e2d1c0b01",
+      "profile_z": [
+        { "z": -0.6, "dt": 2.5 },
+        { "z": -0.35, "dt": 0.0 },
+        { "z": 0.24, "dt": 0.0 },
+        { "z": 0.45, "dt": 4.0 },
+        { "z": 0.6, "dt": 17.0 }
+      ]
+    },
+    {
       "id": "1d2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e521",
       "type": "BeamStrainLoad",
       "number": 1,
@@ -219,6 +234,22 @@
         "dt": 10.0,
         "dt_z": 40.0
       }
+    },
+    {
+      "id": "1d2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e532",
+      "type": "ShellThermalLoad",
+      "number": 2,
+      "name": "Non-linear temperature through the deck slab",
+      "loadcase": "0c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d404",
+      "shell": "8b7a6c5d-4e3f-4a2b-9c1d-0e2f3a4b5c01",
+      "values": {
+        "dt": 5.0
+      },
+      "profile": [
+        { "z": -0.15, "dt": 0.0 },
+        { "z": 0.0, "dt": 2.0 },
+        { "z": 0.15, "dt": 12.0 }
+      ]
     },
     {
       "id": "1d2e3f4a-5b6c-4d7e-8f90-a1b2c3d4e509",

@@ -42,7 +42,7 @@ Rules:
 
 - Several Loads of the same type on the same object and Loadcase are allowed. They add up [L2].
 - A Load on an inactive element is skipped with a `warning` [E1].
-- Load components are stored in an object with one key per component. A missing key means 0 [L17]. At least one component MUST be non-zero (`warning` otherwise).
+- Load components are stored in an object with one key per component. A missing key means 0 [L17]. At least one component MUST be non-zero (`warning` otherwise). A Beam or Shell Thermal Load with a temperature profile (§2.4) may leave out `values`.
 
 ### 2.1 Components
 
@@ -74,6 +74,37 @@ Beam Line, Beam Point, Beam Strain, Beam Initial Force and Edge Loads have [L14]
 
 Positions on a Beam are measured from Node I, along the arc for an arc [B9]. Positions on an edge are measured from corner k of edge k [L7]. A position outside the Beam or the edge is invalid (`error`).
 
+### 2.4 Temperature profile
+
+A Beam Thermal Load and a Shell Thermal Load may carry a non-linear temperature profile, for example the non-linear temperature difference of a bridge deck in EN 1991-1-5 §6.1.4.2, Fig. 6.2 [L24, L25]. A profile is an array of Profile Points:
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `z` | number | yes | Coordinate in m. For a Beam: the section coordinate (y or z) from the Section origin. For a Shell: local z from the middle surface of the plate. |
+| `dt` | number | yes | Temperature change in K at that coordinate |
+
+Rules:
+
+- A profile has at least 2 points with strictly increasing `z` (`error` otherwise). The temperature varies linearly between points and is 0 outside the first and the last point. A step is made with two points a small distance apart.
+- The profile adds to the linear components: the temperature change at a point is the sum of `dt`, the gradients times the coordinates, and the profile values. Code components such as ΔTu, ΔTM and ΔTE can therefore be given separately or together.
+- The solver splits the temperature change T into an equivalent linear part, which acts on the element, and a self-equilibrating part, which only gives stresses (§2.4.1 and §2.4.2).
+- A program that cannot take a profile converts it to the equivalent `dt` and gradients and reports a `warning` that the self-equilibrating stresses are lost [L24].
+
+#### 2.4.1 Beam
+
+`profile_z` varies with section z and is constant over y. `profile_y` varies with section y and is constant over z. The profile acts over the whole Beam [L24].
+
+- The Section MUST have a known shape: parametric, library profile or geometry (`error` for a Section with explicit properties only) [M13, M14]. For a geometry Section, E and α are those of each part, and only the parts and bars active in the State count [M15]. A tapered Beam is evaluated at each position [B12].
+- The equivalent imposed strain is the plane field e(y, z) = `ex` + `ky`·z − `kz`·y with the same meaning as a Beam Strain Load [L22]. `ex`, `ky` and `kz` follow from ∫ E·(α·T − e) dA = 0, ∫ E·(α·T − e)·y dA = 0 and ∫ E·(α·T − e)·z dA = 0 over the active section. For a linear T and one Material this is the same as `ky` = α·`dt_z` and `kz` = −α·`dt_y` (§2.1).
+- The self-equilibrating stress is σE = E·(e − α·T). It has no resultant force or moment, so it does not change the Beam forces or the displacements. It is added to `sx` of the `beam_section` result ([`results.md`](results.md) §4).
+
+#### 2.4.2 Shell
+
+`profile` varies through the thickness, from the middle surface of the plate after alignment and `offset` [H8]. Points outside the thickness are ignored; this keeps one profile valid where the thickness varies [L25].
+
+- The equivalent part is a uniform change and a gradient in local z, found as for a Beam over the thickness: ∫ (T − T_lin) dz = 0 and ∫ (T − T_lin)·z dz = 0 with T_lin = `dt` + `dt_z`·z. It acts as `dt` and `dt_z` of the same Load would, also on a Shell with an explicit plate stiffness [H15].
+- The self-equilibrating stress is the in-plane stress of the strain α·(T_lin − T) with in-plane expansion restrained, for an isotropic Material σE = E·α·(T_lin − T)/(1 − ν) in both in-plane directions. It is added to `sx` and `sy` of the `shell_stress` result at each layer.
+
 ## 3. Load types
 
 | Type | On | Content | `coordinate_system` |
@@ -81,13 +112,13 @@ Positions on a Beam are measured from Node I, along the arc for an arc [B9]. Pos
 | `NodeLoad` | `node` | Force and moment | `global` only, because a Node has no local axes [N1, L16] |
 | `BeamLineLoad` | `beam` | §3.1 | `global` or `local` |
 | `BeamPointLoad` | `beam` | `position`, Force and moment `values` | `global` or `local` |
-| `BeamThermalLoad` | `beam` | `dt`, `dt_y`, `dt_z` | local |
+| `BeamThermalLoad` | `beam` | `values` (`dt`, `dt_y`, `dt_z`), optional `profile_y`, `profile_z` (§2.4) | local |
 | `BeamStrainLoad` | `beam` | §3.4 | local [L22] |
 | `BeamInitialForceLoad` | `beam` | §3.4 | local [L23] |
 | `SupportDisplacementLoad` | `node` or `ground_spring` | §3.5 | §3.5 [L21] |
 | `ShellFaceLoad` | `shell` | §3.2 | `global` or `local` |
 | `ShellEdgeLoad` | `shell`, `edge` | §3.3 | `global` or `local` |
-| `ShellThermalLoad` | `shell` | `dt`, `dt_x`, `dt_y`, `dt_z` | local |
+| `ShellThermalLoad` | `shell` | `values` (`dt`, `dt_x`, `dt_y`, `dt_z`), optional `profile` (§2.4) | local |
 | `SolidBodyLoad` | `solid` | Force `values` per volume, uniform | global |
 | `SolidSurfaceLoad` | `solid`, `face` | As §3.2 on face `face` | global |
 | `SolidEdgeLoad` | `solid`, `face`, `edge` | As §3.3 [V7] | global |
@@ -167,4 +198,4 @@ Rules [L21]:
 
 ## 4. Example
 
-The [`examples/loads.example.json`](../examples/loads.example.json) file shows six Loadcases (self-weight with wet concrete, staged self-weight of the slab, traffic, temperature, settlement and prestress) and a Load of each main type, including a Beam Strain Load, a Beam Initial Force Load and a settlement of a support.
+The [`examples/loads.example.json`](../examples/loads.example.json) file shows six Loadcases (self-weight with wet concrete, staged self-weight of the slab, traffic, temperature, settlement and prestress) and a Load of each main type, including non-linear temperature profiles on a Beam and a Shell, a Beam Strain Load, a Beam Initial Force Load and a settlement of a support.

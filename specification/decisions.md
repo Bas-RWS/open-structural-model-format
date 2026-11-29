@@ -206,6 +206,8 @@ an earlier one, the entry states what it replaces.
 | L21 | A Support Displacement Load moves the ground: on a Node with a Simple Support (global, only on fixed DOFs, otherwise error) or on a Ground Spring (its local axes, along its whole line or face). Components `ux` … `rz`. | Agreed |
 | L22 | A Beam Strain Load imposes `ex` (axial strain, + elongation), `ky` and `kz` (curvatures in 1/m) in local axes, uniform over the Beam or a part (L14). | Agreed |
 | L23 | A Beam Initial Force Load gives an initial internal force `n`, `my`, `mz` in local axes with the Beam result signs; it acts as the opposite imposed strain. | Agreed |
+| L24 | A Beam Thermal Load may carry a non-linear temperature profile `profile_z` and/or `profile_y`: points (coordinate in m from the Section origin, ΔT in K), linear between points, 0 outside, added to `dt`, `dt_y`, `dt_z` (for example EN 1991-1-5 Fig. 6.2). The solver splits it into the E-weighted plane fit `ex`, `ky`, `kz`, acting as a Beam Strain Load, and the self-equilibrating stress σE = E·(e − α·T), which is added to the `beam_section` stresses. Requires a Section with a known shape; E and α per active part. A program without profile input uses the equivalent linear part and warns that σE is lost. | Agreed |
+| L25 | A Shell Thermal Load may carry a `profile` through the thickness, with z from the middle surface of the plate; points outside the thickness are ignored. It splits into an equivalent `dt` and `dt_z` and a self-equilibrating in-plane stress, which is added to the `shell_stress` layers, as L24. | Agreed |
 
 ## 12. Free Loads and Grid Plane
 
