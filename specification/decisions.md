@@ -241,7 +241,7 @@ an earlier one, the entry states what it replaces.
 | R2 | Rerun overwrites its target Case; changed inputs (including changed Group or List content) mark results stale; deleting a Task does not delete Cases. | Agreed |
 | R3 | Case stores the calculation snapshot and provenance. | Agreed |
 | R4 | Combinations reference Analysis Cases, not Loadcases; support factors, addition, alternatives, ranges and nesting. | Agreed |
-| R5 | Envelopes are extrema, not sums; strict compatibility; no silent exclusions; governing location and configuration stored. | Agreed |
+| R5 | Envelopes are extrema, not sums; strict compatibility; no silent exclusions; governing location and configuration stored. *Compatibility relaxed by R17.* | Agreed |
 | R6 | Sub-result indexing (e.g. A5_1 for modes); one-result Cases have no suffix. | Agreed |
 | R7 | Base Analysis Types: Linear static; Nonlinear static (geometric y/n, material y/n, load steps, convergence criterion); Modal (number of modes, mass source); Linear buckling (number of modes, reference load); Staged (sequence of Structural States, linear or nonlinear per stage). | Agreed |
 | R8 | Dynamics (time history, response spectrum, harmonic) and creep/shrinkage are planned for later versions. Solver-specific settings only in namespaced extensions. | Agreed |
@@ -253,6 +253,7 @@ an earlier one, the entry states what it replaces.
 | R14 | A Task may have an `initial_case`: its Cases start from the state at the end of that Case, for example traffic after the last stage. Without it, the Task starts unloaded. | Agreed |
 | R15 | A Combination is a tree of terms: a Case or a nested Combination with a fixed factor or a range `[min, max]`, `either` (exactly one of the terms) and `all` (a group). With a range or `either`, it gives a maximum and a minimum with the governing choice; otherwise a plain sum. *Refines R4.* | Agreed |
 | R16 | An Envelope is its own object with `members`: Cases, Combinations or other Envelopes. | Agreed |
+| R17 | Combinations and Envelopes may combine Cases calculated on different Analysis Models, with a `warning`. Results are matched per Analysis Model entity by UUID; an entity missing in a member is reported, never skipped silently. *Refines R5.* | Agreed |
 
 ## 15. Results
 

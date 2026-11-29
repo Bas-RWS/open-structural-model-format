@@ -190,6 +190,7 @@ Common forms: "A2 or A3" is `either` with fixed factors. "A2 or A3 or neither" i
 
 - A Combination without ranges and `either` is a plain sum. It has one result.
 - A Combination with a range or an `either` has, per quantity and location, a maximum and a minimum. With each extreme, the governing choice is stored: the factor of each range and the chosen term of each `either` [R5, R15].
+- Terms MAY be calculated on different Analysis Models. This is reported with a `warning` [R17]. Results are combined per Analysis Model entity by UUID. An entity that has no result in every term is reported with a `warning` and gets no combined result; it is never skipped silently [R5, R17].
 - A Combination is evaluated by superposition. A Case that was calculated nonlinearly MAY be a term; the result is then the sum, and it is the user's responsibility that this is valid.
 
 ## 5. Envelope
@@ -205,7 +206,7 @@ A Member is `{ "case": UUID }`, `{ "combination": UUID }` or `{ "envelope": UUID
 
 Rules [R5]:
 
-- All members MUST be calculated on the same Analysis Model (`error`).
+- Members MAY be calculated on different Analysis Models. This is reported with a `warning` [R17]. Extremes are found per Analysis Model entity by UUID, over the members that have a result for it.
 - A member that has no result for a quantity is reported with a `warning`. It is never skipped silently.
 - An Envelope MUST NOT reference itself, directly or through nesting (`error`).
 - Per quantity and location, the Envelope stores the maximum and the minimum, the governing member with its sub-index, and for a Combination member the governing choice within it [R5, G4].
