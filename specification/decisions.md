@@ -278,6 +278,8 @@ an earlier one, the entry states what it replaces.
 | R25 | An Envelope member that is a Case with sub-results includes all sub-results. | Agreed |
 | R26 | Analysis type `response_spectrum`: refers to a modal Case; per global direction a spectrum as points (period, acceleration) with a factor; modal combination `cqc` (with damping), `srss` or `abs`; directional combination `srss` or `rule_100_30`. One Case per Task. Results are unsigned peaks; in a Combination the Case counts as plus or minus. Time history and harmonic stay planned. | Agreed |
 | R27 | Creep and shrinkage: a stage has an optional `time` in days from the start; the staged type has `time_dependent`, which requires a non-decreasing `time` on every stage. Element age follows from the stage that adds it. Creep, shrinkage and relaxation parameters of a Material are in a code extension. | Agreed |
+| R28 | Imperfections are objects in Calculations (`Imperfection`, own number sequence). A Task lists the ones it uses in `imperfections`; their offsets are added to the analysis node positions for every Case of the Task, without changing the stored geometry. Displacements are measured from the imperfect geometry. Not for `response_spectrum`. A Task with an initial Case has the same Imperfections as that Case. The Case snapshot copies the list. | Agreed |
+| R29 | Imperfection kinds: `sway` (global direction, inclination φ in rad, linear with height along minus gravity from a base level), `bow` (Beams through a List, local axis y or z, e0 in m or as e0/L, sine or parabola, zero at the Beam ends), `shape` (translations of a Case, mostly a buckling mode with its sub-index, scaled to a largest offset in m, with a sign) and `offsets` (explicit offsets per analysis node). Equivalent forces are ordinary Loads. | Agreed |
 
 ## 15. Results
 
@@ -371,6 +373,7 @@ an earlier one, the entry states what it replaces.
 | AM8 | A `beam2` element has `positions`: its relative start and end along the source Beam. Releases are stored only at the ends that coincide with the source Beam ends. | Agreed |
 | AM9 | A shell element may have `thickness` per node, evaluated from the Thickness Field. | Agreed |
 | AM10 | A coupling has `source_nodes` with weights: one node, or two for an interpolated point. | Agreed |
+| AM11 | An Analysis Model may have `global_restraints`: a Simple Support applied at every analysis node, for every Task on it (as GSA's structure type, for 2D models). Restrained DOFs give no reactions and zero displacements; loads on them have no effect (`warning` when non-zero). | Agreed |
 
 ## 20. Geometry Model
 

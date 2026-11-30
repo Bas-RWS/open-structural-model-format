@@ -206,6 +206,10 @@
         },
         "provenance": {
           "$ref": "#/$defs/Provenance"
+        },
+        "global_restraints": {
+          "$ref": "nodes.schema.json#/$defs/SimpleSupport",
+          "description": "DOFs restrained at every analysis node, in the global axes, for every calculation of this Analysis Model; for example a plane frame in the XZ plane restrains y, xx and zz [AM11]."
         }
       },
       "required": [

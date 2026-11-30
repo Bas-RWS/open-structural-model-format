@@ -80,7 +80,7 @@ The names are short and follow the components of the Loads [P9, L17]:
 Sign conventions:
 
 - Beam forces act on the cut face with outward normal +x. They are positive in the positive local directions, so `n` > 0 is tension [P5].
-- A reaction is the sum of the Simple Support and the Ground Springs at the node [P5].
+- A reaction is the sum of the Simple Support and the Ground Springs at the node [P5]. A global restraint of the Analysis Model gives no reaction [AM11].
 - Spring deformation is u_J − u_I in local axes, positive for elongation. Ground Spring deformation is the node displacement along the local axis [K6].
 - `beam_section` is required for Nonlinear static with material nonlinearity and optional otherwise [P5a]. In a Case, `beam_section` and `beam_force` have the same Beam positions, so that each section point has one set of Beam forces [P17].
 - `sx` of `beam_section` and `sx`, `sy` of `shell_stress` include the self-equilibrating stress of a temperature profile ([`loads.md`](loads.md) §2.4) [L24, L25]. The principal and Von Mises stresses are computed from these totals.
