@@ -58,7 +58,7 @@ Until it does, the validator assumes:
   `generator` and `created`, as in the manifest. Missing ones are a `warning`.
 - `entities/<UUID>` is a dataset of 36-character text, or a group with one
   such dataset.
-- Row *k* of `values` is entity *k* of the entity list.
+- Row *k* of `values` is entity *k* of the entity list, unless the quantity has an `entity_index` [P19].
 - A Case in State 0 has no `structural_state` attribute, because State 0 has
   no UUID.
 - Axis 1 of `values` of `beam_force` and `beam_section` is the Beam position.

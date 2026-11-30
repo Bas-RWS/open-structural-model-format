@@ -44,11 +44,20 @@ Each quantity group holds [G4, P2]:
 |---|---|
 | `values` | float32 array by default, float64 allowed: entities × [positions] × components. Chunked, with the shuffle filter and gzip compression [P14]. |
 | `positions` | Optional: Beam positions, section points or shell layers; see §5 |
+| `entity_index` | Optional: 32-bit integer array with one entry per row of `values`, see §3.1 [P19] |
 | attribute `components` | The component names, in the order of the last axis |
 | attribute `units` | The SI unit of each component, for information only. Values are always in the units of [`conventions.md`](conventions.md) §3 [U1]. |
-| attribute `coordinate_system` | `global`, `element_local` or `node_local` [P2] |
+| attribute `coordinate_system` | `global`, `element_local`, `element_deformed` or `node_local` [P2, P21] |
 | attribute `location_type` | `node`, `element_node`, `element_centroid`, `beam_position` or `evaluation_point` [P3] |
 | attribute `entities` | The Analysis Model UUID of the entity list |
+
+### 3.1 Entity index
+
+Without `entity_index`, row *k* of `values` belongs to entity *k* of the entity list, and the rows cover the list from its start [P19]. With `entity_index`, row *k* belongs to entity `entity_index[k]` (0-based position in the entity list). This stores a quantity for only part of the entities, for example `beam_force` for the beam elements only, or `node_displacement` for the nodes that a program reports.
+
+- `entity_index` is one-dimensional, with as many entries as `values` has rows (`error`). Each entry is a valid position in the entity list and occurs at most once (`error`).
+- An entity that has no row has no value for this quantity in this Case. This is not a missing value and gives no finding. NaN keeps its meaning of [P11]: an entity that was expected but has no value.
+- In an Envelope or Combination group, `governing` has the same rows as `values`.
 
 Element-node values are stored unaveraged. Averaging at nodes is postprocessing [P4].
 
@@ -56,7 +65,7 @@ Storage of every dataset [P14]:
 
 - The value type is float32 by default. A writer MAY use float64 for a dataset that needs more than about 7 significant digits. A reader MUST accept both.
 - Every dataset is chunked and compressed with the HDF5 shuffle filter followed by gzip (deflate), level 1 to 9. Both filters are part of every HDF5 library. Another filter may not be readable everywhere (`warning`).
-- Integer datasets (`governing`) are 32-bit integers with the same filters.
+- Integer datasets (`governing`, `entity_index`) are 32-bit integers with the same filters.
 
 An entity without a value, for example in a Combination over different Analysis Models [R17], has NaN. The application reports it with a `warning` [P11].
 
@@ -81,9 +90,12 @@ Sign conventions:
 
 - Beam forces act on the cut face with outward normal +x. They are positive in the positive local directions, so `n` > 0 is tension [P5].
 - A reaction is the sum of the Simple Support and the Ground Springs at the node [P5]. A global restraint of the Analysis Model gives no reaction [AM11].
+- A reaction is the force and moment that the supports exert **on the structure**, in global axes [P20]. *Example:* a load of −10 kN in Z on a cantilever gives `fz` = +10 kN at the fixed end; a tip load of −10 kN at 4 m gives `my` = −40 kN·m there.
+- With the local axes of [`conventions.md`](conventions.md) §4, a positive `my` gives tension at the +z side. A sagging beam along +X (z up) therefore has a negative `my` in the span and a positive `my` over an inner support, and dM/dx = `vz` [P5, B25].
 - Spring deformation is u_J − u_I in local axes, positive for elongation. Ground Spring deformation is the node displacement along the local axis [K6].
 - `beam_section` is required for Nonlinear static with material nonlinearity and optional otherwise [P5a]. In a Case, `beam_section` and `beam_force` have the same Beam positions, so that each section point has one set of Beam forces [P17].
 - `sx` of `beam_section` and `sx`, `sy` of `shell_stress` include the self-equilibrating stress of a temperature profile ([`loads.md`](loads.md) §2.4) [L24, L25]. The principal and Von Mises stresses are computed from these totals.
+- In a Case with geometric nonlinearity (`nonlinear_static` with `geometric`, or a nonlinear stage of a `staged` Task with `geometric`), element results are given in the **deformed element axes** and the quantity has `coordinate_system` = `element_deformed` [P21]. Local x runs along the deformed chord from I to J. Local y and z are the stored axes, turned by the smallest rotation that takes the stored x onto the deformed x and then about x by the mean twist of the end nodes. A program that gives them in the stored axes writes `element_local`; a reader then knows which axes apply.
 - Warping bimoment, Solid plastic strain, energy and damage are stored in an extension [P5, P7].
 
 ### 4.1 Shell stresses from Shell forces

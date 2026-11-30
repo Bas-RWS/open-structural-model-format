@@ -287,7 +287,7 @@ Rules [R28]:
 - Each Imperfection gives an offset (dx, dy, dz) in m, in global axes, at every analysis node. The Task calculates every Case on the analysis node positions plus the sum of the offsets of all its Imperfections. The stored positions of the Analysis Model do not change.
 - The imperfect geometry is used by every kind of Analysis Type, also `linear_static`, `modal` and `linear_buckling`, and by every stage of a `staged` Task.
 - `node_displacement` is the displacement from the imperfect geometry. It does not include the offsets.
-- Element results stay in the stored local axes of the analysis elements. For the small angles of an imperfection the difference with the axes of the imperfect element can be neglected.
+- Element results use the same local axes as the same Case without Imperfections would use.
 - An offset along a globally restrained translation ([`analysis-model.md`](analysis-model.md) §2.1) has no effect. A non-zero one is reported with a `warning`.
 - When an Imperfection changes, the Cases of the Tasks that use it become `stale` [R2].
 
@@ -309,13 +309,17 @@ The height h of a node is its position along minus the gravity vector of the Pro
 
 | Key | Type | Required | Description |
 |---|---|---|---|
-| `list` | UUID → List | yes | The Beams that get a bow. Other members of the List are skipped with a `warning` [O8]. |
+| `list` | UUID → List | one of the two | The Beams that get a bow, each its own bow. Other members of the List are skipped with a `warning` [O8]. |
+| `elements` | array of UUID → analysis element | one of the two | One member as a chain of `beam2` elements in order, for an Analysis Model without Structural Model [R30]. Consecutive elements share a node (`error`). |
+| `analysis_model` | UUID → Analysis Model | with `elements` | The Analysis Model of the elements; MUST be that of every Task that uses it (`error`) |
 | `axis` | enum | yes | `y` or `z`: the local axis of the Beam along which the bow is positive |
 | `amplitude` | number | one of the two | e0 in m at mid-length, signed along `axis` |
 | `ratio` | number | one of the two | e0 / L, signed along `axis`, for example 1/300 |
 | `curve` | enum | no, default `sine` | `sine`: e0 · sin(π s); `parabola`: 4 e0 · s · (1 − s) |
 
-s is the relative position along the Beam (0 to 1 from Node I) and L its length along the arc. The offset at an analysis node of the Beam is the curve value along the local axis of the Beam at s. The `positions` of the `beam2` elements give s [AM8]. The offset at the Beam ends is zero, so neighbouring members keep their connection. A `bow` needs the Structural Model, through the `source` of the analysis elements; on an Analysis Model without Structural Model it is invalid (`error`). Use `offsets` there.
+s is the relative position along the Beam (0 to 1 from Node I) and L its length along the arc. The offset at an analysis node of the Beam is the curve value along the local axis of the Beam at s. The `positions` of the `beam2` elements give s [AM8]. The offset at the Beam ends is zero, so neighbouring members keep their connection. With `list`, a `bow` needs the Structural Model, through the `source` of the analysis elements; on an Analysis Model without Structural Model it is invalid (`error`).
+
+With `elements` [R30], the chain is the member: L is the sum of the element lengths, s is the length along the chain from its first node divided by L, and the axis is the local axis `axis` of the element at that node (at a node between two elements, the first of them). This is for an imported mesh without Structural Model, such as a GSA model with subdivided columns.
 
 **`shape`**: the displaced shape of a Case, mostly a buckling mode [R29].
 

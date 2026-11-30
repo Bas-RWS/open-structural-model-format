@@ -144,7 +144,7 @@ def write_smr(path: Path, smr_options: dict | None = None) -> None:
     """Results of the Case: displacements and Beam forces at three positions."""
     import h5py
 
-    opt = {"components": "n vy vz mt my mz", "section_positions": None, "compression": "gzip"}
+    opt = {"components": "n vy vz mt my mz", "section_positions": None, "compression": "gzip", "entity_index": None}
     opt.update(smr_options or {})
     comp = dict(chunks=True, shuffle=opt["compression"] == "gzip", compression=opt["compression"])
     if opt["compression"] is None:
@@ -166,7 +166,13 @@ def write_smr(path: Path, smr_options: dict | None = None) -> None:
                        location_type="node", entities=AM)
         q = case.create_group("beam_force")
         q.create_dataset("positions", data=np.array([0, 0.5, 1.0], dtype="f4"), **comp)
-        q.create_dataset("values", data=np.zeros((5, 3, 6), dtype="f4"), **comp)
+        if opt["entity_index"] is not None:
+            # Only the two beam elements: rows 3 and 4 of the entity list [P19].
+            idx = np.array(opt["entity_index"], dtype="i4")
+            q.create_dataset("entity_index", data=idx, **comp)
+            q.create_dataset("values", data=np.zeros((len(idx), 3, 6), dtype="f4"), **comp)
+        else:
+            q.create_dataset("values", data=np.zeros((5, 3, 6), dtype="f4"), **comp)
         q.attrs.update(components=opt["components"], units="N N N N.m N.m N.m", coordinate_system="element_local",
                        location_type="beam_position", entities=AM)
         q = case.create_group("beam_section")

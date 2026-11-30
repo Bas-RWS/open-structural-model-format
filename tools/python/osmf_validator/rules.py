@@ -261,6 +261,24 @@ def check_imperfections(model: Model, report: Report) -> None:
                     report.error("IMPERFECTION_MODEL", f"Imperfection {imp.id}: its Case is on another Analysis Model than Task {task.id} [R29]", **where)
                 if case_id in (task.data.get("cases") or []):
                     report.error("IMPERFECTION_CYCLE", f"Imperfection {imp.id}: its Case is a Case of Task {task.id} itself [R29]", **where)
+        elif kind == "bow" and "elements" in d:
+            am = d.get("analysis_model")
+            prev = None
+            for eid in d.get("elements") or []:
+                o = model.objects.get(eid)
+                if o is None or o.type != "AnalysisElement":
+                    continue
+                if o.analysis_model != am or o.data.get("shape") != "beam2":
+                    report.error("IMPERFECTION_CHAIN", f"Imperfection {imp.id}: element {eid} is not a beam2 of Analysis Model {am} [R30]", **where)
+                    break
+                nodes = set(o.data.get("nodes") or [])
+                if prev is not None and not (prev & nodes):
+                    report.error("IMPERFECTION_CHAIN", f"Imperfection {imp.id}: element {eid} does not share a node with the element before it [R30]", **where)
+                    break
+                prev = nodes
+            for task in users.get(imp.id, []):
+                if task.data.get("analysis_model") != am:
+                    report.error("IMPERFECTION_MODEL", f"Imperfection {imp.id} is on another Analysis Model than Task {task.id} [R30]", **where)
         elif kind == "offsets":
             nodes, offs = d.get("nodes") or [], d.get("offsets") or []
             if len(nodes) != len(offs):

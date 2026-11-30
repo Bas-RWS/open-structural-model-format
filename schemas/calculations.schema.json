@@ -779,7 +779,8 @@
         "sign": true,
         "analysis_model": true,
         "nodes": true,
-        "offsets": true
+        "offsets": true,
+        "elements": true
       },
       "required": [
         "number",
@@ -846,6 +847,11 @@
               },
               {
                 "required": [
+                  "elements"
+                ]
+              },
+              {
+                "required": [
                   "list"
                 ]
               },
@@ -908,11 +914,22 @@
                 "parabola"
               ],
               "default": "sine"
+            },
+            "elements": {
+              "type": "array",
+              "items": {
+                "$ref": "core.schema.json#/$defs/Uuid"
+              },
+              "minItems": 1,
+              "uniqueItems": true,
+              "description": "A chain of beam2 analysis elements in order, as one member [R30]."
+            },
+            "analysis_model": {
+              "$ref": "core.schema.json#/$defs/Uuid"
             }
           },
           "required": [
             "kind",
-            "list",
             "axis"
           ],
           "oneOf": [
@@ -939,11 +956,6 @@
           ],
           "not": {
             "anyOf": [
-              {
-                "required": [
-                  "analysis_model"
-                ]
-              },
               {
                 "required": [
                   "base_level"
@@ -985,7 +997,43 @@
                 ]
               }
             ]
-          }
+          },
+          "allOf": [
+            {
+              "oneOf": [
+                {
+                  "required": [
+                    "list"
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "elements"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "analysis_model"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "required": [
+                    "elements",
+                    "analysis_model"
+                  ],
+                  "not": {
+                    "required": [
+                      "list"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
         },
         {
           "type": "object",
@@ -1043,6 +1091,11 @@
               {
                 "required": [
                   "direction"
+                ]
+              },
+              {
+                "required": [
+                  "elements"
                 ]
               },
               {
@@ -1139,6 +1192,11 @@
               {
                 "required": [
                   "direction"
+                ]
+              },
+              {
+                "required": [
+                  "elements"
                 ]
               },
               {

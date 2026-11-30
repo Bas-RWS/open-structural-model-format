@@ -32,7 +32,7 @@ QUANTITIES = {
     "solid_stress": ("sx sy sz txy tyz tzx s1 s2 s3 von_mises tmax", "element"),
     "solid_strain": ("ex ey ez gxy gyz gzx", "element"),
 }
-COORDINATE_SYSTEMS = {"global", "element_local", "node_local"}
+COORDINATE_SYSTEMS = {"global", "element_local", "element_deformed", "node_local"}
 LOCATION_TYPES = {"node", "element_node", "element_centroid", "beam_position", "evaluation_point"}
 
 # ASSUMPTION: results.md G4 lists the root attributes by meaning only. These
@@ -196,7 +196,7 @@ def _check_dataset_storage(ds, report, name, integer=False):
         )
     if integer:
         if ds.dtype != np.int32:
-            report.error("SMR_DTYPE", f"'governing' is {ds.dtype}, not a 32-bit integer [P14]", file=name, path=ds.name)
+            report.error("SMR_DTYPE", f"'{ds.name.rsplit('/', 1)[-1]}' is {ds.dtype}, not a 32-bit integer [P14]", file=name, path=ds.name)
     elif ds.dtype not in (np.float32, np.float64):
         report.error("SMR_DTYPE", f"values are {ds.dtype}, not float32 or float64 [P14]", file=name, path=ds.name)
 
@@ -256,7 +256,10 @@ def _check_quantity(qname, q, report, name, entities, envelope=False):
     ent = _text(q.attrs["entities"]) if "entities" in q.attrs else None
     if ent is not None and ent not in entities:
         report.error("SMR_ENTITIES_REF", f"attribute entities {ent} has no entity list", file=name, path=q.name)
-    elif ent is not None and shape and shape[0] > len(entities[ent]):
+    index = q.get("entity_index")
+    if index is not None:
+        _check_entity_index(index, shape, entities.get(ent) if ent else None, report, name)
+    elif ent is not None and ent in entities and shape and shape[0] > len(entities[ent]):
         report.error(
             "SMR_SHAPE",
             f"values have {shape[0]} entity rows, the entity list has {len(entities[ent])}",
@@ -276,6 +279,23 @@ def _check_quantity(qname, q, report, name, entities, envelope=False):
     if data is not None and data.dtype.kind == "f" and np.isnan(data).any():
         report.warning("SMR_NAN", "values hold NaN: entities without a value [P11]", file=name, path=values.name)
     return values
+
+
+def _check_entity_index(index, shape, entity_list, report, name):
+    """Optional entity_index: one valid, unique position in the entity list per row [P19]."""
+    if not isinstance(index, h5py.Dataset) or index.ndim != 1 or index.dtype.kind not in "iu":
+        report.error("SMR_ENTITY_INDEX", "entity_index is not a one-dimensional integer dataset [P19]", file=name,
+                     path=getattr(index, "name", None))
+        return
+    _check_dataset_storage(index, report, name, integer=True)
+    if shape and index.shape[0] != shape[0]:
+        report.error("SMR_ENTITY_INDEX", f"entity_index has {index.shape[0]} entries, values has {shape[0]} rows [P19]",
+                     file=name, path=index.name)
+    idx = index[()]
+    if idx.size and (idx.min() < 0 or (entity_list is not None and idx.max() >= len(entity_list))):
+        report.error("SMR_ENTITY_INDEX", "entity_index points outside the entity list [P19]", file=name, path=index.name)
+    if len(np.unique(idx)) != idx.size:
+        report.error("SMR_ENTITY_INDEX", "entity_index holds an entity twice [P19]", file=name, path=index.name)
 
 
 def _check_case(case_id, grp, report, name, model, entities):
