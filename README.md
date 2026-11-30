@@ -68,7 +68,7 @@ Packages and result files can be checked with the reference validator in
 
 ## Repository structure
 
-- `docs/` — vision, principles, architecture and roadmap
+- `docs/` — vision, principles, architecture, roadmap and the importer guide
 - `specification/` — formal format specification
 - `schemas/` — machine-readable schemas
 - `examples/` — example OSMF projects and datasets

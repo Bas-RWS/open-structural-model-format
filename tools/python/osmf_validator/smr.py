@@ -38,6 +38,16 @@ LOCATION_TYPES = {"node", "element_node", "element_centroid", "beam_position", "
 # ASSUMPTION: results.md G4 lists the root attributes by meaning only. These
 # names follow the manifest.
 ROOT_ATTRIBUTES = ("format_version", "project", "file", "generator", "created")
+CASE_ATTRIBUTES = {"label", "task", "analysis_model", "structural_state", "analysis_type"}
+QUANTITY_ATTRIBUTES = {"components", "units", "coordinate_system", "location_type", "entities"}
+# results.md 2.1: the attribute each analysis type with sub-results requires [P22]
+SUB_RESULT_ATTRIBUTES = {"linear_buckling": "load_factor", "modal": "frequency"}
+
+
+def _check_unknown_attributes(obj, known, report, name):
+    """Attributes the spec does not list are kept, ignored and reported [P23]."""
+    for attr in sorted(set(obj.attrs) - set(known)):
+        report.warning("SMR_UNKNOWN_ATTRIBUTE", f"unknown attribute '{attr}' is ignored [P23]", file=name, path=obj.name)
 
 
 def _text(v) -> str:
@@ -98,6 +108,7 @@ def check_smr(
 
 
 def _check_root(f, report, name, model, supported_major):
+    _check_unknown_attributes(f, ROOT_ATTRIBUTES, report, name)
     missing = [a for a in ROOT_ATTRIBUTES if a not in f.attrs]
     if missing:
         report.warning(
@@ -223,6 +234,7 @@ def _check_quantity(qname, q, report, name, entities, envelope=False):
         report.error("SMR_VALUES_MISSING", "quantity group has no 'values' dataset [G4]", file=name, path=q.name)
         return None
     _check_dataset_storage(values, report, name)
+    _check_unknown_attributes(q, QUANTITY_ATTRIBUTES, report, name)
     for attr in ("components", "coordinate_system", "location_type", "entities"):
         if attr not in q.attrs:
             report.error("SMR_ATTRIBUTE_MISSING", f"attribute '{attr}' is missing [P2]", file=name, path=q.name)
@@ -306,6 +318,11 @@ def _check_case(case_id, grp, report, name, model, entities):
     for attr in ("label", "task", "analysis_model", "analysis_type"):
         if attr not in grp.attrs:
             report.error("SMR_ATTRIBUTE_MISSING", f"Case attribute '{attr}' is missing [G4]", **where)
+    _check_unknown_attributes(grp, CASE_ATTRIBUTES, report, name)
+    analysis_type = _text(grp.attrs["analysis_type"]) if "analysis_type" in grp.attrs else None
+    for key, sub in grp.items():
+        if isinstance(sub, h5py.Group) and key.isdigit():
+            _check_sub_result(sub, analysis_type, report, name)
     target = model.objects.get(case_id) if model is not None else None
     if model is not None and not model.fragments:
         if target is None:
@@ -334,6 +351,38 @@ def _check_case(case_id, grp, report, name, model, entities):
         by_sub.setdefault(sub, {})[qname] = (q, values)
     for sub, quantities in by_sub.items():
         _check_same_positions(quantities, report, name)
+
+
+def _check_sub_result(sub, analysis_type, report, name):
+    """A sub-result group carries load_factor (buckling) or frequency (modal) [P22]."""
+    required = SUB_RESULT_ATTRIBUTES.get(analysis_type)
+    if analysis_type is not None and required is None:
+        report.warning(
+            "SMR_SUB_RESULT",
+            f"a Case of analysis type {analysis_type} has no sub-results [R6, P22]",
+            file=name,
+            path=sub.name,
+        )
+    for attr in sorted(sub.attrs):
+        if attr in SUB_RESULT_ATTRIBUTES.values() and attr != required:
+            report.warning(
+                "SMR_SUB_RESULT",
+                f"attribute '{attr}' does not belong to analysis type {analysis_type} [P22]",
+                file=name,
+                path=sub.name,
+            )
+        elif attr not in SUB_RESULT_ATTRIBUTES.values():
+            report.warning("SMR_UNKNOWN_ATTRIBUTE", f"unknown attribute '{attr}' is ignored [P23]", file=name, path=sub.name)
+    if required is not None:
+        if required not in sub.attrs:
+            report.error("SMR_SUB_RESULT", f"sub-result has no attribute '{required}' [P22]", file=name, path=sub.name)
+        else:
+            try:
+                value = float(np.asarray(sub.attrs[required]).ravel()[0])
+            except (TypeError, ValueError, IndexError):
+                value = float("nan")
+            if not np.isfinite(value) or (required == "frequency" and value < 0):
+                report.error("SMR_SUB_RESULT", f"'{required}' is not a valid number [P22]", file=name, path=sub.name)
 
 
 def _check_same_positions(quantities, report, name):
@@ -368,6 +417,7 @@ def _check_same_positions(quantities, report, name):
 
 def _check_envelope(env_id, grp, report, name, model, entities):
     where = dict(file=name, path=grp.name, uuids=[env_id])
+    _check_unknown_attributes(grp, (), report, name)
     if model is not None and not model.fragments:
         target = model.objects.get(env_id)
         if target is None or target.type not in ("Envelope", "Combination", "ScaledModes"):

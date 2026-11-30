@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 
 from .findings import Report
-from .model import Model
+from .model import ELEMENT_TYPES, Model
 
 ISOTROPIC_KEYS = ("elastic_modulus", "poisson_ratio", "shear_modulus", "thermal_expansion")
 
@@ -261,6 +261,21 @@ def check_imperfections(model: Model, report: Report) -> None:
                     report.error("IMPERFECTION_MODEL", f"Imperfection {imp.id}: its Case is on another Analysis Model than Task {task.id} [R29]", **where)
                 if case_id in (task.data.get("cases") or []):
                     report.error("IMPERFECTION_CYCLE", f"Imperfection {imp.id}: its Case is a Case of Task {task.id} itself [R29]", **where)
+        elif kind == "bow" and "list" in d and not model.fragments:
+            members = resolve_list(model, d["list"])
+            other = [m for m in members if model.objects[m].type != "Beam"]
+            if other:
+                report.warning(
+                    "IMPERFECTION_LIST_MEMBER",
+                    f"Imperfection {imp.id}: {len(other)} member(s) of its List are not Beams and get no bow [R29, O8]",
+                    file=imp.file, path=imp.path, uuids=[imp.id] + other[:10],
+                )
+            if not members or len(other) == len(members):
+                report.warning(
+                    "IMPERFECTION_LIST_MEMBER",
+                    f"Imperfection {imp.id}: its List holds no Beams, so the bow has no effect [R29]",
+                    **where,
+                )
         elif kind == "bow" and "elements" in d:
             am = d.get("analysis_model")
             prev = None
@@ -294,8 +309,89 @@ def check_imperfections(model: Model, report: Report) -> None:
                     report.error("IMPERFECTION_MODEL", f"Imperfection {imp.id} is on another Analysis Model than Task {task.id} [R29]", **where)
 
 
+def _definitions_used(model: Model, obj) -> set[str]:
+    """The Property of an element and the Material and Sections of that Property [O18]."""
+    out = set()
+    for key, value in obj.data.items():
+        if key.endswith("property") and isinstance(value, str):
+            out.add(value)
+            prop = model.objects.get(value)
+            if prop is not None:
+                for k in ("material", "section", "section_i", "section_j"):
+                    if isinstance(prop.data.get(k), str):
+                        out.add(prop.data[k])
+    return out
+
+
+def resolve_list(model: Model, list_id: str, _seen=None) -> list[str]:
+    """Members of a List as UUIDs of objects in the package [core-objects.md 5.2].
+
+    Unknown references are left out; cycles are reported by check_lists.
+    """
+    seen = set() if _seen is None else _seen
+    lst = model.objects.get(list_id)
+    if lst is None or lst.type != "List" or list_id in seen:
+        return []
+    seen.add(list_id)
+    include, exclude = set(), set()
+    elements = [o for o in model.objects.values() if o.type in ELEMENT_TYPES]
+    for term in lst.data.get("terms") or []:
+        kind, ref = term.get("kind"), term.get("ref")
+        if kind == "object":
+            found = {ref} if ref in model.objects else set()
+        elif kind == "group":
+            label = term.get("label") or ""
+            subs = term.get("include_subgroups", True)
+            found = {o.id for o in elements
+                     if o.data.get("group") == label or (subs and str(o.data.get("group", "")).startswith(label + "_"))}
+        elif kind == "property":
+            found = {o.id for o in elements if ref in _definitions_used(model, o)}
+        elif kind == "list":
+            found = set(resolve_list(model, ref, seen))
+        else:
+            found = set()
+        (exclude if term.get("mode") == "exclude" else include).update(found)
+    seen.discard(list_id)
+    return sorted(include - exclude)
+
+
+def check_shear_areas(model: Model, report: Report) -> None:
+    """A Section without shear areas under a Beam of element type `beam` gives one warning [M12].
+
+    Only `explicit` and `library` Sections: for the other definitions the
+    application computes the shear areas.
+    """
+    users: dict[str, int] = {}
+    for prop in model.of_type("BeamProperty"):
+        if prop.data.get("element_type") != "beam":
+            continue
+        count = sum(1 for b in model.of_type("Beam") if b.data.get("beam_property") == prop.id)
+        count += sum(1 for e in model.of_type("AnalysisElement")
+                     if e.data.get("property") == prop.id and not e.data.get("source"))
+        if not count:
+            continue
+        for key in ("section_i", "section_j"):
+            sid = prop.data.get(key)
+            if isinstance(sid, str) and (key == "section_i" or sid != prop.data.get("section_i")):
+                users[sid] = users.get(sid, 0) + count
+    for sid, count in sorted(users.items()):
+        sec = model.objects.get(sid)
+        if sec is None or sec.data.get("definition") not in ("explicit", "library"):
+            continue
+        props = sec.data.get("properties") or {}
+        missing = [k for k in ("shear_area_y", "shear_area_z") if k not in props]
+        if missing:
+            report.warning(
+                "SECTION_NO_SHEAR_AREA",
+                f"Section {sid} has no {' and '.join(missing)}: {count} element(s) with element type 'beam' "
+                f"get no shear deformation in that direction [M12]",
+                file=sec.file, path=sec.path, uuids=[sid],
+            )
+
+
 def run(model: Model, report: Report) -> None:
     check_materials(model, report)
     check_plate_stiffness(model, report)
     check_global_restraints(model, report)
     check_imperfections(model, report)
+    check_shear_areas(model, report)

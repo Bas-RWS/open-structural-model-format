@@ -391,3 +391,53 @@ def test_bow_list_and_elements(validator, tmp_path):
                                  "axis": "z", "ratio": 0.003})
 
     assert "SCHEMA" in errors(run(validator, tmp_path, edited(edit)))
+
+
+# ---------------------------------------------------------------------------
+# Sub-result attributes [P22], unknown attributes [P23], shear areas [M12], bow Lists [R29]
+
+
+def test_unknown_smr_attribute(validator, tmp_path):
+    report = run(validator, tmp_path, smr_options={"extra_attribute": "solver_note"})
+    assert "SMR_UNKNOWN_ATTRIBUTE" in warnings(report) and not errors(report), report.to_text()
+
+
+def test_buckling_load_factor_is_clean(validator, tmp_path):
+    opts = {"analysis_type": "linear_buckling", "sub_result": {"load_factor": 6.48}}
+    report = run(validator, tmp_path, smr_options=opts)
+    assert not errors(report) and not warnings(report), report.to_text()
+
+
+def test_buckling_without_load_factor(validator, tmp_path):
+    opts = {"analysis_type": "linear_buckling", "sub_result": {}}
+    assert "SMR_SUB_RESULT" in errors(run(validator, tmp_path, smr_options=opts))
+
+
+def test_modal_with_load_factor(validator, tmp_path):
+    opts = {"analysis_type": "modal", "sub_result": {"load_factor": 2.0}}
+    report = run(validator, tmp_path, smr_options=opts)
+    assert "SMR_SUB_RESULT" in errors(report) and "SMR_SUB_RESULT" in warnings(report)
+
+
+def test_section_without_shear_area(validator, tmp_path):
+    def edit(data):
+        del data["structural/model.json"]["sections"][0]["properties"]["shear_area_z"]
+
+    report = run(validator, tmp_path, edited(edit))
+    found = [f for f in report.findings if f.code == "SECTION_NO_SHEAR_AREA"]
+    assert len(found) == 1 and found[0].severity == "warning", report.to_text()
+
+
+def test_bow_list_with_node(validator, tmp_path):
+    lst = "80000000-0000-4000-8000-000000000003"
+
+    def edit(data):
+        data["structural/model.json"]["lists"] = [
+            {"id": lst, "type": "List", "number": 1,
+             "terms": [{"mode": "include", "kind": "group", "label": "G1"},
+                       {"mode": "include", "kind": "object", "ref": mm.N1}]}]
+        _add_imperfection(data, {"kind": "bow", "list": lst, "axis": "z", "ratio": 0.003})
+
+    report = run(validator, tmp_path, edited(edit))
+    found = [f for f in report.findings if f.code == "IMPERFECTION_LIST_MEMBER"]
+    assert len(found) == 1 and mm.N1 in found[0].uuids, report.to_text()
