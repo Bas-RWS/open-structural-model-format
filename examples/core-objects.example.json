@@ -29,6 +29,20 @@
   ],
   "lists": [
     {
+      "id": "8a9b0c1d-2e3f-4a4b-9c5d-7e8f9a0b1c01",
+      "type": "List",
+      "number": 2,
+      "name": "Main girders",
+      "source_text": "G1_1",
+      "terms": [
+        {
+          "mode": "include",
+          "kind": "group",
+          "label": "G1_1"
+        }
+      ]
+    },
+    {
       "id": "5d4c3b2a-6e7f-4a8b-9c0d-1e2f3a4b5c61",
       "type": "List",
       "number": 1,

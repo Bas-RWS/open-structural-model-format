@@ -72,10 +72,11 @@ python -m pytest                 # unit tests and the examples
 python -m tests.examples         # report on the examples only
 ```
 
-The examples are fragments of one bridge, not a complete package. Each is
+The examples are the parts of one bridge, spread over files per domain. Each is
 checked against the schemas that [`examples/README.md`](../../examples/README.md)
-names for it, and all of them together as one model. References to objects that
-no example defines are reported as warnings.
+names for it, and all of them together as one model. Together they must give no
+finding at all, not even a warning, so that every reference in the examples
+resolves.
 
 `tests/minimal.py` builds a small, complete package with a result file; the
 tests change it to check that each rule is found.

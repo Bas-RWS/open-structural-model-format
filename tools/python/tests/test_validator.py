@@ -41,9 +41,10 @@ def edited(fn):
 # Valid input
 
 
-def test_examples_have_no_errors():
+def test_examples_are_clean():
+    """The examples together form one bridge: no errors and no warnings."""
     report = validate_examples()
-    assert not report.has_errors, report.to_text()
+    assert report.findings == [], report.to_text()
 
 
 def test_minimal_package_is_clean(validator, tmp_path):

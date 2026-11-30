@@ -1,7 +1,8 @@
 """Validate the examples of the repository.
 
 Each example is checked against the schemas that examples/README.md names for
-it, and all examples are then checked together as one model (fragments). Run:
+it, and all examples are then checked together as one model. Together they
+form one bridge, so every finding, also a warning, fails the check. Run:
 
     python -m tests.examples            (from tools/python)
 """
@@ -57,4 +58,4 @@ def validate_examples() -> Report:
 if __name__ == "__main__":
     r = validate_examples()
     print(r.to_text())
-    sys.exit(1 if r.has_errors else 0)
+    sys.exit(1 if r.findings else 0)

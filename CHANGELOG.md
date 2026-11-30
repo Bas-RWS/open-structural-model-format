@@ -47,6 +47,12 @@ practical tests.
   added to `springs.example.json`); in `analysis-model.example.json` the
   slab element referred to a Shell Property that does not exist, and the
   analysis element numbers did not follow O16.
+- The examples now form one complete bridge: every reference resolves. Added
+  the bearing Nodes and the corner Nodes of the Shells and the Solid (a Shell
+  takes its geometry from its Nodes), the temporary support of the
+  construction stages, the List used by the Design Check, and the sources of
+  the mapped Loads and coupling in the Analysis Model. The cantilever slab now
+  lies next to the deck slab edge that its line hinge connects.
 - The example manifest now has `format_version` 0.9.0.
 
 ### Tools
