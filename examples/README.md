@@ -17,3 +17,5 @@
 | [calculations.example.json](calculations.example.json) | Staged bridge Task with times for creep and shrinkage, linear and nonlinear traffic Tasks, modal, response spectrum and buckling Tasks, Scaled Modes, a second-order Task with Imperfections (buckling mode and bow), SLS and ULS Combinations, Envelope, Design Check | [calculations.schema.json](../schemas/calculations.schema.json) |
 | [constraints-mass.example.json](constraints-mass.example.json) | Rigid link, Beam-to-Shell-edge coupling, line hinge between plates, node and Beam Mass | [constraints-mass.schema.json](../schemas/constraints-mass.schema.json) |
 | [prestress.example.json](prestress.example.json) | Bonded Tendon with a draped path in the main girder, jacked at both ends | [prestress.schema.json](../schemas/prestress.schema.json) |
+
+The folder [trial-imports](trial-imports/) holds packages from the trial importers (without their result files), validated on every pull request.

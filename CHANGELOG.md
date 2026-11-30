@@ -44,6 +44,8 @@ Combinations and Envelopes).
   different Analysis Models, and when a Combination has no entity in common
   over its terms [R17]; checks zero-length Section lines [M21]; knows
   `coupling_force` [P25]; a shear area given by a modifier counts for [M12].
+- The GSA arch bridge package (without results) is in `examples/trial-imports/`
+  and is validated on every pull request (`python -m tests.trial_imports`).
 
 ### Documentation
 
