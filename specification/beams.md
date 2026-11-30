@@ -94,6 +94,10 @@ For `bar`, `strut` and `tie`, releases are ignored with a `warning`, because the
 
 An offset is the vector from the Node to the actual member end (end = node + offset), in the local y and z axes of the node line I→J [B10]. There are no axial offsets. Offsets at I and J are independent. Node geometry is unchanged. Section alignments (such as "top flush") are converted to explicit offsets on input [B10].
 
+Beam Loads and self-weight act on the member axis, the line between the member ends (node + offset), not on the node line [B26]. A load at position s acts at the point s of the node line ([`loads.md`](loads.md) §2.3), moved by the offset interpolated linearly between `offset_i` and `offset_j`. Relative to the node line, each load therefore has an extra moment: the offset × the load. A program that applies Beam Loads on the node line adds this moment.
+
+*Example:* a main girder with `offset_i` = `offset_j` = [0, −0.46] and a wind load along global Y. The load acts 0.46 m below the node line. In GSA this is the same: GSA applies Beam Loads on the offset axis.
+
 ### 3.3 Releases
 
 A Release is an object with one key per local DOF at that end [B20], like the Simple Support of [`nodes.md`](nodes.md) §2:

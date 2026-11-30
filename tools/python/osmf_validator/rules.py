@@ -5,6 +5,7 @@ from __future__ import annotations
 import numpy as np
 
 from .findings import Report
+from . import model as m
 from .model import ELEMENT_TYPES, Model
 
 ISOTROPIC_KEYS = ("elastic_modulus", "poisson_ratio", "shear_modulus", "thermal_expansion")
@@ -379,7 +380,9 @@ def check_shear_areas(model: Model, report: Report) -> None:
         if sec is None or sec.data.get("definition") not in ("explicit", "library"):
             continue
         props = sec.data.get("properties") or {}
-        missing = [k for k in ("shear_area_y", "shear_area_z") if k not in props]
+        mods = sec.data.get("modifiers") or {}
+        missing = [k for k in ("shear_area_y", "shear_area_z")
+                   if k not in props and "value" not in (mods.get(k) or {})]  # [M18]
         if missing:
             report.warning(
                 "SECTION_NO_SHEAR_AREA",
@@ -389,9 +392,228 @@ def check_shear_areas(model: Model, report: Report) -> None:
             )
 
 
+# ---------------------------------------------------------------------------
+# Structural States on analysis objects [T11]
+
+ANALYSIS_DELTA_TARGETS = {
+    "add": {"AnalysisElement", "AnalysisCoupling"},
+    "remove": {"AnalysisElement", "AnalysisCoupling"},
+    "replace": {"AnalysisElement"},
+    "change_support": {"AnalysisNode"},
+}
+ANALYSIS_OBJECT_TYPES = {"AnalysisElement", "AnalysisCoupling", "AnalysisNode"}
+
+
+def _state_chain(model: Model, state_id: str) -> list:
+    chain, seen = [], set()
+    while state_id and state_id not in seen:
+        seen.add(state_id)
+        st = model.objects.get(state_id)
+        if st is None or st.type != "StructuralState":
+            break
+        chain.append(st)
+        state_id = st.data.get("parent")
+    return chain
+
+
+def check_states(model: Model, report: Report) -> None:
+    """Deltas on analysis objects, without a Structural Model [T11]."""
+    states = model.of_type("StructuralState")
+    if not states:
+        return
+    analysis_deltas = structural_deltas = 0
+    for st in states:
+        for i, delta in enumerate(st.data.get("deltas") or []):
+            if not isinstance(delta, dict):
+                continue
+            kind, field = delta.get("kind"), delta.get("field")
+            target = model.objects.get(delta.get("object"))
+            where = dict(file=st.file, path=f"{st.path}/deltas/{i}", uuids=[st.id])
+            if target is None:
+                continue  # reported as an unresolved reference
+            if target.type in ANALYSIS_OBJECT_TYPES:
+                analysis_deltas += 1
+                allowed = ANALYSIS_DELTA_TARGETS.get(kind, set())
+                if target.type not in allowed:
+                    report.error(
+                        "STATE_DELTA_TYPE",
+                        f"a '{kind}' delta cannot act on an {target.type} [T11]",
+                        **where,
+                    )
+                elif kind == "replace":
+                    if field != "property":
+                        report.error(
+                            "STATE_DELTA_FIELD",
+                            f"a replace on an analysis element has field 'property', not '{field}' [T11]",
+                            **where,
+                        )
+                    else:
+                        kind_ = m.SHAPES.get(target.data.get("shape"), (None, None))[1]
+                        value = model.objects.get(delta.get("value"))
+                        expected = m.KIND_PROPERTY.get(kind_)
+                        if value is not None and expected and value.type != expected:
+                            report.error(
+                                "STATE_DELTA_FIELD",
+                                f"a {target.data.get('shape')} element needs a {expected}, not a {value.type} [T11]",
+                                **where,
+                            )
+            else:
+                if field == "property":
+                    report.error(
+                        "STATE_DELTA_FIELD",
+                        f"field 'property' is only for an analysis element, not a {target.type} [T11]",
+                        **where,
+                    )
+                if target.type in m.ELEMENT_TYPES or target.type == "Node":
+                    structural_deltas += 1
+    if analysis_deltas and structural_deltas:
+        report.error(
+            "STATE_MIXED",
+            f"{structural_deltas} deltas act on Structural Model elements or Nodes and {analysis_deltas} on "
+            f"analysis objects; a package uses one or the other [T11]",
+        )
+    if not analysis_deltas:
+        return
+    state_model: dict[str, set] = {}
+    for st in states:
+        ams = set()
+        for s_ in _state_chain(model, st.id):
+            for delta in s_.data.get("deltas") or []:
+                target = model.objects.get(delta.get("object")) if isinstance(delta, dict) else None
+                if target is not None and target.type in ANALYSIS_OBJECT_TYPES and target.analysis_model:
+                    ams.add(target.analysis_model)
+        state_model[st.id] = ams
+        if len(ams) > 1:
+            report.error(
+                "STATE_ANALYSIS_MODEL",
+                f"State {st.data.get('number')} and its ancestors act on {len(ams)} Analysis Models; one is allowed [T11]",
+                file=st.file, path=st.path, uuids=[st.id, *sorted(ams)],
+            )
+    for task in model.of_type("AnalysisTask"):
+        am = task.data.get("analysis_model")
+        at = task.data.get("analysis_type") or {}
+        used = [task.data.get("structural_state")] + [
+            s_.get("state") for s_ in at.get("stages") or [] if isinstance(s_, dict)
+        ]
+        for sid in used:
+            ams = state_model.get(sid) if sid else None
+            if ams and len(ams) == 1 and am not in ams:
+                report.error(
+                    "STATE_ANALYSIS_MODEL",
+                    f"Task {task.data.get('number')} uses a State with deltas on another Analysis Model [T11]",
+                    file=task.file, path=task.path, uuids=[task.id, sid],
+                )
+
+
+# ---------------------------------------------------------------------------
+# Combinations and Envelopes over Analysis Models [R17]
+
+
+def _case_analysis_model(model: Model, case_id: str):
+    case = model.objects.get(case_id)
+    if case is None:
+        return None
+    am = (case.data.get("snapshot") or {}).get("analysis_model")
+    if am:
+        return am
+    task = _task_of_case(model, case_id)
+    return task.data.get("analysis_model") if task else None
+
+
+def _analysis_models(model: Model, ref: dict, _seen=None) -> list[set]:
+    """The Analysis Models of the terms or members of a Combination or Envelope, one set per term."""
+    _seen = _seen if _seen is not None else set()
+    out: list[set] = []
+    for t in ref:
+        if not isinstance(t, dict):
+            continue
+        if "case" in t:
+            am = _case_analysis_model(model, t["case"])
+            out.append({am} if am else set())
+        elif "scaled_modes" in t:
+            sm = model.objects.get(t["scaled_modes"])
+            am = _case_analysis_model(model, sm.data.get("case")) if sm else None
+            out.append({am} if am else set())
+        elif "either" in t or "all" in t:
+            for sub in _analysis_models(model, t.get("either") or t.get("all") or [], _seen):
+                out.append(sub)
+        else:
+            oid = t.get("combination") or t.get("envelope")
+            if not oid or oid in _seen:
+                continue
+            _seen.add(oid)
+            o = model.objects.get(oid)
+            if o is None:
+                continue
+            union = set()
+            for sub in _analysis_models(model, o.data.get("terms") or o.data.get("members") or [], _seen):
+                union |= sub
+            out.append(union)
+    return out
+
+
+def check_combination_models(model: Model, report: Report) -> None:
+    """Terms or members on different Analysis Models give a warning [R17].
+
+    A Combination is computed only for entities with a result in every term,
+    so when the Analysis Models share no entity it has no result at all.
+    """
+    entities: dict[str, set] = {}
+    for o in model.objects.values():
+        if o.analysis_model and o.type in ANALYSIS_OBJECT_TYPES:
+            entities.setdefault(o.analysis_model, set()).add(o.id)
+    for o in model.of_type("Combination", "Envelope"):
+        refs = o.data.get("terms") if o.type == "Combination" else o.data.get("members")
+        per_term = _analysis_models(model, refs or [], {o.id})
+        ams = set().union(*per_term) if per_term else set()
+        if len(ams) < 2:
+            continue
+        where = dict(file=o.file, path=o.path, uuids=[o.id, *sorted(ams)])
+        report.warning(
+            "COMBINATION_ANALYSIS_MODELS",
+            f"{o.type} {o.data.get('number')} combines Cases of {len(ams)} Analysis Models; "
+            f"results are matched by entity UUID [R17]",
+            **where,
+        )
+        if o.type == "Combination":
+            common = None
+            for term in per_term:
+                ids = set().union(*(entities.get(a, set()) for a in term)) if term else None
+                if ids is None:
+                    continue
+                common = ids if common is None else common & ids
+            if common is not None and not common:
+                report.warning(
+                    "COMBINATION_NO_COMMON_ENTITY",
+                    f"Combination {o.data.get('number')}: no entity has a result in every term, "
+                    f"so it has no result at all [R17]",
+                    **where,
+                )
+
+
+# ---------------------------------------------------------------------------
+# Section lines [M21]
+
+
+def check_section_lines(model: Model, report: Report) -> None:
+    for sec in model.of_type("Section"):
+        for i, line in enumerate((sec.data.get("geometry") or {}).get("lines") or []):
+            a, b = line.get("start"), line.get("end")
+            if isinstance(a, list) and isinstance(b, list) and len(a) == len(b) == 2:
+                if float(np.hypot(b[0] - a[0], b[1] - a[1])) < 1e-9:
+                    report.error(
+                        "SECTION_LINE_LENGTH",
+                        "a line of a geometry Section has zero length [M21]",
+                        file=sec.file, path=f"{sec.path}/geometry/lines/{i}", uuids=[sec.id],
+                    )
+
+
 def run(model: Model, report: Report) -> None:
     check_materials(model, report)
     check_plate_stiffness(model, report)
     check_global_restraints(model, report)
     check_imperfections(model, report)
     check_shear_areas(model, report)
+    check_states(model, report)
+    check_combination_models(model, report)
+    check_section_lines(model, report)

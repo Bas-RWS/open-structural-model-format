@@ -441,3 +441,144 @@ def test_bow_list_with_node(validator, tmp_path):
     report = run(validator, tmp_path, edited(edit))
     found = [f for f in report.findings if f.code == "IMPERFECTION_LIST_MEMBER"]
     assert len(found) == 1 and mm.N1 in found[0].uuids, report.to_text()
+
+
+# ---------------------------------------------------------------------------
+# 0.10.0: States on analysis objects, Combinations over Analysis Models,
+# Section modifiers and lines, coupling_force
+
+
+ST = "90000000-0000-4000-8000-000000000001"
+BPROP2 = "20000000-0000-4000-8000-000000000004"
+
+
+def _loose(data):
+    """The minimal package as an Analysis Model without Structural Model [A2]."""
+    s = data["structural/model.json"]
+    for key in ("nodes", "beams", "loads"):
+        s.pop(key)
+    a = _am(data)
+    a["analysis_nodes"]["source"] = [None, None, None]
+    a["analysis_elements"].pop("source")
+    a["analysis_elements"].pop("positions")
+    a["loads"][0].pop("source")
+    a["analysis_nodes"]["number"] = [1, 2, 3]
+    s["beam_properties"].append(dict(s["beam_properties"][0], id=BPROP2, number=2))
+
+
+def _state(data, deltas):
+    data["structural/model.json"]["structural_states"] = [
+        {"id": ST, "type": "StructuralState", "number": 1, "name": "Stage 2", "deltas": deltas}
+    ]
+
+
+def test_state_on_analysis_element_is_clean(validator, tmp_path):
+    def edit(data):
+        _loose(data)
+        _state(data, [{"kind": "replace", "object": mm.AE2, "field": "property", "value": BPROP2},
+                      {"kind": "change_support", "object": mm.AN3, "support": {"z": "fixed"}}])
+        data["calculations/calculations.json"]["analysis_tasks"][0]["structural_state"] = ST
+
+    report = run(validator, tmp_path, edited(edit))
+    assert report.findings == [], report.to_text()
+
+
+def test_state_property_of_wrong_kind(validator, tmp_path):
+    def edit(data):
+        _loose(data)
+        _state(data, [{"kind": "replace", "object": mm.AE2, "field": "property", "value": mm.MAT}])
+
+    report = run(validator, tmp_path, edited(edit))
+    assert "REF_WRONG_TYPE" in errors(report)
+
+
+def test_state_delta_on_analysis_node_kind(validator, tmp_path):
+    def edit(data):
+        _loose(data)
+        _state(data, [{"kind": "remove", "object": mm.AN3}])
+
+    assert "STATE_DELTA_TYPE" in errors(run(validator, tmp_path, edited(edit)))
+
+
+def test_state_field_property_on_beam(validator, tmp_path):
+    def edit(data):
+        data["structural/model.json"]["beam_properties"].append(
+            dict(data["structural/model.json"]["beam_properties"][0], id=BPROP2, number=2))
+        _state(data, [{"kind": "replace", "object": mm.BEAM, "field": "property", "value": BPROP2}])
+
+    assert "STATE_DELTA_FIELD" in errors(run(validator, tmp_path, edited(edit)))
+
+
+def test_state_mixed_structural_and_analysis(validator, tmp_path):
+    def edit(data):
+        _state(data, [{"kind": "remove", "object": mm.AE2}, {"kind": "change_support", "object": mm.N2, "support": {}}])
+
+    assert "STATE_MIXED" in errors(run(validator, tmp_path, edited(edit)))
+
+
+def test_combination_over_two_analysis_models(validator, tmp_path):
+    am2, task2, case2 = ("50000000-0000-4000-8000-000000000002", "60000000-0000-4000-8000-000000000012",
+                         "60000000-0000-4000-8000-000000000022")
+
+    def edit(data):
+        other = json.loads(json.dumps(_am(data)).replace("51000000", "54000000").replace("52000000", "55000000")
+                           .replace("53000000", "56000000"))
+        other["analysis_model"].update(id=am2, number=2)
+        data[f"analysis/{am2}.json"] = other
+        c = data["calculations/calculations.json"]
+        c["analysis_tasks"].append(dict(c["analysis_tasks"][0], id=task2, number=2, analysis_model=am2, cases=[case2]))
+        c["analysis_cases"].append(dict(c["analysis_cases"][0], id=case2, number=2))
+        c["combinations"][0]["terms"].append({"case": case2})
+
+    report = run(validator, tmp_path, edited(edit))
+    assert {"COMBINATION_ANALYSIS_MODELS", "COMBINATION_NO_COMMON_ENTITY"} <= warnings(report)
+
+
+def test_section_modifiers_and_lines_are_clean(validator, tmp_path):
+    def edit(data):
+        sec = data["structural/model.json"]["sections"][0]
+        sec.update(definition="geometry", geometry={"lines": [
+            {"start": [-0.15, 0.1425], "end": [0.15, 0.1425], "thickness": 0.014},
+            {"start": [-0.15, -0.1425], "end": [0.15, -0.1425], "thickness": 0.014},
+            {"start": [0, -0.1425], "end": [0, 0.1425], "thickness": 0.0085}]},
+            modifiers={"i_t": {"value": 1e-6}, "i_z": {"factor": 0.5}})
+        sec.pop("properties")
+
+    report = run(validator, tmp_path, edited(edit))
+    assert report.findings == [], report.to_text()
+
+
+def test_section_line_zero_length(validator, tmp_path):
+    def edit(data):
+        sec = data["structural/model.json"]["sections"][0]
+        sec.update(definition="geometry", geometry={"lines": [{"start": [0, 0], "end": [0, 0], "thickness": 0.01}]})
+        sec.pop("properties")
+
+    assert "SECTION_LINE_LENGTH" in errors(run(validator, tmp_path, edited(edit)))
+
+
+def test_modifier_i_yz_factor_is_schema_error(validator, tmp_path):
+    def edit(data):
+        data["structural/model.json"]["sections"][0]["modifiers"] = {"i_yz": {"factor": 2}}
+
+    assert "SCHEMA" in errors(run(validator, tmp_path, edited(edit)))
+
+
+def test_rectangular_hollow_needs_t_w_and_t_f(validator, tmp_path):
+    def edit(data):
+        sec = data["structural/model.json"]["sections"][0]
+        sec.update(definition="parametric", shape={"kind": "rectangular_hollow", "h": 0.3, "b": 0.2, "t": 0.01})
+        sec.pop("properties")
+
+    assert "SCHEMA" in errors(run(validator, tmp_path, edited(edit)))
+
+
+def test_shear_area_by_modifier(validator, tmp_path):
+    def edit(data):
+        sec = data["structural/model.json"]["sections"][0]
+        for k in ("shear_area_y", "shear_area_z"):
+            sec["properties"].pop(k)
+        sec["modifiers"] = {"shear_area_y": {"value": 0.007}, "shear_area_z": {"value": 0.0025}}
+
+    report = run(validator, tmp_path, edited(edit))
+    assert "SECTION_NO_SHEAR_AREA" not in warnings(report), report.to_text()

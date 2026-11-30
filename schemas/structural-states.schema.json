@@ -15,7 +15,7 @@
   "additionalProperties": true,
   "$defs": {
     "AddDelta": {
-      "description": "The element exists from this State on [T3, T7].",
+      "description": "The element exists from this State on [T3, T7]; without a Structural Model, an analysis element or coupling [T11].",
       "type": "object",
       "properties": {
         "kind": {
@@ -32,7 +32,7 @@
       "additionalProperties": false
     },
     "RemoveDelta": {
-      "description": "The element no longer exists from this State on [T3, T7].",
+      "description": "The element no longer exists from this State on [T3, T7]; without a Structural Model, an analysis element or coupling [T11].",
       "type": "object",
       "properties": {
         "kind": {
@@ -49,7 +49,7 @@
       "additionalProperties": false
     },
     "ReplaceDelta": {
-      "description": "The reference in field points to value from this State on [T3, T10]. Which field is allowed depends on the type of object; validators check this.",
+      "description": "The reference in field points to value from this State on [T3, T10]. Which field is allowed depends on the type of object; validators check this. Without a Structural Model, field 'property' replaces the Property of an analysis element [T11].",
       "type": "object",
       "properties": {
         "kind": {
@@ -67,7 +67,8 @@
             "ground_spring_property",
             "material",
             "section_i",
-            "section_j"
+            "section_j",
+            "property"
           ]
         },
         "value": {
@@ -83,7 +84,7 @@
       "additionalProperties": false
     },
     "ChangeSupportDelta": {
-      "description": "The Node gets this Simple Support from this State on; {} makes all DOFs free [T3].",
+      "description": "The Node gets this Simple Support from this State on; {} makes all DOFs free [T3]. Without a Structural Model, an analysis node [T11].",
       "type": "object",
       "properties": {
         "kind": {

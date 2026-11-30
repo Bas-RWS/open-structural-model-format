@@ -4,7 +4,7 @@
 
 Machine-readable schema: [`schemas/free-loads.schema.json`](../schemas/free-loads.schema.json).
 
-A Free Load is a spatial load in global coordinates. It is not attached to an element. During Analysis Model generation it is projected through a Load Plane onto the elements it hits [F1]. Element Loads are specified in [`loads.md`](loads.md).
+A Free Load is a spatial load in global coordinates. It is not attached to an element. During Analysis Model generation it is projected through a Load Plane onto the elements it hits [F1]. Element Loads are specified in [`loads.md`](loads.md). A package without Structural Model MAY also hold Free Loads and Load Planes, with the distributed analysis Loads referring to them by `source` ([`analysis-model.md`](analysis-model.md) §7) [AM13].
 
 ## 1. Load Plane
 

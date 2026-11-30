@@ -22,7 +22,7 @@ Code-specific data, such as combination factors or a finer kind of action (traff
 ### 1.1 Self-weight
 
 - The self-weight is ρ·g per unit volume, from the Material density and the project gravity vector [M3, U4]. It acts in the direction of gravity.
-- With `self_weight_factor` = f, the Loadcase contains f times the self-weight of every active element. Elements without stiffness (a Beam without Beam Property) have no self-weight [B4]. Inactive elements are skipped [E1].
+- With `self_weight_factor` = f, the Loadcase contains f times the self-weight of every active element. The self-weight of a Beam acts on its member axis, including offsets [B26]. Elements without stiffness (a Beam without Beam Property) have no self-weight [B4]. Inactive elements are skipped [E1].
 - The `mass_factor` of a Shell Property or Solid Property does not change the self-weight; it applies to the mass only [L20].
 - With `self_weight_state`, only the self-weight of what becomes active in that State is included: elements added in that State, and parts and bars of a geometry Section whose `active_from` is that State [L12, M15, T3]. This prevents the self-weight of earlier stages from being counted twice when stages are added up.
 - `self_weight_state` without a `self_weight_factor` other than 0 is ignored with a `warning`.
@@ -72,7 +72,7 @@ Beam Line, Beam Point, Beam Strain, Beam Initial Force and Edge Loads have [L14]
 |---|---|---|---|
 | `positions` | enum | no, default `relative` | `relative`: 0 to 1 of the length. `absolute`: distance in m from the start. |
 
-Positions on a Beam are measured from Node I, along the arc for an arc [B9]. Positions on an edge are measured from corner k of edge k [L7]. A position outside the Beam or the edge is invalid (`error`).
+Positions on a Beam are measured from Node I, along the arc for an arc [B9]. With offsets, the load acts on the member axis, at the point s of the node line moved by the interpolated offset ([`beams.md`](beams.md) §3.2) [B26]. Positions on an edge are measured from corner k of edge k [L7]. A position outside the Beam or the edge is invalid (`error`).
 
 ### 2.4 Temperature profile
 

@@ -33,6 +33,8 @@ Every Delta has a `kind` and an `object` [T6]:
 | `add` | an element | | The element exists from this State on [T3, T7]. |
 | `remove` | an element | | The element no longer exists from this State on [T3, T7]. |
 | `replace` | an element or a Property | `field`, `value` | The reference in `field` points to `value` from this State on [T3, T10]. |
+
+Without a Structural Model, the `object` is an analysis object; see §3.5 [T11].
 | `change_support` | a Node | `support` | The Node gets this Simple Support from this State on [T3]. |
 
 ### 3.1 Add and remove
@@ -67,6 +69,10 @@ A Node is active in a State when at least one active element in that State uses 
 ### 3.4 Change support
 
 `support` is a Simple Support as in [`nodes.md`](nodes.md) §2. It replaces the Simple Support of the Node completely. An empty object `{}` makes all DOFs free [T3].
+
+### 3.5 States of an Analysis Model without Structural Model
+
+Without a Structural Model, deltas act on the analysis objects: `add` and `remove` on analysis elements and couplings, `replace` with `field` = `property` on an analysis element, and `change_support` on an analysis node [T11]. See [`analysis-model.md`](analysis-model.md) §9.1.
 
 ## 4. Loads and Mass in a State
 

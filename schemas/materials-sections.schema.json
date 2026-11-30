@@ -289,13 +289,15 @@
             },
             "h": true,
             "b": true,
-            "t": true,
+            "t_w": true,
+            "t_f": true,
             "r": true
           },
           "required": [
             "h",
             "b",
-            "t"
+            "t_w",
+            "t_f"
           ],
           "additionalProperties": false
         },
@@ -344,6 +346,24 @@
           "properties": {
             "kind": {
               "const": "t_section"
+            },
+            "h": true,
+            "b": true,
+            "t_w": true,
+            "t_f": true
+          },
+          "required": [
+            "h",
+            "b",
+            "t_w",
+            "t_f"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "kind": {
+              "const": "t_section_inverted"
             },
             "h": true,
             "b": true,
@@ -486,12 +506,53 @@
             ],
             "additionalProperties": false
           }
+        },
+        "lines": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Thin-walled centre-line segments [M21].",
+          "items": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "$ref": "#/$defs/Point2"
+              },
+              "end": {
+                "$ref": "#/$defs/Point2"
+              },
+              "thickness": {
+                "$ref": "#/$defs/Positive"
+              },
+              "material": {
+                "$ref": "core.schema.json#/$defs/Uuid"
+              },
+              "active_from": {
+                "$ref": "core.schema.json#/$defs/Uuid"
+              }
+            },
+            "required": [
+              "start",
+              "end",
+              "thickness"
+            ],
+            "additionalProperties": false
+          }
         }
       },
-      "required": [
-        "parts"
-      ],
-      "additionalProperties": false
+      "required": [],
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "parts"
+          ]
+        },
+        {
+          "required": [
+            "lines"
+          ]
+        }
+      ]
     },
     "Section": {
       "allOf": [
@@ -562,6 +623,46 @@
         },
         "properties": {
           "$ref": "#/$defs/SectionProperties"
+        },
+        "modifiers": {
+          "type": "object",
+          "properties": {
+            "area": {
+              "$ref": "#/$defs/Modifier"
+            },
+            "i_y": {
+              "$ref": "#/$defs/Modifier"
+            },
+            "i_z": {
+              "$ref": "#/$defs/Modifier"
+            },
+            "i_t": {
+              "$ref": "#/$defs/Modifier"
+            },
+            "i_w": {
+              "$ref": "#/$defs/Modifier"
+            },
+            "shear_area_y": {
+              "$ref": "#/$defs/Modifier"
+            },
+            "shear_area_z": {
+              "$ref": "#/$defs/Modifier"
+            },
+            "i_yz": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
         },
         "shape": {
           "$ref": "#/$defs/Shape"
@@ -641,6 +742,35 @@
         "g_23"
       ],
       "additionalProperties": false
+    },
+    "Modifier": {
+      "description": "Multiplies (factor) or replaces (value) one Section Property [M18].",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "factor": {
+              "$ref": "#/$defs/Positive"
+            }
+          },
+          "required": [
+            "factor"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
     }
   }
 }

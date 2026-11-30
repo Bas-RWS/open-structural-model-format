@@ -128,9 +128,10 @@ A wrong number of nodes for the shape is invalid (`error`).
 ### 4.2 Property and axes
 
 - `property` is required for every kind except a Beam without stiffness [B4]. Its type MUST match the kind of the shape (`error`) [AM2].
-- Properties, Materials and Sections are stored only in `structural/model.json`. An imported Analysis Model without a Structural Model has a `structural/model.json` that holds only these definitions and the Loadcases that its Loads refer to [AM2].
+- Properties, Materials and Sections are stored only in `structural/model.json`. An imported Analysis Model without a Structural Model has a `structural/model.json` that holds only these definitions and the Loadcases that its Loads refer to [AM2]. It MAY also hold Load Planes and Free Loads (§7) and Structural States (§9.1) [AM13, T11].
 - `x_axis` and `y_axis` MUST be unit vectors within 1e-6 and perpendicular within 1e-6 (`error`). On a curved Shell they are the axes of that analysis element [AM4].
 - Local axes are generated with the rules of the Structural Model [B8, H10, K9], and then stored. A solver uses the stored axes [AM4].
+- In an Analysis Model without Structural Model, the stored axes are authoritative and MAY be the axes of the program the mesh comes from, also where they differ from [B25] [AM12]. The offsets and releases of the Beam Property, the local Loads and the results are then in these axes, and a Section rotation is usually 0. An importer stores the axes of the program, including an orientation node or angle, and converts nothing. The conversion rules of the importer guide apply only to an import as a Structural Model.
 - A Beam section rotation, offsets and releases stay on the Beam Property; they are applied in the stored local axes.
 - A `spring2` has exactly one of `property` and `dofs` (`error`).
 
@@ -181,6 +182,7 @@ The Loads of the Structural Model are stored as worked out on the mesh [AM5]:
 - An analysis Load has the same type and keys as in [`loads.md`](loads.md). `node`, `beam`, `shell`, `solid` and `ground_spring` refer to analysis nodes and analysis elements; `loadcase` refers to the Loadcase in the Structural Model.
 - `source` refers to the Load it comes from [AM5]. One Load may give many analysis Loads.
 - A Free Load is stored as distributed by the generation, as Node, Beam, Shell or Solid Loads with `source` to the Free Load [F6, AM5]. The resultant force and moment can then be checked afterwards.
+- Without a Structural Model, the Free Loads and their Load Planes MAY be stored in `structural/model.json`, so that the original load, for example a traffic load as a polygon, is kept [AM13]. The analysis Loads distributed from it have `source` to the Free Load, and `generation.free_load_algorithm` names how they were distributed, for example by the importer. A solver uses the analysis Loads, not the Free Load. A reader MAY check the resultants [F6] or distribute the Free Load again.
 - A Tendon is stored the same way, as the Loads of its prestress with `source` to the Tendon, unless `generation.tendons` is `elements` [PT1]. See [`prestress.md`](prestress.md) §2.
 - Self-weight is not stored as Loads. It stays the `self_weight_factor` of the Loadcase, and the solver computes it from the density and the gravity vector [L11, U4, AM5].
 
@@ -218,7 +220,26 @@ One Analysis Model holds the mesh of all elements that exist in any State [AM1].
 - An analysis node is active when an active analysis element or coupling uses it [T8]. Its support in a State follows the `change_support` deltas on its source Node [T3].
 - A `replace` delta on a source element or Property changes the Property of its analysis elements in that State [T10, AM2].
 - A coupling, a mass and a Load are active when their source and the analysis objects they act on are active [T9].
-- An Analysis Model without Structural Model has no `source`. It can only be calculated in State 0 [AM1].
+- An Analysis Model without Structural Model has no `source`. Its States, if any, have deltas on the analysis objects themselves, §9.1 [T11].
+
+### 9.1 States without Structural Model
+
+An imported Analysis Model can have construction stages too, for example a mesh from a program with stages [T11]. The Structural States are then stored in `structural/model.json`, as always, but their deltas act on the analysis objects directly:
+
+| `kind` | `object` | Meaning |
+|---|---|---|
+| `add`, `remove` | an analysis element or an analysis coupling | The element or coupling exists from this State on, or no longer exists |
+| `replace` | an analysis element, with `field` = `property` | The element uses the Property in `value` from this State on; same Property type (`error`) |
+| `replace` | a Property, with `field` `material`, `section_i` or `section_j` | As [T10] |
+| `change_support` | an analysis node | The node gets this Simple Support from this State on |
+
+- An analysis node is active when an active analysis element or coupling uses it [T8].
+- A mass or a Load is active when the analysis objects it acts on are active [T9].
+- All analysis objects of the deltas of a State and of its ancestors MUST belong to one Analysis Model (`error`). A Task that uses the State MUST be on that Analysis Model (`error`).
+- A package with deltas on analysis objects has no deltas on Structural Model elements or Nodes (`error`). A `replace` on a Property is allowed in both.
+- The rules of [`structural-states.md`](structural-states.md) §5 apply, with analysis objects in place of elements and Nodes.
+
+*Example:* in stage 2 the hangers of an arch bridge get another Material. The importer writes one mesh, two Beam Properties and one State with a `replace` of `property` on each hanger element. The Cases of both stages are then on the same mesh and can be combined [R17].
 
 ## 10. Example
 

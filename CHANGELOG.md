@@ -4,6 +4,54 @@ All notable changes to the OSMF specification, schemas and tools are listed here
 The format version follows SemVer [G8]: minor versions only add things, and a
 reader refuses a file with a higher major version than it supports.
 
+## [Unreleased]
+
+Changes after the trial import of a 3D arch bridge from GSA 8.5 (4737 nodes,
+beams, shells and links, two construction stages, grid loads, temperature,
+Combinations and Envelopes).
+
+### Breaking
+
+- Sections: `rectangular_hollow` has `t_w` (webs) and `t_f` (flanges), both
+  required, in place of `t` [M19]. Rename `t` to `t_w` and add `t_f` with the
+  same value in existing files.
+
+### Specification and schemas
+
+- Structural States: without a Structural Model, deltas act on analysis
+  objects: `add` and `remove` on analysis elements and couplings, `replace`
+  with `field` = `property` on an analysis element, and `change_support` on
+  an analysis node. One Analysis Model per State chain [T11].
+- Analysis Model: without a Structural Model, the stored axes are
+  authoritative and may be the program axes [AM12]; Load Planes and Free
+  Loads may be stored with the distributed analysis Loads referring to them
+  by `source` [AM13].
+- Beams: Beam Loads and self-weight act on the member axis, node + offset
+  [B26].
+- Sections: `modifiers` with a `factor` or a `value` per Section Property, for
+  every definition [M18]; `t_section` has its flange at +z and the new
+  `t_section_inverted` at −z [M20]; geometry Sections may have thin-walled
+  `lines` (centre line and thickness, overlaps count twice) [M21].
+- Results: new quantity `coupling_force` on the target node of a coupling
+  [P25]; note that program stress recovery may differ from the stresses
+  computed from `shell_force` [P24].
+
+### Tools
+
+- Validator: checks deltas on analysis objects (target type, `property`
+  of the right kind, one Analysis Model per State, no mixing with Structural
+  Model deltas) [T11]; warns when a Combination or Envelope combines Cases of
+  different Analysis Models, and when a Combination has no entity in common
+  over its terms [R17]; checks zero-length Section lines [M21]; knows
+  `coupling_force` [P25]; a shear area given by a modifier counts for [M12].
+
+### Documentation
+
+- Importer guide: stages without Structural Model, grid loads, program axes
+  in a mesh-only model, GSA end forces on the element (sign at s = 0), local
+  element displacements, link forces, section mapping and modifiers, loads on
+  offsets, checks for large models.
+
 ## [0.9.0] - 2026-11-30
 
 First frozen draft of the format, for testing in practice with importers and

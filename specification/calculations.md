@@ -8,7 +8,7 @@ The Calculations domain holds Analysis Tasks, Analysis Cases, Combinations, Enve
 
 Result values are not stored here. They are in external result files [P1, G3].
 
-A Task calculates an Analysis Model, not the Structural Model [R1]. Calculations therefore also work without a Structural Model, for example for an imported mesh [A2]. `structural/model.json` then holds only the definitions that the mesh and the Cases refer to: Materials, Sections, Properties and Loadcases [AM2]. Such a Task runs in State 0 [AM1]. When there is a Structural Model, the Analysis Model is generated from it and becomes `stale` when it changes [AM6].
+A Task calculates an Analysis Model, not the Structural Model [R1]. Calculations therefore also work without a Structural Model, for example for an imported mesh [A2]. `structural/model.json` then holds only the definitions that the mesh and the Cases refer to: Materials, Sections, Properties and Loadcases [AM2]. Such a Task runs in State 0, or in a State with deltas on the analysis objects ([`analysis-model.md`](analysis-model.md) §9.1) [AM1, T11]. When there is a Structural Model, the Analysis Model is generated from it and becomes `stale` when it changes [AM6].
 
 ## 1. Analysis Case
 

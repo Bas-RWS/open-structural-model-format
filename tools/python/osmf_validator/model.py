@@ -98,6 +98,7 @@ REPLACE_FIELD_TYPES = {
     "material": {"Material"},
     "section_i": {"Section"},
     "section_j": {"Section"},
+    "property": PROPERTY_TYPES,  # on an analysis element, without Structural Model [T11]
 }
 
 # Analysis element shapes [analysis-model.md 4.1]: node count and kind.
