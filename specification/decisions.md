@@ -129,7 +129,7 @@ an earlier one, the entry states what it replaces.
 | M9 | The core Material is isotropic; `shear_modulus` is optional and defaults to E / (2(1 + ν)). Orthotropic and anisotropic materials use an extension. *Refined by M17: orthotropic materials are in the core.* | Agreed |
 | M10 | `strength` holds characteristic values in Pa under fixed names (`f_y`, `f_u`, `f_p01`, `f_ck`, `f_ctm`, `f_m`) plus optional extra keys; code-specific values go in an extension. | Agreed |
 | M11 | Section properties are about centroidal axes parallel to the Section y and z axes, with `i_yz`; not about principal axes. | Agreed |
-| M12 | A Section without shear areas has no shear deformation; a Beam of element type `beam` with such a Section gives a warning. | Agreed |
+| M12 | A Section without shear areas has no shear deformation; an `explicit` or `library` Section without them that a Beam of element type `beam` uses gives one warning per Section. | Agreed |
 | M13 | Parametric shapes: `rectangle`, `circle`, `circular_hollow`, `rectangular_hollow`, `i_section`, `i_section_asymmetric`, `t_section`, `channel`, `angle`. | Agreed |
 | M14 | Geometry Sections have `parts` (outline, holes, optional material) and optional `bars` (position, area, material). A bar outside every part gives a warning. | Agreed |
 | M15 | Parts and bars of a geometry Section may have `active_from` (a Structural State); they are active in that State and its descendants. The Section describes the final composition. Complements T3. | Agreed |
@@ -309,7 +309,9 @@ an earlier one, the entry states what it replaces.
 | P18 | `shell_stress` is not stored in a Case where it follows from `shell_force` for every shell element: no response spectrum, no material nonlinearity, no Plate Stiffness and no thermal profile. A reader computes σ = n/t + 6ζm/t² at layer ζ. `shell_force` is about the middle surface of the plate after alignment and offset; a positive `mx` gives tension at +z. | Agreed |
 | P19 | A quantity group may have `entity_index`: one 32-bit integer per row of `values`, the 0-based position of its entity in the entity list. Without it, row k is entity k. An entity without a row has no value for that quantity in that Case, without a finding; NaN keeps the meaning of P11. | Agreed |
 | P20 | `node_reaction` is the force and moment that the supports exert on the structure, in global axes. | Agreed |
-| P21 | In a Case with geometric nonlinearity, element results are in the deformed element axes, with `coordinate_system` = `element_deformed`; `element_local` (stored axes) stays allowed and says so. | Agreed |
+| P21 | In a Case with geometric nonlinearity, element results are in the deformed element axes, with `coordinate_system` = `element_deformed`: local x along the deformed chord, y and z turned with the element as the program computes them (the rotation is not fixed). `element_local` (stored axes) stays allowed and says so. | Agreed |
+| P22 | A sub-result group of a `linear_buckling` Case has the attribute `load_factor` (critical load factor on the Case `loads`); one of a `modal` Case has `frequency` (Hz). Both required. | Agreed |
+| P23 | An attribute in a `.smr` that the spec does not list is kept and ignored by a reader, and reported with a `warning`. | Agreed |
 
 ## 16. Files, serialization and versioning
 

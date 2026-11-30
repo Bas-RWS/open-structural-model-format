@@ -139,7 +139,7 @@ Properties are given about axes through the centroid, parallel to the Section y 
 | `i_y`, `i_z` | m⁴ | yes | Second moments of area about y and z |
 | `i_yz` | m⁴ | no, default 0 | Product of area |
 | `i_t` | m⁴ | yes | Torsion constant |
-| `shear_area_y`, `shear_area_z` | m² | no | Shear areas. If missing and not computed by the application, the Section has no shear deformation, and a Beam with element type `beam` gives a `warning` [M12]. |
+| `shear_area_y`, `shear_area_z` | m² | no | Shear areas. If missing and not computed by the application, the Section has no shear deformation in that direction. An `explicit` or `library` Section without them that a Beam with element type `beam` uses gives one `warning` per Section [M12]. |
 | `i_w` | m⁶ | no | Warping constant |
 | `centroid` | [y, z] in m | no, default [0, 0] | Position of the centroid relative to the Section origin [B23] |
 | `shear_centre` | [y, z] in m | no, default [0, 0] | Position of the shear centre relative to the centroid |

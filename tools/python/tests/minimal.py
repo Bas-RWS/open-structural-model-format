@@ -52,7 +52,8 @@ def contents() -> dict:
         ],
         "sections": [
             {"id": SEC, "type": "Section", "number": 1, "name": "HEA300", "definition": "explicit",
-             "properties": {"area": 0.01125, "i_y": 1.826e-4, "i_z": 6.31e-5, "i_t": 8.517e-7}},
+             "properties": {"area": 0.01125, "i_y": 1.826e-4, "i_z": 6.31e-5, "i_t": 8.517e-7,
+                            "shear_area_y": 0.00748, "shear_area_z": 0.00253}},
         ],
         "beam_properties": [
             {"id": BPROP, "type": "BeamProperty", "number": 1, "element_type": "beam",
@@ -144,7 +145,8 @@ def write_smr(path: Path, smr_options: dict | None = None) -> None:
     """Results of the Case: displacements and Beam forces at three positions."""
     import h5py
 
-    opt = {"components": "n vy vz mt my mz", "section_positions": None, "compression": "gzip", "entity_index": None}
+    opt = {"components": "n vy vz mt my mz", "section_positions": None, "compression": "gzip", "entity_index": None,
+           "analysis_type": "linear_static", "sub_result": None, "extra_attribute": None}
     opt.update(smr_options or {})
     comp = dict(chunks=True, shuffle=opt["compression"] == "gzip", compression=opt["compression"])
     if opt["compression"] is None:
@@ -159,11 +161,21 @@ def write_smr(path: Path, smr_options: dict | None = None) -> None:
         f.create_dataset(f"entities/{AM}", data=np.array(ents, dtype="S36"))
         case = f.create_group(f"cases/{CASE}")
         # No structural_state attribute: the Case is in State 0, which has no UUID.
-        case.attrs.update(label="Point load", task=TASK, analysis_model=AM, analysis_type="linear_static")
+        case.attrs.update(label="Point load", task=TASK, analysis_model=AM, analysis_type=opt["analysis_type"])
+        if opt["sub_result"] is not None:
+            # One sub-result group with the given attributes [R6, P22].
+            sub = case.create_group("1")
+            sub.attrs.update(opt["sub_result"])
+            q = sub.create_group("node_displacement")
+            q.create_dataset("values", data=np.zeros((3, 6), dtype="f4"), **comp)
+            q.attrs.update(components="ux uy uz rx ry rz", units="m m m rad rad rad", coordinate_system="global",
+                           location_type="node", entities=AM)
         q = case.create_group("node_displacement")
         q.create_dataset("values", data=np.zeros((3, 6), dtype="f4"), **comp)
         q.attrs.update(components="ux uy uz rx ry rz", units="m m m rad rad rad", coordinate_system="global",
                        location_type="node", entities=AM)
+        if opt["extra_attribute"] is not None:
+            q.attrs[opt["extra_attribute"]] = 1.0
         q = case.create_group("beam_force")
         q.create_dataset("positions", data=np.array([0, 0.5, 1.0], dtype="f4"), **comp)
         if opt["entity_index"] is not None:

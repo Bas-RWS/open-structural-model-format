@@ -4,38 +4,7 @@ All notable changes to the OSMF specification, schemas and tools are listed here
 The format version follows SemVer [G8]: minor versions only add things, and a
 reader refuses a file with a higher major version than it supports.
 
-## [Unreleased]
-
-### Specification and schemas
-
-- Analysis Model: `global_restraints` restrains DOFs at every analysis node,
-  as GSA's structure type, for 2D models [AM11].
-- Calculations: Imperfection objects of kind `sway`, `bow`, `shape` (for
-  example a buckling mode) and `offsets`, chosen per Analysis Task with
-  `imperfections` and copied into the Case snapshot [R28, R29].
-- Results: optional `entity_index` per quantity, so a quantity can be stored
-  for part of the entities without NaN rows [P19].
-- Local axes of Beams and Springs written out as formulas, the same as GSA:
-  y = Z × x (horizontal), +Y for a vertical member, z = x × y [B25].
-- Results: a reaction is the force of the supports on the structure [P20];
-  element results of a geometrically nonlinear Case are in the deformed
-  element axes, `coordinate_system` = `element_deformed` [P21]; worked sign
-  example for `my`.
-- Loads: Loadcase `category` `unknown` for imports [L26].
-- Calculations: a `bow` Imperfection may take a chain of `beam2` analysis
-  `elements` instead of a List of Beams, for meshes without Structural Model [R30].
-- Calculations: element results with Imperfections use the same local axes as
-  without them (no separate rule).
-
-### Validator
-
-- Checks `entity_index`: integer, one entry per row, inside the entity list,
-  no entity twice [P19].
-- Checks Imperfections (sway direction, `sub_index` of a `shape`, offsets
-  against their Analysis Model, same Imperfections as the initial Case) and
-  warns about Node Loads on a globally restrained DOF.
-
-## [0.9.0] - 2026-11-29
+## [0.9.0] - 2026-11-30
 
 First frozen draft of the format, for testing in practice with importers and
 exporters. All rules in it are Agreed decisions from
@@ -67,6 +36,33 @@ practical tests.
   Envelopes with governing configurations, storage with float32 and
   shuffle + gzip.
 
+Added after the trial import of 30 small GSA 2D models:
+
+- Analysis Model: `global_restraints` restrains DOFs at every analysis node,
+  as GSA's structure type, for 2D models [AM11].
+- Calculations: Imperfection objects of kind `sway`, `bow`, `shape` (for
+  example a buckling mode) and `offsets`, chosen per Analysis Task with
+  `imperfections` and copied into the Case snapshot [R28, R29].
+- Results: optional `entity_index` per quantity, so a quantity can be stored
+  for part of the entities without NaN rows [P19].
+- Local axes of Beams and Springs written out as formulas, the same as GSA:
+  y = Z × x (horizontal), +Y for a vertical member, z = x × y [B25].
+- Results: a reaction is the force of the supports on the structure [P20];
+  element results of a geometrically nonlinear Case are in the deformed
+  element axes, `coordinate_system` = `element_deformed`, with x along the
+  deformed chord and y, z as the program turns them [P21]; worked sign
+  example for `my`.
+- Loads: Loadcase `category` `unknown` for imports [L26].
+- Calculations: a `bow` Imperfection may take a chain of `beam2` analysis
+  `elements` instead of a List of Beams, for meshes without Structural Model [R30].
+- Calculations: element results with Imperfections use the same local axes as
+  without them (no separate rule).
+- Results: a sub-result group has `load_factor` (buckling) or `frequency`
+  (modal, Hz) [P22]; an unknown `.smr` attribute is kept and reported with a
+  `warning` [P23].
+- Sections: the shear-area warning comes once per `explicit` or `library`
+  Section [M12].
+
 ### Examples
 
 - Examples for every domain of one composite bridge, and a package with a
@@ -89,6 +85,16 @@ practical tests.
 ### Tools
 
 - Reference validator `osmf-validate` in [`tools/python/`](tools/python/),
-  run on every pull request.
+  run on every pull request. After the GSA trial import it also:
+  - Checks `entity_index`: integer, one entry per row, inside the entity list,
+    no entity twice [P19].
+  - Checks Imperfections (sway direction, `sub_index` of a `shape`, offsets
+    against their Analysis Model, same Imperfections as the initial Case) and
+    warns about Node Loads on a globally restrained DOF.
+  - Checks `load_factor` and `frequency` of sub-results [P22] and warns about
+    unknown `.smr` attributes [P23].
+  - Warns once per Section without shear areas under a Beam of element type
+    `beam` [M12].
+  - Warns when the List of a `bow` holds members that are not Beams [R29, O8].
 
 [0.9.0]: https://github.com/Bas-RWS/open-structural-model-format/releases/tag/v0.9.0

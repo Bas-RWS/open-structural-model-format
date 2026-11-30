@@ -34,6 +34,17 @@ Result values are always stored in external result files, whatever their size [P
 
 A response spectrum Case is stored as a Case group with the peak values, all ≥ 0 [R26].
 
+### 2.1 Sub-results
+
+A Case with sub-results ([`calculations.md`](calculations.md) §1) has a group `1/`, `2/`, … per sub-result, numbered as the `sub_index` [R6]. The quantity groups are inside it. A sub-result group has these attributes [P22]:
+
+| Attribute | Analysis type | Content |
+|---|---|---|
+| `load_factor` | `linear_buckling`, required (`error`) | Critical load factor of the mode: the factor on the `loads` of the Case at which the mode buckles. Dimensionless; negative when the mode buckles under the reversed loads. |
+| `frequency` | `modal`, required (`error`) | Natural frequency of the mode in Hz. |
+
+An attribute of the other analysis type, or a sub-result group in a Case without sub-results, gives a `warning`.
+
 A Combination without ranges, `either`, Scaled Modes or a response spectrum Case is a plain sum. Its results MUST NOT be stored (`warning` if they are, and the stored values are ignored) [P15]. A reader computes them by superposition from the Case results: the sum of factor × Case value, per entity, position and component ([`calculations.md`](calculations.md) §4.2). The Cases may be in different `.smr` files.
 
 ## 3. Quantity group
@@ -58,6 +69,10 @@ Without `entity_index`, row *k* of `values` belongs to entity *k* of the entity 
 - `entity_index` is one-dimensional, with as many entries as `values` has rows (`error`). Each entry is a valid position in the entity list and occurs at most once (`error`).
 - An entity that has no row has no value for this quantity in this Case. This is not a missing value and gives no finding. NaN keeps its meaning of [P11]: an entity that was expected but has no value.
 - In an Envelope or Combination group, `governing` has the same rows as `values`.
+
+### 3.2 Unknown attributes
+
+The attributes of the root, a Case group, a sub-result group and a quantity group are the ones this chapter lists. Any other attribute is unknown: a reader keeps it, ignores it and reports it with a `warning` [P23].
 
 Element-node values are stored unaveraged. Averaging at nodes is postprocessing [P4].
 
@@ -95,7 +110,7 @@ Sign conventions:
 - Spring deformation is u_J − u_I in local axes, positive for elongation. Ground Spring deformation is the node displacement along the local axis [K6].
 - `beam_section` is required for Nonlinear static with material nonlinearity and optional otherwise [P5a]. In a Case, `beam_section` and `beam_force` have the same Beam positions, so that each section point has one set of Beam forces [P17].
 - `sx` of `beam_section` and `sx`, `sy` of `shell_stress` include the self-equilibrating stress of a temperature profile ([`loads.md`](loads.md) §2.4) [L24, L25]. The principal and Von Mises stresses are computed from these totals.
-- In a Case with geometric nonlinearity (`nonlinear_static` with `geometric`, or a nonlinear stage of a `staged` Task with `geometric`), element results are given in the **deformed element axes** and the quantity has `coordinate_system` = `element_deformed` [P21]. Local x runs along the deformed chord from I to J. Local y and z are the stored axes, turned by the smallest rotation that takes the stored x onto the deformed x and then about x by the mean twist of the end nodes. A program that gives them in the stored axes writes `element_local`; a reader then knows which axes apply.
+- In a Case with geometric nonlinearity (`nonlinear_static` with `geometric`, or a nonlinear stage of a `staged` Task with `geometric`), element results are given in the **deformed element axes** and the quantity has `coordinate_system` = `element_deformed` [P21]. Local x runs along the deformed chord from I to J; local y and z turn with the element as the program computes them. The spec does not fix that rotation: programs differ in it only by terms of second order. A program that gives the results in the stored axes writes `element_local`; a reader then knows which axes apply.
 - Warping bimoment, Solid plastic strain, energy and damage are stored in an extension [P5, P7].
 
 ### 4.1 Shell stresses from Shell forces
