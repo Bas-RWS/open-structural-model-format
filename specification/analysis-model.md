@@ -58,6 +58,27 @@ Analysis Model objects have their own number sequences within each Analysis Mode
 | `status` | enum | no, default `current` | `current` or `stale`; see §8 [AM6] |
 | `generation` | Generation | no | The settings used, §8 [AM6] |
 | `provenance` | Provenance | no | Who generated the mesh and from what, §8 [AM6] |
+| `global_restraints` | Simple Support | no | DOFs restrained at every analysis node, §2.1 [AM11] |
+
+### 2.1 Global restraints
+
+`global_restraints` restrains DOFs of the whole Analysis Model in the global axes [AM11]. It has the form of a Simple Support ([`nodes.md`](nodes.md) §2): one key per DOF, `"free"` or `"fixed"`, a missing key is `"free"`. It is the same as GSA's structure type and is used for 2D models.
+
+*Example:* a plane frame in the global XZ plane:
+
+```json
+"global_restraints": { "y": "fixed", "xx": "fixed", "zz": "fixed" }
+```
+
+Rules [AM11]:
+
+- A restrained DOF is removed at every analysis node, in every Task and Case on this Analysis Model. A solver that cannot remove a DOF MAY instead fix it at every node; the results are the same.
+- A globally restrained DOF gives no reaction. `node_reaction` holds only the reactions of Simple Supports and Ground Springs ([`results.md`](results.md) §4). Displacements in a restrained DOF are 0.
+- A Simple Support that also fixes a globally restrained DOF is allowed and has no effect there.
+- A Load component that acts on a globally restrained DOF has no effect. A non-zero Node Load component on such a DOF is reported with a `warning`.
+- A response spectrum direction along a globally restrained translation is reported with a `warning`; it gives no response.
+- Every Task on the Analysis Model has the same global restraints. An initial Case and the modal Case of a response spectrum are on the same Analysis Model as their Task [R20, R26], so they have them too. A 2D and a 3D calculation of the same Structural Model are two Analysis Models.
+- When the Analysis Model is generated from a Structural Model, `global_restraints` is a setting of the generation. Changing it makes the Cases on this Analysis Model `stale` [R2].
 
 ## 3. Analysis node
 

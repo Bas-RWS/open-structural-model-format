@@ -258,3 +258,90 @@ def test_smr_case_not_in_manifest(validator, tmp_path):
 
     report = run(validator, tmp_path, manifest_edit=edit)
     assert "SMR_CASE_UNLISTED" in warnings(report)
+
+
+# ---------------------------------------------------------------------------
+# Global restraints [AM11] and Imperfections [R28, R29]
+
+CALC = "calculations/calculations.json"
+IMP = "61000000-0000-4000-8000-000000000001"
+
+
+def _am(data):
+    return data[f"analysis/{mm.AM}.json"]
+
+
+def _add_imperfection(data, imp):
+    data[CALC]["imperfections"] = [{"id": IMP, "type": "Imperfection", "number": 1, **imp}]
+    data[CALC]["analysis_tasks"][0]["imperfections"] = [IMP]
+
+
+def test_global_restraints_plane_frame_is_clean(validator, tmp_path):
+    def edit(data):
+        _am(data)["analysis_model"]["global_restraints"] = {"y": "fixed", "xx": "fixed", "zz": "fixed"}
+
+    report = run(validator, tmp_path, edited(edit))
+    assert report.findings == [], report.to_text()
+
+
+def test_load_on_global_restraint(validator, tmp_path):
+    def edit(data):
+        _am(data)["analysis_model"]["global_restraints"] = {"z": "fixed"}
+
+    assert "LOAD_ON_GLOBAL_RESTRAINT" in warnings(run(validator, tmp_path, edited(edit)))
+
+
+def test_sway_imperfection_is_clean(validator, tmp_path):
+    def edit(data):
+        _add_imperfection(data, {"kind": "sway", "direction": [1, 0, 0], "inclination": 0.005})
+
+    report = run(validator, tmp_path, edited(edit))
+    assert report.findings == [], report.to_text()
+
+
+def test_sway_direction_along_gravity(validator, tmp_path):
+    def edit(data):
+        _add_imperfection(data, {"kind": "sway", "direction": [0, 0, 1], "inclination": 0.005})
+
+    assert "IMPERFECTION_DIRECTION" in errors(run(validator, tmp_path, edited(edit)))
+
+
+def test_bow_needs_one_of_amplitude_and_ratio(validator, tmp_path):
+    def edit(data):
+        _add_imperfection(data, {"kind": "bow", "list": mm.BEAM, "axis": "z", "amplitude": 0.01, "ratio": 0.003})
+
+    assert "SCHEMA" in errors(run(validator, tmp_path, edited(edit)))
+
+
+def test_offsets_lengths_and_model(validator, tmp_path):
+    def edit(data):
+        _add_imperfection(data, {"kind": "offsets", "analysis_model": mm.AM, "nodes": [mm.AN3],
+                                 "offsets": [[0, 0, 0.01], [0, 0, 0.02]]})
+
+    assert "IMPERFECTION_OFFSETS" in errors(run(validator, tmp_path, edited(edit)))
+
+
+def test_offsets_is_clean(validator, tmp_path):
+    def edit(data):
+        _add_imperfection(data, {"kind": "offsets", "analysis_model": mm.AM, "nodes": [mm.AN3],
+                                 "offsets": [[0, 0, 0.01]]})
+
+    report = run(validator, tmp_path, edited(edit))
+    assert report.findings == [], report.to_text()
+
+
+def test_shape_of_own_case(validator, tmp_path):
+    def edit(data):
+        _add_imperfection(data, {"kind": "shape", "case": mm.CASE, "amplitude": 0.02})
+
+    assert "IMPERFECTION_CYCLE" in errors(run(validator, tmp_path, edited(edit)))
+
+
+def test_no_imperfections_on_response_spectrum(validator, tmp_path):
+    def edit(data):
+        task = data[CALC]["analysis_tasks"][0]
+        task["analysis_type"] = {"kind": "response_spectrum", "modal_case": mm.CASE, "modal_combination": "srss",
+                                 "directions": [{"direction": "x", "spectrum": [[0, 1], [4, 1]]}]}
+        task["imperfections"] = [IMP]
+
+    assert "SCHEMA" in errors(run(validator, tmp_path, edited(edit)))

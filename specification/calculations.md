@@ -4,7 +4,7 @@
 
 Machine-readable schema: [`schemas/calculations.schema.json`](../schemas/calculations.schema.json).
 
-The Calculations domain holds Analysis Tasks, Analysis Cases, Combinations, Envelopes, Scaled Modes and Design Checks [A5, R18]. All of them have the common object properties of [`core-objects.md`](core-objects.md) §1 and a `number` in their own sequence [O3]. None of them belongs to a Group [O12].
+The Calculations domain holds Analysis Tasks, Analysis Cases, Combinations, Envelopes, Scaled Modes, Imperfections and Design Checks [A5, R18, R28]. All of them have the common object properties of [`core-objects.md`](core-objects.md) §1 and a `number` in their own sequence [O3]. None of them belongs to a Group [O12].
 
 Result values are not stored here. They are in external result files [P1, G3].
 
@@ -36,6 +36,7 @@ The snapshot records what was calculated [R3, R19]:
 | `task` | UUID → Analysis Task | The Task that ran the Case. It may no longer exist [R2]. |
 | `analysis_model`, `structural_state` | UUID | The Analysis Model and Structural State used |
 | `analysis_type` | Analysis Type | A copy of the Analysis Type of the Task at the time of the run |
+| `imperfections` | array of UUID | A copy of the `imperfections` of the Task at the time of the run [R28] |
 | `input_checksum` | string | Checksum of the inputs, so that a change can be detected |
 | `application`, `application_version` | string | The application that ran the Case |
 | `run_at` | string | Date and time of the run, ISO 8601 with time zone |
@@ -54,12 +55,14 @@ An Analysis Task runs one or more Cases on one Analysis Model and one Structural
 | `analysis_type` | Analysis Type | yes | The type and its settings, §3 [R7, R11] |
 | `cases` | array of UUID → Analysis Case | for all types except `staged` | The target Cases [R1] |
 | `initial_case` | UUID → Analysis Case | no | Start from the state at the end of this Case [R14]; see §2.1 |
+| `imperfections` | array of UUID → Imperfection | no | Initial imperfections of the geometry, for every Case of the Task; see §7 [R28] |
 
 Rules:
 
 - A Case is the target of at most one Task (`error`).
 - `cases` with `staged` is invalid (`error`). The Cases of a staged Task are in its stages.
 - Solver-specific settings belong in a namespaced extension of the Task [R8].
+- A `response_spectrum` Task has no `imperfections` (`error`). Its modal Case has them [R28].
 
 ### 2.1 Initial Case
 
@@ -69,6 +72,7 @@ Without `initial_case`, the Task starts from the unloaded, undeformed structure.
 - The Structural State of the Task MUST be the State of the initial Case or a descendant of it (`error`) [R20].
 - The initial Case MUST use the same Analysis Model (`error`) [R20].
 - A chain of initial Cases MUST NOT form a cycle (`error`).
+- The Task MUST have the same `imperfections` as the Task of the initial Case (`error`), because the state it starts from is that of the imperfect geometry [R28].
 
 A linear calculation on the final State does not need `initial_case`. Its results can be added to the final stage in a Combination [R4].
 
@@ -265,7 +269,85 @@ A Scaled Mode is `{ "sub_index": n, "amplitude": a }` [R18]:
 
 Each mode has its own amplitude [R18]. The result is, per quantity and location, the maximum and the minimum over the scaled modes and signs, with the governing mode and sign [R5, R18]. As a Combination term, Scaled Modes acts as an `either` over these modes and signs.
 
-## 7. Design Check
+## 7. Imperfection
+
+An Imperfection is an initial deviation of the geometry, for a second-order or buckling calculation [R28]. It is its own object, so that one Analysis Model can be calculated with several imperfections, for example a sway to the left and to the right, without a mesh per variant. A Task lists the Imperfections it uses in `imperfections`.
+
+| Property | Type | Required | Description |
+|---|---|---|---|
+| `id`, `type` = `"Imperfection"`, `number`, `name`, `extensions` | | | See [`core-objects.md`](core-objects.md) §1. |
+| `kind` | enum | yes | `sway`, `bow`, `shape` or `offsets`, §7.2 [R29] |
+
+The other keys depend on `kind`.
+
+### 7.1 Use in a Task
+
+Rules [R28]:
+
+- Each Imperfection gives an offset (dx, dy, dz) in m, in global axes, at every analysis node. The Task calculates every Case on the analysis node positions plus the sum of the offsets of all its Imperfections. The stored positions of the Analysis Model do not change.
+- The imperfect geometry is used by every kind of Analysis Type, also `linear_static`, `modal` and `linear_buckling`, and by every stage of a `staged` Task.
+- `node_displacement` is the displacement from the imperfect geometry. It does not include the offsets.
+- Element results stay in the stored local axes of the analysis elements. For the small angles of an imperfection the difference with the axes of the imperfect element can be neglected.
+- An offset along a globally restrained translation ([`analysis-model.md`](analysis-model.md) §2.1) has no effect. A non-zero one is reported with a `warning`.
+- When an Imperfection changes, the Cases of the Tasks that use it become `stale` [R2].
+
+*Note:* equivalent horizontal forces and equivalent bow loads in place of a geometric imperfection are ordinary Loads in a Loadcase ([`loads.md`](loads.md)). They need no Imperfection. Member imperfections that a design code covers in its buckling curves belong to the Design Check [R9].
+
+### 7.2 Kinds
+
+**`sway`**: an initial inclination of the whole structure, linear with height [R29].
+
+| Key | Type | Required | Description |
+|---|---|---|---|
+| `direction` | array of 3 numbers | yes | Global unit vector of the sway, within 1e-6 (`error`). It MUST be perpendicular to gravity within 1e-6 (`error`). |
+| `inclination` | number > 0 | yes | Sway angle φ in rad, for example 1/200 |
+| `base_level` | number | no | Height in m where the offset is zero. Default: the lowest analysis node. |
+
+The height h of a node is its position along minus the gravity vector of the Project Core [U4], minus `base_level`. The offset is φ · h · `direction`. A design code factor on φ, such as α_h and α_m of EN 1993-1-1, is included in `inclination` by the application.
+
+**`bow`**: an initial curvature of Beams [R29].
+
+| Key | Type | Required | Description |
+|---|---|---|---|
+| `list` | UUID → List | yes | The Beams that get a bow. Other members of the List are skipped with a `warning` [O8]. |
+| `axis` | enum | yes | `y` or `z`: the local axis of the Beam along which the bow is positive |
+| `amplitude` | number | one of the two | e0 in m at mid-length, signed along `axis` |
+| `ratio` | number | one of the two | e0 / L, signed along `axis`, for example 1/300 |
+| `curve` | enum | no, default `sine` | `sine`: e0 · sin(π s); `parabola`: 4 e0 · s · (1 − s) |
+
+s is the relative position along the Beam (0 to 1 from Node I) and L its length along the arc. The offset at an analysis node of the Beam is the curve value along the local axis of the Beam at s. The `positions` of the `beam2` elements give s [AM8]. The offset at the Beam ends is zero, so neighbouring members keep their connection. A `bow` needs the Structural Model, through the `source` of the analysis elements; on an Analysis Model without Structural Model it is invalid (`error`). Use `offsets` there.
+
+**`shape`**: the displaced shape of a Case, mostly a buckling mode [R29].
+
+| Key | Type | Required | Description |
+|---|---|---|---|
+| `case` | UUID → Analysis Case | yes | A Case on the same Analysis Model as the Task (`error`) |
+| `sub_index` | integer ≥ 1 | for a Case with sub-results | The mode number [R6]. Required for a `modal` or `linear_buckling` Case and not allowed otherwise (`error`). |
+| `amplitude` | number > 0 | yes | Largest translational offset in m after scaling, as Scaled Modes [R18] |
+| `sign` | 1 or −1 | no, default 1 | Direction of the shape |
+
+The offsets are the translations `ux`, `uy`, `uz` of `node_displacement` of the Case, scaled so that the largest length of (ux, uy, uz) over all nodes equals `amplitude`, times `sign`. The rotations are not used. The Case MUST NOT be a Case of the Task itself, directly or through other Imperfections and initial Cases (`error`). When the Case has no current results, the Task cannot run (`warning`).
+
+**`offsets`**: explicit offsets per analysis node, for example imported from a program that stores only the imperfect geometry [R29].
+
+| Key | Type | Required | Description |
+|---|---|---|---|
+| `analysis_model` | UUID → Analysis Model | yes | MUST be the Analysis Model of every Task that uses it (`error`) |
+| `nodes` | array of UUID → analysis node | yes | Nodes of that Analysis Model (`error`), each at most once |
+| `offsets` | array of [dx, dy, dz] | yes | In m, global; as many as `nodes` (`error`). A node that is not listed has no offset. |
+
+*Example:* a sway of 1/200 in +x and a sine bow of L/300 on the columns, for a second-order calculation:
+
+```json
+"imperfections": [
+  { "id": "…", "type": "Imperfection", "number": 1, "name": "Sway +x",
+    "kind": "sway", "direction": [1, 0, 0], "inclination": 0.005 },
+  { "id": "…", "type": "Imperfection", "number": 2, "name": "Bow columns",
+    "kind": "bow", "list": "…", "axis": "z", "ratio": 0.00333333 }
+]
+```
+
+## 8. Design Check
 
 A Design Check is separate from the Analysis Tasks [R9]. The full model is planned for a later version.
 
@@ -276,6 +358,6 @@ A Design Check is separate from the Analysis Tasks [R9]. The full model is plann
 | `list` | UUID → List | yes | The objects to check [R9, O8] |
 | `extensions` | object | yes | At least one code namespace, for example `eurocode`. All code content lives there [R9, G7]. |
 
-## 8. Example
+## 9. Example
 
-The [`examples/calculations.example.json`](../examples/calculations.example.json) file shows a staged bridge calculation in two stages with times for creep and shrinkage, a linear Task for traffic and temperature on the final State, a nonlinear traffic Task that starts from the last stage, a modal Task, a response spectrum Task in three directions, a buckling Task with Scaled Modes, a serviceability and an ultimate Combination, an Envelope and a Design Check.
+The [`examples/calculations.example.json`](../examples/calculations.example.json) file shows a staged bridge calculation in two stages with times for creep and shrinkage, a linear Task for traffic and temperature on the final State, a nonlinear traffic Task that starts from the last stage, a modal Task, a response spectrum Task in three directions, a buckling Task with Scaled Modes, a second-order Task with a buckling-mode and a bow Imperfection, a serviceability and an ultimate Combination, an Envelope and a Design Check.

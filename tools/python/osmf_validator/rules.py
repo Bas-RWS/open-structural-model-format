@@ -173,6 +173,111 @@ def used_extension_namespaces(data) -> set[str]:
     return found
 
 
+def _gravity(model: Model) -> np.ndarray:
+    for p in model.of_type("Project"):
+        g = p.data.get("gravity")
+        if isinstance(g, list) and len(g) == 3:
+            return np.asarray(g, dtype=float)
+    return np.array([0.0, 0.0, -9.81])
+
+
+def _task_of_case(model: Model, case_id: str):
+    for task in model.of_type("AnalysisTask"):
+        at = task.data.get("analysis_type") or {}
+        ids = list(task.data.get("cases") or []) + [s.get("case") for s in at.get("stages") or [] if isinstance(s, dict)]
+        if case_id in ids:
+            return task
+    return None
+
+
+DOF_LOAD = {"x": "fx", "y": "fy", "z": "fz", "xx": "mx", "yy": "my", "zz": "mz"}
+
+
+def check_global_restraints(model: Model, report: Report) -> None:
+    """Loads on globally restrained DOFs have no effect [AM11]."""
+    for am in model.of_type("AnalysisModel"):
+        gr = am.data.get("global_restraints") or {}
+        fixed = [DOF_LOAD[d] for d, v in gr.items() if v == "fixed" and d in DOF_LOAD]
+        if not fixed:
+            continue
+        for load in model.of_type("NodeLoad"):
+            if load.analysis_model != am.id:
+                continue
+            values = load.data.get("values") or {}
+            hit = [c for c in fixed if values.get(c, 0) not in (0, 0.0)]
+            if hit:
+                report.warning(
+                    "LOAD_ON_GLOBAL_RESTRAINT",
+                    f"NodeLoad {load.id} has {', '.join(hit)} on a DOF that the Analysis Model restrains "
+                    f"globally; it has no effect [AM11]",
+                    file=load.file, path=load.path, uuids=[load.id, am.id],
+                )
+
+
+def check_imperfections(model: Model, report: Report) -> None:
+    """Rules of [calculations.md 7] that the schema cannot express [R28, R29]."""
+    users: dict[str, list] = {}
+    for task in model.of_type("AnalysisTask"):
+        for iid in task.data.get("imperfections") or []:
+            users.setdefault(iid, []).append(task)
+        init = task.data.get("initial_case")
+        if init:
+            other = _task_of_case(model, init)
+            if other is not None and set(other.data.get("imperfections") or []) != set(task.data.get("imperfections") or []):
+                report.error(
+                    "IMPERFECTION_INITIAL_CASE",
+                    f"AnalysisTask {task.id} has other imperfections than the Task of its initial Case [R28]",
+                    file=task.file, path=task.path, uuids=[task.id, other.id],
+                )
+    g = _gravity(model)
+    gn = np.linalg.norm(g)
+    for imp in model.of_type("Imperfection"):
+        d = imp.data
+        where = dict(file=imp.file, path=imp.path, uuids=[imp.id])
+        kind = d.get("kind")
+        if kind == "sway":
+            v = np.asarray(d.get("direction") or [0, 0, 0], dtype=float)
+            if abs(np.linalg.norm(v) - 1) > 1e-6:
+                report.error("IMPERFECTION_DIRECTION", f"Imperfection {imp.id}: direction is not a unit vector [R29]", **where)
+            elif gn > 0 and abs(float(v @ g) / gn) > 1e-6:
+                report.error("IMPERFECTION_DIRECTION", f"Imperfection {imp.id}: sway direction is not perpendicular to gravity [R29]", **where)
+        elif kind == "shape":
+            case_id = d.get("case")
+            ctask = _task_of_case(model, case_id) if case_id else None
+            kind_c = case_kind(model, case_id) if case_id else None
+            has_sub = kind_c in ("modal", "linear_buckling")
+            if kind_c is not None and has_sub != ("sub_index" in d):
+                report.error(
+                    "IMPERFECTION_SUB_INDEX",
+                    f"Imperfection {imp.id}: sub_index is {'required' if has_sub else 'not allowed'} for a {kind_c} Case [R29]",
+                    **where,
+                )
+            if has_sub and ctask is not None and "sub_index" in d:
+                modes = (ctask.data.get("analysis_type") or {}).get("modes")
+                if isinstance(modes, int) and d["sub_index"] > modes:
+                    report.error("IMPERFECTION_SUB_INDEX", f"Imperfection {imp.id}: sub_index {d['sub_index']} is above the {modes} modes of the Case [R29]", **where)
+            for task in users.get(imp.id, []):
+                if ctask is not None and ctask.data.get("analysis_model") != task.data.get("analysis_model"):
+                    report.error("IMPERFECTION_MODEL", f"Imperfection {imp.id}: its Case is on another Analysis Model than Task {task.id} [R29]", **where)
+                if case_id in (task.data.get("cases") or []):
+                    report.error("IMPERFECTION_CYCLE", f"Imperfection {imp.id}: its Case is a Case of Task {task.id} itself [R29]", **where)
+        elif kind == "offsets":
+            nodes, offs = d.get("nodes") or [], d.get("offsets") or []
+            if len(nodes) != len(offs):
+                report.error("IMPERFECTION_OFFSETS", f"Imperfection {imp.id}: {len(nodes)} nodes but {len(offs)} offsets [R29]", **where)
+            am = d.get("analysis_model")
+            for n in nodes:
+                o = model.objects.get(n)
+                if o is not None and o.type == "AnalysisNode" and o.analysis_model != am:
+                    report.error("IMPERFECTION_MODEL", f"Imperfection {imp.id}: node {n} is not in Analysis Model {am} [R29]", **where)
+                    break
+            for task in users.get(imp.id, []):
+                if task.data.get("analysis_model") != am:
+                    report.error("IMPERFECTION_MODEL", f"Imperfection {imp.id} is on another Analysis Model than Task {task.id} [R29]", **where)
+
+
 def run(model: Model, report: Report) -> None:
     check_materials(model, report)
     check_plate_stiffness(model, report)
+    check_global_restraints(model, report)
+    check_imperfections(model, report)

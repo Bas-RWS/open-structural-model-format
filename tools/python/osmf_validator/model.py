@@ -21,7 +21,7 @@ PER_TYPE_NUMBERED = {
     "Node", "Material", "Section", "BeamProperty", "ShellProperty", "SolidProperty",
     "SpringProperty", "GroundSpringProperty", "SpringCurve", "Mass", "Loadcase",
     "AnalysisModel", "LoadPlane", "StructuralState", "AnalysisTask", "AnalysisCase",
-    "Combination", "Envelope", "ScaledModes", "DesignCheck", "List",
+    "Combination", "Envelope", "ScaledModes", "Imperfection", "DesignCheck", "List",
 }
 ANALYSIS_NUMBERED = {"AnalysisNode", "AnalysisElement", "AnalysisCoupling", "AnalysisMass"}
 PROPERTY_TYPES = {
@@ -75,6 +75,7 @@ REF_TYPES = {
     "combination": {"Combination"},
     "envelope": {"Envelope"},
     "scaled_modes": {"ScaledModes"},
+    "imperfections": {"Imperfection"},
 }
 
 # In an Analysis Model file, these refer to analysis nodes and elements [analysis-model.md 7].
@@ -247,6 +248,8 @@ def _expected_types(key, parent, owner, domain, model):
         return {KIND_PROPERTY[kind]} if kind else PROPERTY_TYPES
     if key == "source":
         return None
+    if key == "nodes" and owner is not None and owner.type == "Imperfection":
+        return {"AnalysisNode"}  # kind offsets [calculations.md 7.2]
     if domain == "analysis" and key in ANALYSIS_REF_TYPES:
         return ANALYSIS_REF_TYPES[key]
     return REF_TYPES.get(key)

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Bas-RWS/open-structural-model-format/schemas/calculations.schema.json",
   "title": "OSMF Calculations",
-  "description": "Analysis Tasks, Analysis Cases, Combinations, Envelopes, Scaled Modes and Design Checks. See specification/calculations.md. Rules that need the whole model (stage order along the State tree, cycles, compatibility, f_min <= f_max) are checked by validators.",
+  "description": "Analysis Tasks, Analysis Cases, Combinations, Envelopes, Scaled Modes, Imperfections and Design Checks. See specification/calculations.md. Rules that need the whole model (stage order along the State tree, cycles, compatibility, f_min <= f_max) are checked by validators.",
   "type": "object",
   "properties": {
     "analysis_tasks": {
@@ -39,6 +39,12 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/ScaledModes"
+      }
+    },
+    "imperfections": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Imperfection"
       }
     }
   },
@@ -88,6 +94,13 @@
         "run_at": {
           "type": "string",
           "format": "date-time"
+        },
+        "imperfections": {
+          "type": "array",
+          "items": {
+            "$ref": "core.schema.json#/$defs/Uuid"
+          },
+          "description": "A copy of the imperfections of the Task at the time of the run [R28]."
         }
       },
       "required": [],
@@ -419,6 +432,32 @@
       "allOf": [
         {
           "$ref": "core.schema.json#/$defs/ObjectBase"
+        },
+        {
+          "if": {
+            "properties": {
+              "analysis_type": {
+                "properties": {
+                  "kind": {
+                    "const": "response_spectrum"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            },
+            "required": [
+              "analysis_type"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "imperfections"
+              ]
+            }
+          }
         }
       ],
       "properties": {
@@ -448,6 +487,14 @@
         },
         "initial_case": {
           "$ref": "core.schema.json#/$defs/Uuid"
+        },
+        "imperfections": {
+          "type": "array",
+          "items": {
+            "$ref": "core.schema.json#/$defs/Uuid"
+          },
+          "uniqueItems": true,
+          "description": "Imperfections applied to the geometry of every Case of this Task; their offsets are added [R28]."
         }
       },
       "required": [
@@ -695,6 +742,434 @@
         "members"
       ],
       "unevaluatedProperties": false
+    },
+    "Imperfection": {
+      "description": "An initial geometric imperfection, applied by the Tasks that list it [R28, R29].",
+      "allOf": [
+        {
+          "$ref": "core.schema.json#/$defs/ObjectBase"
+        }
+      ],
+      "properties": {
+        "id": true,
+        "type": {
+          "const": "Imperfection"
+        },
+        "number": true,
+        "name": true,
+        "extensions": true,
+        "kind": {
+          "enum": [
+            "sway",
+            "bow",
+            "shape",
+            "offsets"
+          ]
+        },
+        "direction": true,
+        "inclination": true,
+        "base_level": true,
+        "list": true,
+        "axis": true,
+        "amplitude": true,
+        "ratio": true,
+        "curve": true,
+        "case": true,
+        "sub_index": true,
+        "sign": true,
+        "analysis_model": true,
+        "nodes": true,
+        "offsets": true
+      },
+      "required": [
+        "number",
+        "kind"
+      ],
+      "unevaluatedProperties": false,
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "sway"
+            },
+            "direction": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3,
+              "description": "Global unit vector of the sway [R29]."
+            },
+            "inclination": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Sway angle phi in rad, for example 1/200."
+            },
+            "base_level": {
+              "type": "number",
+              "description": "Height in m, along minus gravity, where the sway is zero. Default: the lowest analysis node."
+            }
+          },
+          "required": [
+            "kind",
+            "direction",
+            "inclination"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "amplitude"
+                ]
+              },
+              {
+                "required": [
+                  "analysis_model"
+                ]
+              },
+              {
+                "required": [
+                  "axis"
+                ]
+              },
+              {
+                "required": [
+                  "case"
+                ]
+              },
+              {
+                "required": [
+                  "curve"
+                ]
+              },
+              {
+                "required": [
+                  "list"
+                ]
+              },
+              {
+                "required": [
+                  "nodes"
+                ]
+              },
+              {
+                "required": [
+                  "offsets"
+                ]
+              },
+              {
+                "required": [
+                  "ratio"
+                ]
+              },
+              {
+                "required": [
+                  "sign"
+                ]
+              },
+              {
+                "required": [
+                  "sub_index"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "bow"
+            },
+            "list": {
+              "$ref": "core.schema.json#/$defs/Uuid",
+              "description": "The Beams that get a bow."
+            },
+            "axis": {
+              "enum": [
+                "y",
+                "z"
+              ],
+              "description": "Local axis of the Beam along which the bow is positive."
+            },
+            "amplitude": {
+              "type": "number",
+              "description": "e0 in m at mid-length, signed along axis."
+            },
+            "ratio": {
+              "type": "number",
+              "description": "e0 / L, signed along axis."
+            },
+            "curve": {
+              "enum": [
+                "sine",
+                "parabola"
+              ],
+              "default": "sine"
+            }
+          },
+          "required": [
+            "kind",
+            "list",
+            "axis"
+          ],
+          "oneOf": [
+            {
+              "required": [
+                "amplitude"
+              ],
+              "not": {
+                "required": [
+                  "ratio"
+                ]
+              }
+            },
+            {
+              "required": [
+                "ratio"
+              ],
+              "not": {
+                "required": [
+                  "amplitude"
+                ]
+              }
+            }
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "analysis_model"
+                ]
+              },
+              {
+                "required": [
+                  "base_level"
+                ]
+              },
+              {
+                "required": [
+                  "case"
+                ]
+              },
+              {
+                "required": [
+                  "direction"
+                ]
+              },
+              {
+                "required": [
+                  "inclination"
+                ]
+              },
+              {
+                "required": [
+                  "nodes"
+                ]
+              },
+              {
+                "required": [
+                  "offsets"
+                ]
+              },
+              {
+                "required": [
+                  "sign"
+                ]
+              },
+              {
+                "required": [
+                  "sub_index"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "shape"
+            },
+            "case": {
+              "$ref": "core.schema.json#/$defs/Uuid"
+            },
+            "sub_index": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "amplitude": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Largest translational offset in m after scaling, as Scaled Modes [R18]."
+            },
+            "sign": {
+              "enum": [
+                1,
+                -1
+              ],
+              "default": 1
+            }
+          },
+          "required": [
+            "kind",
+            "case",
+            "amplitude"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "analysis_model"
+                ]
+              },
+              {
+                "required": [
+                  "axis"
+                ]
+              },
+              {
+                "required": [
+                  "base_level"
+                ]
+              },
+              {
+                "required": [
+                  "curve"
+                ]
+              },
+              {
+                "required": [
+                  "direction"
+                ]
+              },
+              {
+                "required": [
+                  "inclination"
+                ]
+              },
+              {
+                "required": [
+                  "list"
+                ]
+              },
+              {
+                "required": [
+                  "nodes"
+                ]
+              },
+              {
+                "required": [
+                  "offsets"
+                ]
+              },
+              {
+                "required": [
+                  "ratio"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "offsets"
+            },
+            "analysis_model": {
+              "$ref": "core.schema.json#/$defs/Uuid"
+            },
+            "nodes": {
+              "type": "array",
+              "items": {
+                "$ref": "core.schema.json#/$defs/Uuid"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "offsets": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "kind",
+            "analysis_model",
+            "nodes",
+            "offsets"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "amplitude"
+                ]
+              },
+              {
+                "required": [
+                  "axis"
+                ]
+              },
+              {
+                "required": [
+                  "base_level"
+                ]
+              },
+              {
+                "required": [
+                  "case"
+                ]
+              },
+              {
+                "required": [
+                  "curve"
+                ]
+              },
+              {
+                "required": [
+                  "direction"
+                ]
+              },
+              {
+                "required": [
+                  "inclination"
+                ]
+              },
+              {
+                "required": [
+                  "list"
+                ]
+              },
+              {
+                "required": [
+                  "ratio"
+                ]
+              },
+              {
+                "required": [
+                  "sign"
+                ]
+              },
+              {
+                "required": [
+                  "sub_index"
+                ]
+              }
+            ]
+          }
+        }
+      ]
     },
     "DesignCheck": {
       "allOf": [

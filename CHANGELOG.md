@@ -4,6 +4,22 @@ All notable changes to the OSMF specification, schemas and tools are listed here
 The format version follows SemVer [G8]: minor versions only add things, and a
 reader refuses a file with a higher major version than it supports.
 
+## [Unreleased]
+
+### Specification and schemas
+
+- Analysis Model: `global_restraints` restrains DOFs at every analysis node,
+  as GSA's structure type, for 2D models [AM11].
+- Calculations: Imperfection objects of kind `sway`, `bow`, `shape` (for
+  example a buckling mode) and `offsets`, chosen per Analysis Task with
+  `imperfections` and copied into the Case snapshot [R28, R29].
+
+### Validator
+
+- Checks Imperfections (sway direction, `sub_index` of a `shape`, offsets
+  against their Analysis Model, same Imperfections as the initial Case) and
+  warns about Node Loads on a globally restrained DOF.
+
 ## [0.9.0] - 2026-11-29
 
 First frozen draft of the format, for testing in practice with importers and

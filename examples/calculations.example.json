@@ -186,6 +186,27 @@
       "cases": [
         "4c5d6e7f-8a9b-4c0d-9e1f-3a4b5c6d7e08"
       ]
+    },
+    {
+      "id": "3b4c5d6e-7f8a-4b9c-8d0e-2f3a4b5c6d07",
+      "type": "AnalysisTask",
+      "number": 7,
+      "name": "Traffic ULS, second order with imperfections",
+      "analysis_model": "2a3b4c5d-6e7f-4a8b-9c0d-1e2f3a4b5c01",
+      "structural_state": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c01",
+      "analysis_type": {
+        "kind": "nonlinear_static",
+        "geometric": true,
+        "material": false,
+        "load_steps": 5
+      },
+      "cases": [
+        "4c5d6e7f-8a9b-4c0d-9e1f-3a4b5c6d7e09"
+      ],
+      "imperfections": [
+        "9c0d1e2f-3a4b-4c5d-8e6f-9a0b1c2d3e01",
+        "9c0d1e2f-3a4b-4c5d-8e6f-9a0b1c2d3e02"
+      ]
     }
   ],
   "analysis_cases": [
@@ -301,6 +322,18 @@
       "number": 8,
       "name": "Earthquake X, Y, Z",
       "loads": []
+    },
+    {
+      "id": "4c5d6e7f-8a9b-4c0d-9e1f-3a4b5c6d7e09",
+      "type": "AnalysisCase",
+      "number": 9,
+      "name": "Traffic ULS, second order",
+      "loads": [
+        {
+          "loadcase": "0c1d2e3f-4a5b-4c6d-8e7f-90a1b2c3d403",
+          "factor": 1.35
+        }
+      ]
     }
   ],
   "combinations": [
@@ -408,6 +441,28 @@
           "amplitude": 0.035
         }
       ]
+    }
+  ],
+  "imperfections": [
+    {
+      "id": "9c0d1e2f-3a4b-4c5d-8e6f-9a0b1c2d3e01",
+      "type": "Imperfection",
+      "number": 1,
+      "name": "Buckling mode 1, 20 mm",
+      "kind": "shape",
+      "case": "4c5d6e7f-8a9b-4c0d-9e1f-3a4b5c6d7e07",
+      "sub_index": 1,
+      "amplitude": 0.02
+    },
+    {
+      "id": "9c0d1e2f-3a4b-4c5d-8e6f-9a0b1c2d3e02",
+      "type": "Imperfection",
+      "number": 2,
+      "name": "Bow of the main girders, L/300",
+      "kind": "bow",
+      "list": "8a9b0c1d-2e3f-4a4b-9c5d-7e8f9a0b1c01",
+      "axis": "y",
+      "ratio": 0.0033333333333333335
     }
   ],
   "design_checks": [
