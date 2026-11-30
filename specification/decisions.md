@@ -113,6 +113,7 @@ an earlier one, the entry states what it replaces.
 | B23 | The Beam axis passes through the Section origin; the centroid may differ from it. A replaced Section in a Structural State therefore keeps its position. | Agreed |
 | B24 | A release value per DOF is `connected`, `released` or a DOF Behaviour as for Springs (K4, K10): a spring or nonlinear hinge between Node and member end, deformation member end minus Node in Beam axes. The Analysis Model generates a zero-length `spring2` with `dofs` and `source` to the Beam. Refines B11 and B20. | Agreed |
 | B25 | The local axes of B7 in formulas: y = (Z × x)/‖Z × x‖; for ‖Z × x‖ < 1e-6 (vertical) y = +Y; z = x × y. A beam along +X has y = +Y, z = +Z; a column with x = +Z has y = +Y, z = −X. Same as GSA. *Refines B7.* | Agreed |
+| B26 | Beam Loads and self-weight act on the member axis: the line between the member ends, node + offset [B10]. A program that applies them on the node line needs an extra moment. *Refines B10.* | Agreed |
 
 ## 7. Materials and libraries
 
@@ -135,6 +136,10 @@ an earlier one, the entry states what it replaces.
 | M15 | Parts and bars of a geometry Section may have `active_from` (a Structural State); they are active in that State and its descendants. The Section describes the final composition. Complements T3. | Agreed |
 | M16 | The holes of a geometry Section part may run in either direction; only the outline is counterclockwise. Readers normalize the direction where they need it. | Agreed |
 | M17 | A Material may be orthotropic: `properties.orthotropic` with `e_1`–`e_3`, `nu_12`, `nu_13`, `nu_23`, `g_12`–`g_23` and optional `alpha_1`–`alpha_3`, in place of the isotropic constants; `density` stays; the compliance must be positive definite. Material axes: Beam local axes; Shell local x rotated by `material_angle` on the Shell; Solid `material_axes` or global. Refines M9 and V4. | Agreed |
+| M18 | A Section may have `modifiers`: per key of Section Properties (`area`, `i_y`, `i_z`, `i_yz`, `i_t`, `i_w`, `shear_area_y`, `shear_area_z`) either `{ "factor": f }` (multiplies) or `{ "value": v }` (replaces). They act on the given or computed value, for every `definition`; the shape stays. Stored `properties` are the values before modifiers. | Agreed |
+| M19 | `rectangular_hollow` has `t_w` (the two webs, parallel to z) and `t_f` (the two flanges, parallel to y), both required, in place of `t`. *Refines M13. Breaking: `t` is renamed.* | Agreed |
+| M20 | `t_section` has its flange at +z (top); the new kind `t_section_inverted` has it at −z, with the same dimensions. *Refines M13.* | Agreed |
+| M21 | A geometry Section may have `lines`: centre-line segments with a thickness, optional `material` and `active_from`. They are thin-walled: A, centroid and I are the sum over the segments (L·t), so overlaps at joints count twice; J follows from the open branches (Σ L·t³/3) and the closed cells (Bredt) of the line network. `lines` may be combined with `parts`. *Refines M14.* | Agreed |
 
 ## 8. Mass
 
@@ -248,6 +253,7 @@ an earlier one, the entry states what it replaces.
 | T8 | A Node is active in a State when at least one active element in that State uses it. An inactive Node is ignored with its Simple Support, Node Loads and Mass. | Agreed |
 | T9 | A Load or Mass on an object that does not exist or is not active in the State is skipped with an `info`, not a `warning`. | Agreed |
 | T10 | `replace` is allowed only on reference fields: Beam `beam_property`, Shell `shell_property`, Solid `solid_property`, Spring `spring_property`, Ground Spring `ground_spring_property`, Beam Property `material`, `section_i`, `section_j`, Shell and Solid Property `material`. The new value has the same type as the old. *Refines T3.* | Agreed |
+| T11 | Without a Structural Model, a Structural State may have deltas on analysis objects: `add` and `remove` on analysis elements and couplings, `replace` with `field` `property` on an analysis element, and `change_support` on an analysis node. All analysis objects of a State and its ancestors belong to one Analysis Model; a Task on another Analysis Model may not use it. Deltas on Structural Model elements or Nodes and on analysis objects are not mixed in one package. *Refines T1, T3, T7, T10 and AM1.* | Agreed |
 
 ## 14. Calculations: Tasks, Cases, Combinations
 
@@ -312,6 +318,8 @@ an earlier one, the entry states what it replaces.
 | P21 | In a Case with geometric nonlinearity, element results are in the deformed element axes, with `coordinate_system` = `element_deformed`: local x along the deformed chord, y and z turned with the element as the program computes them (the rotation is not fixed). `element_local` (stored axes) stays allowed and says so. | Agreed |
 | P22 | A sub-result group of a `linear_buckling` Case has the attribute `load_factor` (critical load factor on the Case `loads`); one of a `modal` Case has `frequency` (Hz). Both required. | Agreed |
 | P23 | An attribute in a `.smr` that the spec does not list is kept and ignored by a reader, and reported with a `warning`. | Agreed |
+| P24 | Note to P18: a program may recover stresses in its own way, for example GSA with a membrane shear stress that is constant per element. A reader that computes `shell_stress` from `shell_force` can then differ locally from the program output; `shell_force` is leading. | Agreed |
+| P25 | Result quantity `coupling_force` (`fx fy fz mx my mz`, global axes, location `node` on the `target_node` of an AnalysisCoupling): the force and moment that the coupling exerts on the target node. Entities are the couplings. | Agreed |
 
 ## 16. Files, serialization and versioning
 
@@ -382,6 +390,8 @@ an earlier one, the entry states what it replaces.
 | AM9 | A shell element may have `thickness` per node, evaluated from the Thickness Field. | Agreed |
 | AM10 | A coupling has `source_nodes` with weights: one node, or two for an interpolated point. | Agreed |
 | AM11 | An Analysis Model may have `global_restraints`: a Simple Support applied at every analysis node, for every Task on it (as GSA's structure type, for 2D models). Restrained DOFs give no reactions and zero displacements; loads on them have no effect (`warning` when non-zero). | Agreed |
+| AM12 | In an Analysis Model without Structural Model, the stored `x_axis` and `y_axis` are authoritative and may be the axes of the source program, also when they differ from B25; offsets, releases, loads and results are in these axes, and a Section rotation is then usually 0. The rules for converting axes in the importer guide apply only to import as a Structural Model. *Refines AM4.* | Agreed |
+| AM13 | A package without Structural Model may hold Load Planes and Free Loads in `structural/model.json`. The analysis Loads distributed from a Free Load have `source` to it [AM5, F6]; the generation names the algorithm. *Refines AM2.* | Agreed |
 
 ## 20. Geometry Model
 

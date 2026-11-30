@@ -31,6 +31,7 @@ QUANTITIES = {
     "shell_stress": ("sx sy txy s1 s2 von_mises", "element"),
     "solid_stress": ("sx sy sz txy tyz tzx s1 s2 s3 von_mises tmax", "element"),
     "solid_strain": ("ex ey ez gxy gyz gzx", "element"),
+    "coupling_force": ("fx fy fz mx my mz", "node"),  # on the target node of a coupling [P25]
 }
 COORDINATE_SYSTEMS = {"global", "element_local", "element_deformed", "node_local"}
 LOCATION_TYPES = {"node", "element_node", "element_centroid", "beam_position", "evaluation_point"}

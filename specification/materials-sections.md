@@ -112,7 +112,8 @@ A Section is a reusable object. It is defined in one of four ways [B14]:
 |---|---|---|---|
 | `id`, `type` = `"Section"`, `number`, `name`, `extensions` | | | See [`core-objects.md`](core-objects.md) §1. |
 | `definition` | enum | yes | One of the four above |
-| `properties` | Section Properties | see below | Required for `explicit` and `library`. MAY be stored for `parametric` and `geometry` as computed values. |
+| `properties` | Section Properties | see below | Required for `explicit` and `library`. MAY be stored for `parametric` and `geometry` as computed values. Always the values before `modifiers`. |
+| `modifiers` | object | no | Changes to single properties, §3.7 [M18] |
 | `shape` | object | for `parametric` | §3.3 |
 | `geometry` | object | for `geometry` | §3.5 |
 | `provenance` | Provenance | for `library` | §1 |
@@ -153,14 +154,18 @@ Properties are given about axes through the centroid, parallel to the Section y 
 | `rectangle` | `h`, `b` |
 | `circle` | `d` |
 | `circular_hollow` | `d`, `t` |
-| `rectangular_hollow` | `h`, `b`, `t` (optional `r` outer corner radius) |
+| `rectangular_hollow` | `h`, `b`, `t_w`, `t_f` (optional `r` outer corner radius) [M19] |
 | `i_section` | `h`, `b`, `t_w`, `t_f` (optional `r` root radius); doubly symmetric |
 | `i_section_asymmetric` | `h`, `t_w`, `b_top`, `t_f_top`, `b_bottom`, `t_f_bottom`; unequal flanges, for example plate girders |
-| `t_section` | `h`, `b`, `t_w`, `t_f` |
+| `t_section` | `h`, `b`, `t_w`, `t_f`; flange at +z (top) [M20] |
+| `t_section_inverted` | `h`, `b`, `t_w`, `t_f`; flange at −z (bottom) [M20] |
 | `channel` | `h`, `b`, `t_w`, `t_f` |
 | `angle` | `h`, `b`, `t` |
 
 `h` is measured along local z and `b` along local y. Other shapes use `geometry`.
+
+- `t_w` is the thickness of the web or webs, the walls parallel to z. `t_f` is the thickness of the flange or flanges, the walls parallel to y. For `rectangular_hollow` both are required; a tube with one wall thickness has `t_w` = `t_f` [M19].
+- The flange of a `t_section` is at the +z side, and the web hangs below it. A `t_section_inverted` is the same shape mirrored in y: the flange at the −z side and the web standing on it [M20]. Both have the origin at the centroid, as every parametric shape (§3.1).
 
 ### 3.4 Library profile
 
@@ -168,7 +173,7 @@ A library Section is copied in with its explicit `properties` and its `provenanc
 
 ### 3.5 Geometry
 
-`geometry` holds one or more `parts` and optional `bars` [M14]. Each part has:
+`geometry` holds `parts`, `lines` or both, and optional `bars` [M14, M21]. At least one part or line is required. Each part has:
 
 | Key | Type | Required | Description |
 |---|---|---|---|
@@ -186,21 +191,64 @@ Each bar (reinforcement or prestressing steel as a point) has:
 | `material` | UUID → Material | yes | For example a Material with category `reinforcement` or `prestressing_steel` |
 | `active_from` | UUID → Structural State | no | The State from which the bar carries load [M15]; see §3.6. |
 
+Each line (a thin-walled segment, §3.5.1) has [M21]:
+
+| Key | Type | Required | Description |
+|---|---|---|---|
+| `start`, `end` | [y, z] in m | yes | End points of the centre line of the wall |
+| `thickness` | m | yes | Wall thickness t, measured perpendicular to the centre line |
+| `material` | UUID → Material | no | As for a part |
+| `active_from` | UUID → Structural State | no | As for a part; see §3.6 |
+
 The coordinates are relative to the Section origin, through which the Beam axis passes (§3.1). The centroid and the section properties are computed from the parts and bars, weighted by elastic modulus. Overlapping parts are invalid (`error`). A bar that lies outside every part is reported with a `warning`, because it may be intended (for example external prestressing in a box girder) [M14].
+
+#### 3.5.1 Thin-walled lines
+
+A line is a wall of a thin-walled section, given by its centre line and its thickness, as in GSA and most bridge programs [M21]. Its properties follow from thin-walled theory:
+
+- Each line is a rectangle of length L (between `start` and `end`) and width t, centred on its centre line. A, the first moments and the second moments (including the own term L·t³/12 across the wall) are summed over the lines. Lines are never merged, so where lines meet or cross, the overlap counts once per line. This is intended: it is the usual thin-walled model.
+- The torsion constant `i_t` follows from the network of the lines. Lines that are joined at their end points form a network. The closed cells of the network carry torsion by shear flow (Bredt, with the wall lengths and thicknesses of the cell, and the cells solved together where they share walls). The open branches add Σ L·t³/3. For a network without cells, `i_t` = Σ L·t³/3.
+- Lines MAY overlap each other and MAY overlap parts. A line that overlaps a part is counted in both. A writer that wants no double counting uses parts only.
+- The shear areas are computed by the application, as for parts.
+- Two lines are joined where an end point of one lies on the other, at its end or in its middle (within 1e-6 m). Lines that only cross are not joined.
+
+*Example:* a box girder with two webs of 2000 × 20 mm and flanges of 1200 × 30 mm at the centre lines is four lines: `{ "start": [-0.6, -1.0], "end": [0.6, -1.0], "thickness": 0.03 }`, the top flange at z = +1.0, and the webs from `[-0.6, -1.0]` to `[-0.6, 1.0]` and from `[0.6, -1.0]` to `[0.6, 1.0]` with thickness 0.02. A = 2 × 1.2 × 0.03 + 2 × 2.0 × 0.02 = 0.152 m², and `i_t` follows from one cell (Bredt).
 
 *Note:* bars contribute to the stiffness of the Section. Prestressing (tendon geometry along the Beam, prestress force, losses) is not a Section property. It is a Tendon; see [`prestress.md`](prestress.md) [PT1].
 
 ### 3.6 Construction stages within a Section
 
-Parts and bars of a geometry Section MAY be activated in a later construction stage [M15]:
+Parts, lines and bars of a geometry Section MAY be activated in a later construction stage [M15]:
 
-- Without `active_from`, a part or bar is active in the base model (State 0) and in every State.
+- Without `active_from`, a part, line or bar is active in the base model (State 0) and in every State.
 - With `active_from`, it is active in that State and in every State that has it as an ancestor [T2]. It is inactive in parallel branches.
 - The Section describes the final composition. For each State, the solver uses only the active parts and bars. Because the Beam axis passes through the Section origin [B23], the existing parts keep their position when the centroid moves.
 - Stress history, such as stresses locked into the steel before the slab acts compositely, belongs to the analysis type, not to the Section [T4].
 - An `active_from` that references a missing State is invalid (`error`). If no part is active in a State where the Beam is used, that is an `error`.
 
 *Example:* a steel girder with a concrete slab. The steel part has no `active_from`. The slab part and its bars have `active_from` set to the State "Slab hardened". Before that State the girder carries load as steel alone, and after it as a composite section.
+
+### 3.7 Modifiers
+
+`modifiers` changes single Section Properties without losing the definition of the Section [M18]. It is an object with one entry per changed property. Each entry has exactly one of:
+
+| Key | Meaning |
+|---|---|
+| `factor` | number > 0: the property is multiplied by this factor |
+| `value` | number: the property gets this value, in the unit of §3.2 |
+
+- The keys are the Section Property keys `area`, `i_y`, `i_z`, `i_yz`, `i_t`, `i_w`, `shear_area_y` and `shear_area_z`. Another key is invalid (`error`). `i_yz` only takes a `value`, because 0 times a factor stays 0.
+- A modifier acts on the property as given (`explicit`, `library`) or as computed from the shape or geometry (`parametric`, `geometry`), for every `definition`. The shape, the geometry and the other properties stay as they are. The centroid and the shear centre are not changed.
+- `properties` stores the values before modifiers. A reader applies `modifiers` to them.
+- A modifier with `value` on `shear_area_y` or `shear_area_z` gives that shear area, also for an `explicit` or `library` Section without it [M12].
+- A tapered Beam [B13] applies the modifiers at every position: a `factor` scales the interpolated value, a `value` is the same along the Beam.
+- Stresses that an application computes from the shape use the modified properties for the forces, not for the shape.
+
+*Example:* the torsion constant of a parametric box overwritten to 0.05 m⁴ and the bending stiffness about z halved, as GSA's section modifiers `TO` and `BY`:
+
+```json
+"modifiers": { "i_t": { "value": 0.05 }, "i_z": { "factor": 0.5 } }
+```
 
 ## 4. Taper
 

@@ -5,8 +5,10 @@ differs from [`specification/`](../specification/), the specification wins.
 
 This guide collects the rules that writers of importers from analysis programs
 need and that the specification leaves to them. It started from the trial
-import of 30 small 2D models from Oasys GSA; GSA record names are given as
-examples. The same questions come up for every program.
+import of 30 small 2D models from Oasys GSA, and was extended with the import
+of a 3D arch bridge from GSA 8.5 with construction stages, shells, grid loads
+and section modifiers. GSA record names are given as examples. The same
+questions come up for every program.
 
 ## 1. Packages and Analysis Models
 
@@ -19,6 +21,21 @@ examples. The same questions come up for every program.
 - A program setting that restrains DOFs for the whole model (GSA `SPEC` with
   structure type `PLANE`) becomes `global_restraints` of the
   Analysis Model, not a support at every node ([`analysis-model.md`](../specification/analysis-model.md) §2.1).
+- Construction stages of a mesh-only model are Structural States with deltas
+  on the analysis objects, on **one** Analysis Model
+  ([`analysis-model.md`](../specification/analysis-model.md) §9.1) [T11]. A
+  stage that changes the property of elements (GSA analysis stage with a
+  property swap) is a `replace` of `property` on each element; elements that
+  enter or leave are `add` and `remove`. Do not write one Analysis Model per
+  stage: the Cases of the stages could then not be combined [R17].
+- A load that the program defines in space and distributes itself (GSA grid
+  loads on a `GRID_PLANE`) is a Free Load on a Load Plane in
+  `structural/model.json`, and the distributed loads are analysis Loads with
+  `source` to it [AM13]. When the file does not hold the distributed loads,
+  distribute them yourself, name the method in
+  `generation.free_load_algorithm` and check the resultant [F6]. For GSA
+  grid loads with span type `ONE` and angle 0 the load goes one way, along
+  the grid x axis, to the elements on either side (lever rule).
 
 ## 2. Cases, Combinations and Envelopes
 
@@ -57,12 +74,20 @@ they differ:
 | SAP2000, ETABS | axis 2 = +X, axis 3 = +Y; in OSMF terms y = −Y, z = +X | 180° about x |
 | Tekla Structural Designer | y = +X | 90° about x |
 
+In an Analysis Model without Structural Model, store the axes of the program
+in `x_axis` and `y_axis`, including an orientation node or angle (GSA `EL`
+fields), and keep the Section rotation 0 [AM12]. The offsets, local loads and
+element results of the program are then in the stored axes, and nothing has to
+be converted. The rest of this section applies only to an import as a
+Structural Model.
+
 - When the program axes differ from the OSMF axes by a rotation about x, add
   that rotation to the Section `rotation` of the Beam Property, so that the
   section stays in place, and turn the element results with it.
-- An orientation node or angle in the program (GSA `EL` fields) gives the
-  program axes. Compute them, compare with the OSMF axes and store the
-  difference as the Section rotation.
+- An orientation node or angle in the program gives the program axes.
+  Compute them, compare with the OSMF axes and store the difference as the
+  Section rotation. In GSA, y points towards the orientation node, and the
+  angle turns y and z right-handed about x.
 - Check the axes on a few members of each direction before importing results.
 
 ## 4. Results
@@ -85,7 +110,52 @@ they differ:
   `load_factor` or `frequency` (Hz) [R6, P22]. Do not add other attributes:
   readers ignore them with a `warning` [P23].
 
-## 5. Imperfections
+- Check whether the program writes element end forces as forces **on the
+  element** or as section forces. GSA writes the forces on the element in its
+  GWA output (`FORCE`, `MOMENT`): at the start (s = 0) all six change sign to
+  become `beam_force`, at the end (s = 1) they stay. An equilibrium check at
+  a node with three or more members shows the error at once.
+- Element displacements in the program can be in local axes (GSA
+  `DISP_ELEM`). `node_displacement` is always global [P5]. Use the node
+  results.
+- The forces in rigid links or constraint equations (GSA `LINK` elements) are
+  `coupling_force` on the AnalysisCoupling, in global axes on the target node
+  [P25]. Check the sign: it is the force of the coupling on the target node.
+- Stresses of the program are not stored where they follow from the forces
+  [P18]. The program may recover them differently, for example GSA with a
+  shear stress that is constant per element [P24]. That is not a reason to
+  store them.
+
+## 5. Sections
+
+| In the program | In OSMF |
+|---|---|
+| Box with web and flange thickness (GSA `STD%RHS%h%b%tw%tf`) | `rectangular_hollow` with `t_w` and `t_f` [M19] |
+| T with the flange at the bottom (GSA `STD%IT`) | `t_section_inverted` [M20] |
+| T with the flange at the top (GSA `STD%T`) | `t_section` [M20] |
+| Thin-walled section of lines with thicknesses (GSA `GEO%L`) | `geometry` with `lines` [M21] |
+| Catalogue profile (GSA `CAT%…`) | `library`, with the table values in `properties` [M5] |
+| Section modifier (GSA `MOD_PROP`, `TO` a value or `BY` a factor) | `modifiers` with `value` or `factor` [M18] |
+
+- Keep the shape and use `modifiers` for a changed property. Do not turn the
+  Section into `explicit`: that loses the shape and the shear areas [M12].
+- A thin-walled section of lines counts the overlap at the joints twice, as
+  the programs do [M21]. Do not merge the lines into one polygon: A and I then
+  differ by 0.1 to 0.2 % from the program.
+- Check the section origin: GSA puts the member axis through the centroid,
+  so a geometry Section imported from GSA has its origin at the centroid.
+- Check every section by back-calculating EA and EI from a simple load case
+  where you can.
+
+## 6. Loads
+
+- Beam Loads and self-weight act on the member axis, the node line moved by
+  the offsets [B26]. GSA does the same. A program that applies them on the
+  node line needs an extra moment from the offset.
+- A beam temperature load (GSA `TEMP_BEAM`) becomes a Beam Thermal Load with
+  `dt`, and gradients as `dt_y` and `dt_z` in K/m.
+
+## 7. Imperfections
 
 Most programs store an imperfect geometry as moved node coordinates, without
 saying how it was made. Import the perfect geometry when you can, and describe
@@ -108,7 +178,7 @@ When the program gives both the perfect and the imperfect model, import the
 perfect one as the Analysis Model and put the difference in the Imperfection.
 Equivalent horizontal forces are ordinary Loads, not Imperfections.
 
-## 6. Checking an import
+## 8. Checking an import
 
 - Run the reference validator on every package: `python -m osmf_validator
   model.smf` ([`tools/python/`](../tools/python/)).
@@ -118,3 +188,9 @@ Equivalent horizontal forces are ordinary Loads, not Imperfections.
   correct and should stay.
 - Compare a few results with the program output by hand: a reaction, a
   displacement and the moment at a known location.
+- For a larger model, check per Case: the total weight, the resultant of the
+  loads against the sum of the reactions, the equilibrium of the end forces
+  at the nodes, and EA and EI of each section back-calculated from the
+  displacements. Where members with different offsets meet, the program
+  output itself is often slightly out of balance; report it rather than
+  correct it.

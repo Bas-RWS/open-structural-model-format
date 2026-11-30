@@ -18,7 +18,7 @@ Result values are always stored in external result files, whatever their size [P
 ```
 
 - The root attributes are the format version, project UUID, file UUID, generator and creation date [G4].
-- An entity list holds the UUIDs of the Analysis Model nodes and elements as 36-character text. It is stored once per file. Datasets index into it [G4, P2].
+- An entity list holds the UUIDs of the Analysis Model nodes, elements and, for `coupling_force`, couplings as 36-character text. It is stored once per file. Datasets index into it [G4, P2].
 - Results refer to Analysis Model UUIDs, never to solver numbers [P2].
 - By default there is one `.smr` file per Analysis Task. Combinations and Envelopes may use their own file [G4a].
 
@@ -100,6 +100,7 @@ The names are short and follow the components of the Loads [P9, L17]:
 | `shell_stress` | `sx sy txy s1 s2 von_mises` | element node or centroid × layers | element local [P6] |
 | `solid_stress` | `sx sy sz txy tyz tzx s1 s2 s3 von_mises tmax` | element node or centroid | global [P7, V4] |
 | `solid_strain` | `ex ey ez gxy gyz gzx` | element node or centroid | global [P7] |
+| `coupling_force` | `fx fy fz mx my mz` | node (the `target_node`) | global [P25] |
 
 Sign conventions:
 
@@ -111,6 +112,7 @@ Sign conventions:
 - `beam_section` is required for Nonlinear static with material nonlinearity and optional otherwise [P5a]. In a Case, `beam_section` and `beam_force` have the same Beam positions, so that each section point has one set of Beam forces [P17].
 - `sx` of `beam_section` and `sx`, `sy` of `shell_stress` include the self-equilibrating stress of a temperature profile ([`loads.md`](loads.md) §2.4) [L24, L25]. The principal and Von Mises stresses are computed from these totals.
 - In a Case with geometric nonlinearity (`nonlinear_static` with `geometric`, or a nonlinear stage of a `staged` Task with `geometric`), element results are given in the **deformed element axes** and the quantity has `coordinate_system` = `element_deformed` [P21]. Local x runs along the deformed chord from I to J; local y and z turn with the element as the program computes them. The spec does not fix that rotation: programs differ in it only by terms of second order. A program that gives the results in the stored axes writes `element_local`; a reader then knows which axes apply.
+- `coupling_force` is the force and moment that an AnalysisCoupling exerts on its `target_node`, in global axes, with the moment about the target node [P25]. Its entities are the couplings, and `location_type` is `node`. The source nodes receive the opposite force, distributed by the coupling. *Example:* a rigid link from a bearing node (source) to the deck (target) that carries 2 MN of the deck down to the bearing has `fz` = +2 MN under a downward load.
 - Warping bimoment, Solid plastic strain, energy and damage are stored in an extension [P5, P7].
 
 ### 4.1 Shell stresses from Shell forces
@@ -129,6 +131,8 @@ A reader computes the stresses at a layer position ζ (−1 bottom, +1 top, §5)
 - `s1`, `s2` are the principal stresses of (`sx`, `sy`, `txy`), with `s1` ≥ `s2`. `von_mises` = √(`sx`² − `sx`·`sy` + `sy`² + 3 `txy`²).
 
 `shell_force` is about the middle surface of the plate, after alignment and `offset` [H8]. A positive `mx` gives tension at the +z face [P18].
+
+*Note:* a program may recover its stresses in its own way, so its stress output can differ locally from the stresses computed here [P24]. GSA, for example, gives a membrane shear stress that is constant per element (the centroid value), while `nxy` varies over the element nodes. `shell_force` is leading. In a test with a GSA bridge deck, `sx` and `sy` matched to 1e-5, and the Von Mises stress differed by 0.3 % (median) to 7.7 % (95th percentile), more where the stress is low.
 
 ## 5. Positions
 
