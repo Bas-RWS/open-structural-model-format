@@ -54,11 +54,14 @@ An optional preferred-units setting in the Project Core MAY record display prefe
 *Note:* a model that uses Z down is stored with gravity (0, 0, +9.81) and needs no transformation.
 - **Local axes** of Beams and Springs follow the agreed rule [B7, K2]:
   - local x runs from I to J (along the tangent for arcs);
-  - Global Z is the reference for local y and z, with Global Y as fallback when Global Z is near-parallel to x;
-  - the axes are right-handed;
+  - local y is horizontal: y = (Z × x) / ‖Z × x‖, with Z the unit vector of Global Z [B25];
+  - when ‖Z × x‖ < 1e-6 (a vertical member), local y is Global +Y [B8, B25];
+  - local z = x × y, so the axes are right-handed. For a non-vertical member z lies in the vertical plane through x and points up;
   - Section rotation is an extra rotation about local x.
 - The **reference-switch tolerance** is 1e-6 in the projection/parallelism test [B8].
 - Nodes have no local orientation [N1].
+
+*Example* [B25]: a beam along +X has y = +Y and z = +Z. A column from bottom to top (x = +Z) has y = +Y and z = −X; from top to bottom (x = −Z) it has y = +Y and z = +X. An inclined beam in the XZ plane has y = +Y. A plane frame in the XZ plane therefore bends about local y for all members, with `my`, `vz` in the plane. This is the same rule as GSA's.
 
 ## 5. Numeric values
 

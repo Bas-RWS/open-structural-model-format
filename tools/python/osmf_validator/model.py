@@ -250,6 +250,8 @@ def _expected_types(key, parent, owner, domain, model):
         return None
     if key == "nodes" and owner is not None and owner.type == "Imperfection":
         return {"AnalysisNode"}  # kind offsets [calculations.md 7.2]
+    if key == "elements" and owner is not None and owner.type == "Imperfection":
+        return {"AnalysisElement"}  # kind bow with elements [R30]
     if domain == "analysis" and key in ANALYSIS_REF_TYPES:
         return ANALYSIS_REF_TYPES[key]
     return REF_TYPES.get(key)

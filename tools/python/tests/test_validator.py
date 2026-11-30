@@ -345,3 +345,49 @@ def test_no_imperfections_on_response_spectrum(validator, tmp_path):
         task["imperfections"] = [IMP]
 
     assert "SCHEMA" in errors(run(validator, tmp_path, edited(edit)))
+
+
+# ---------------------------------------------------------------------------
+# Entity index [P19]
+
+
+def test_entity_index_beams_only(validator, tmp_path):
+    report = run(validator, tmp_path, smr_options={"entity_index": [3, 4]})
+    assert not errors(report) and not warnings(report), report.to_text()
+
+
+def test_entity_index_outside_list(validator, tmp_path):
+    report = run(validator, tmp_path, smr_options={"entity_index": [3, 5]})
+    assert "SMR_ENTITY_INDEX" in errors(report)
+
+
+def test_entity_index_twice(validator, tmp_path):
+    report = run(validator, tmp_path, smr_options={"entity_index": [3, 3]})
+    assert "SMR_ENTITY_INDEX" in errors(report)
+
+
+def test_bow_on_element_chain_is_clean(validator, tmp_path):
+    def edit(data):
+        _add_imperfection(data, {"kind": "bow", "elements": [mm.AE1, mm.AE2], "analysis_model": mm.AM,
+                                 "axis": "z", "ratio": 0.003})
+
+    report = run(validator, tmp_path, edited(edit))
+    assert report.findings == [], report.to_text()
+
+
+def test_bow_chain_not_connected(validator, tmp_path):
+    def edit(data):
+        am = _am(data)["analysis_elements"]
+        am["nodes"][1] = [mm.AN2, mm.AN2]
+        _add_imperfection(data, {"kind": "bow", "elements": [mm.AE1, mm.AE2], "analysis_model": mm.AM,
+                                 "axis": "z", "ratio": 0.003})
+
+    assert "IMPERFECTION_CHAIN" in errors(run(validator, tmp_path, edited(edit)))
+
+
+def test_bow_list_and_elements(validator, tmp_path):
+    def edit(data):
+        _add_imperfection(data, {"kind": "bow", "elements": [mm.AE1], "analysis_model": mm.AM, "list": mm.BEAM,
+                                 "axis": "z", "ratio": 0.003})
+
+    assert "SCHEMA" in errors(run(validator, tmp_path, edited(edit)))

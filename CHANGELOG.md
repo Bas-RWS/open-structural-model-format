@@ -13,9 +13,24 @@ reader refuses a file with a higher major version than it supports.
 - Calculations: Imperfection objects of kind `sway`, `bow`, `shape` (for
   example a buckling mode) and `offsets`, chosen per Analysis Task with
   `imperfections` and copied into the Case snapshot [R28, R29].
+- Results: optional `entity_index` per quantity, so a quantity can be stored
+  for part of the entities without NaN rows [P19].
+- Local axes of Beams and Springs written out as formulas, the same as GSA:
+  y = Z × x (horizontal), +Y for a vertical member, z = x × y [B25].
+- Results: a reaction is the force of the supports on the structure [P20];
+  element results of a geometrically nonlinear Case are in the deformed
+  element axes, `coordinate_system` = `element_deformed` [P21]; worked sign
+  example for `my`.
+- Loads: Loadcase `category` `unknown` for imports [L26].
+- Calculations: a `bow` Imperfection may take a chain of `beam2` analysis
+  `elements` instead of a List of Beams, for meshes without Structural Model [R30].
+- Calculations: element results with Imperfections use the same local axes as
+  without them (no separate rule).
 
 ### Validator
 
+- Checks `entity_index`: integer, one entry per row, inside the entity list,
+  no entity twice [P19].
 - Checks Imperfections (sway direction, `sub_index` of a `shape`, offsets
   against their Analysis Model, same Imperfections as the initial Case) and
   warns about Node Loads on a globally restrained DOF.

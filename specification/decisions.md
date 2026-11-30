@@ -112,6 +112,7 @@ an earlier one, the entry states what it replaces.
 | B22 | Releasing `x` or `xx` at both ends of a Beam is reported as a mechanism with a warning. | Agreed |
 | B23 | The Beam axis passes through the Section origin; the centroid may differ from it. A replaced Section in a Structural State therefore keeps its position. | Agreed |
 | B24 | A release value per DOF is `connected`, `released` or a DOF Behaviour as for Springs (K4, K10): a spring or nonlinear hinge between Node and member end, deformation member end minus Node in Beam axes. The Analysis Model generates a zero-length `spring2` with `dofs` and `source` to the Beam. Refines B11 and B20. | Agreed |
+| B25 | The local axes of B7 in formulas: y = (Z × x)/‖Z × x‖; for ‖Z × x‖ < 1e-6 (vertical) y = +Y; z = x × y. A beam along +X has y = +Y, z = +Z; a column with x = +Z has y = +Y, z = −X. Same as GSA. *Refines B7.* | Agreed |
 
 ## 7. Materials and libraries
 
@@ -210,6 +211,7 @@ an earlier one, the entry states what it replaces.
 | L23 | A Beam Initial Force Load gives an initial internal force `n`, `my`, `mz` in local axes with the Beam result signs; it acts as the opposite imposed strain. | Agreed |
 | L24 | A Beam Thermal Load may carry a non-linear temperature profile `profile_z` and/or `profile_y`: points (coordinate in m from the Section origin, ΔT in K), linear between points, 0 outside, added to `dt`, `dt_y`, `dt_z` (for example EN 1991-1-5 Fig. 6.2). The solver splits it into the E-weighted plane fit `ex`, `ky`, `kz`, acting as a Beam Strain Load, and the self-equilibrating stress σE = E·(e − α·T), which is added to the `beam_section` stresses. Requires a Section with a known shape; E and α per active part. A program without profile input uses the equivalent linear part and warns that σE is lost. | Agreed |
 | L25 | A Shell Thermal Load may carry a `profile` through the thickness, with z from the middle surface of the plate; points outside the thickness are ignored. It splits into an equivalent `dt` and `dt_z` and a self-equilibrating in-plane stress, which is added to the `shell_stress` layers, as L24. | Agreed |
+| L26 | Loadcase `category` may be `unknown`, for imports from programs without categories (such as GSA `UNDEF`). *Refines L13.* | Agreed |
 
 ## 12. Free Loads and Load Plane
 
@@ -280,6 +282,7 @@ an earlier one, the entry states what it replaces.
 | R27 | Creep and shrinkage: a stage has an optional `time` in days from the start; the staged type has `time_dependent`, which requires a non-decreasing `time` on every stage. Element age follows from the stage that adds it. Creep, shrinkage and relaxation parameters of a Material are in a code extension. | Agreed |
 | R28 | Imperfections are objects in Calculations (`Imperfection`, own number sequence). A Task lists the ones it uses in `imperfections`; their offsets are added to the analysis node positions for every Case of the Task, without changing the stored geometry. Displacements are measured from the imperfect geometry. Not for `response_spectrum`. A Task with an initial Case has the same Imperfections as that Case. The Case snapshot copies the list. | Agreed |
 | R29 | Imperfection kinds: `sway` (global direction, inclination φ in rad, linear with height along minus gravity from a base level), `bow` (Beams through a List, local axis y or z, e0 in m or as e0/L, sine or parabola, zero at the Beam ends), `shape` (translations of a Case, mostly a buckling mode with its sub-index, scaled to a largest offset in m, with a sign) and `offsets` (explicit offsets per analysis node). Equivalent forces are ordinary Loads. | Agreed |
+| R30 | A `bow` may instead of a List of Beams take `elements`: a chain of `beam2` analysis elements in order with their `analysis_model`, as one member, for an Analysis Model without Structural Model. L is the chain length and the axis that of the element at each node. | Agreed |
 
 ## 15. Results
 
@@ -304,6 +307,9 @@ an earlier one, the entry states what it replaces.
 | P16 | Envelopes, Combinations with choices and Scaled Modes store only the maximum and minimum and `governing`, no accompanying values; a reader finds those from the governing situation in the Case results, also across quantities. *Refines P10.* | Agreed |
 | P17 | In a Case, `beam_section` and `beam_force` have the same Beam positions. | Agreed |
 | P18 | `shell_stress` is not stored in a Case where it follows from `shell_force` for every shell element: no response spectrum, no material nonlinearity, no Plate Stiffness and no thermal profile. A reader computes σ = n/t + 6ζm/t² at layer ζ. `shell_force` is about the middle surface of the plate after alignment and offset; a positive `mx` gives tension at +z. | Agreed |
+| P19 | A quantity group may have `entity_index`: one 32-bit integer per row of `values`, the 0-based position of its entity in the entity list. Without it, row k is entity k. An entity without a row has no value for that quantity in that Case, without a finding; NaN keeps the meaning of P11. | Agreed |
+| P20 | `node_reaction` is the force and moment that the supports exert on the structure, in global axes. | Agreed |
+| P21 | In a Case with geometric nonlinearity, element results are in the deformed element axes, with `coordinate_system` = `element_deformed`; `element_local` (stored axes) stays allowed and says so. | Agreed |
 
 ## 16. Files, serialization and versioning
 

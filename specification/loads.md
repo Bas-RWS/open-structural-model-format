@@ -13,7 +13,7 @@ A Loadcase is a source of load, such as dead load, traffic or temperature [L1]. 
 | Property | Type | Required | Description |
 |---|---|---|---|
 | `id`, `type` = `"Loadcase"`, `number`, `name`, `extensions` | | | See [`core-objects.md`](core-objects.md) §1. |
-| `category` | enum | yes | `permanent`, `prestress`, `variable`, `accidental` or `seismic` [L13] |
+| `category` | enum | yes | `permanent`, `prestress`, `variable`, `accidental`, `seismic` or `unknown` [L13, L26]. `unknown` is for an import from a program that has no category; an application that needs the category asks the user. |
 | `self_weight_factor` | number | no, default 0 | Factor on the self-weight [L11]; see §1.1 |
 | `self_weight_state` | UUID → Structural State | no | Restricts the self-weight to what becomes active in that State [L12]; see §1.1 |
 
