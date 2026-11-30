@@ -50,4 +50,4 @@ Node displacements and reactions are always in the global axes. The reaction at 
 
 ## 4. Example
 
-The [`examples/nodes.example.json`](../examples/nodes.example.json) file shows a free Node, a pinned Node and a fully fixed Node.
+The [`examples/nodes.example.json`](../examples/nodes.example.json) file shows a free Node, a pinned Node and a fully fixed Node, followed by the free Nodes that the other examples use: the bearing and the corners of the Shells and the Solid.

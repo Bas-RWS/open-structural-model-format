@@ -20,6 +20,188 @@
       "type": "Node",
       "number": 3,
       "position": [12.0, 0.0, 1.5]
+    },
+    {
+      "id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c10",
+      "type": "Node",
+      "number": 10,
+      "name": "Bearing pier 1 west, bottom",
+      "position": [12.0, 0.0, 0.4]
+    },
+    {
+      "id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c11",
+      "type": "Node",
+      "number": 11,
+      "name": "Bearing pier 1 west, top",
+      "position": [12.0, 0.0, 0.4]
+    },
+    {
+      "id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0001",
+      "type": "Node",
+      "number": 21,
+      "name": "Deck slab corner",
+      "position": [1.0, 0.0, 0.0]
+    },
+    {
+      "id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0002",
+      "type": "Node",
+      "number": 22,
+      "name": "Deck slab corner",
+      "position": [20.0, 0.0, 0.0]
+    },
+    {
+      "id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0003",
+      "type": "Node",
+      "number": 23,
+      "name": "Deck slab corner",
+      "position": [20.0, 8.0, 0.0]
+    },
+    {
+      "id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0004",
+      "type": "Node",
+      "number": 24,
+      "name": "Deck slab corner",
+      "position": [1.0, 8.0, 0.0]
+    },
+    {
+      "id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0005",
+      "type": "Node",
+      "number": 25,
+      "name": "Deck slab opening",
+      "position": [8.0, 3.0, 0.0]
+    },
+    {
+      "id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0006",
+      "type": "Node",
+      "number": 26,
+      "name": "Deck slab opening",
+      "position": [10.0, 3.0, 0.0]
+    },
+    {
+      "id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0007",
+      "type": "Node",
+      "number": 27,
+      "name": "Deck slab opening",
+      "position": [10.0, 5.0, 0.0]
+    },
+    {
+      "id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0008",
+      "type": "Node",
+      "number": 28,
+      "name": "Deck slab opening",
+      "position": [8.0, 5.0, 0.0]
+    },
+    {
+      "id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c000b",
+      "type": "Node",
+      "number": 31,
+      "name": "Tunnel wall corner",
+      "position": [0.0, 5.0, 0.0]
+    },
+    {
+      "id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c000c",
+      "type": "Node",
+      "number": 32,
+      "name": "Tunnel wall corner",
+      "position": [0.0, 0.0, 5.0]
+    },
+    {
+      "id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c000d",
+      "type": "Node",
+      "number": 33,
+      "name": "Tunnel wall corner",
+      "position": [10.0, 0.0, 5.0]
+    },
+    {
+      "id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c000e",
+      "type": "Node",
+      "number": 34,
+      "name": "Tunnel wall corner",
+      "position": [10.0, 5.0, 0.0]
+    },
+    {
+      "id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0015",
+      "type": "Node",
+      "number": 41,
+      "name": "Cantilever slab corner",
+      "position": [1.0, 8.0, 0.0]
+    },
+    {
+      "id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0016",
+      "type": "Node",
+      "number": 42,
+      "name": "Cantilever slab corner",
+      "position": [20.0, 8.0, 0.0]
+    },
+    {
+      "id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0017",
+      "type": "Node",
+      "number": 43,
+      "name": "Cantilever slab corner",
+      "position": [20.0, 11.0, 0.0]
+    },
+    {
+      "id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0018",
+      "type": "Node",
+      "number": 44,
+      "name": "Cantilever slab corner",
+      "position": [1.0, 11.0, 0.0]
+    },
+    {
+      "id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c001f",
+      "type": "Node",
+      "number": 51,
+      "name": "Abutment block corner",
+      "position": [-2.0, -5.0, -3.0]
+    },
+    {
+      "id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0020",
+      "type": "Node",
+      "number": 52,
+      "name": "Abutment block corner",
+      "position": [0.0, -5.0, -3.0]
+    },
+    {
+      "id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0021",
+      "type": "Node",
+      "number": 53,
+      "name": "Abutment block corner",
+      "position": [0.0, 5.0, -3.0]
+    },
+    {
+      "id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0022",
+      "type": "Node",
+      "number": 54,
+      "name": "Abutment block corner",
+      "position": [-2.0, 5.0, -3.0]
+    },
+    {
+      "id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0023",
+      "type": "Node",
+      "number": 55,
+      "name": "Abutment block corner",
+      "position": [-2.0, -5.0, -0.5]
+    },
+    {
+      "id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0024",
+      "type": "Node",
+      "number": 56,
+      "name": "Abutment block corner",
+      "position": [0.0, -5.0, -0.5]
+    },
+    {
+      "id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0025",
+      "type": "Node",
+      "number": 57,
+      "name": "Abutment block corner",
+      "position": [0.0, 5.0, -0.5]
+    },
+    {
+      "id": "5d4c3b2a-1f0e-4d9c-8b7a-6f5e4d3c0026",
+      "type": "Node",
+      "number": 58,
+      "name": "Abutment block corner",
+      "position": [-2.0, 5.0, -0.5]
     }
   ]
 }

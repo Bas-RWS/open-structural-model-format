@@ -1,0 +1,24 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validator:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the validator
+        run: pip install -e "tools/python[test]"
+      - name: Unit tests and examples
+        working-directory: tools/python
+        run: python -m pytest -q
+      - name: Report on the examples
+        if: always()
+        working-directory: tools/python
+        run: python -m tests.examples

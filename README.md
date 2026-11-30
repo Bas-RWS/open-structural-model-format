@@ -55,11 +55,16 @@ of these domains.
 
 ## Project status
 
-OSMF is currently in the conceptual design and specification phase.
+The current version is **0.9.0**, the first frozen draft of the format. It
+covers the Project Core, Structural Model, Analysis Model, Geometry Model
+references, Calculations and Results, and is now being tested in practice with
+trial importers. Changes that follow from those tests go into 0.x releases;
+1.0.0 follows after the practical tests. See [`CHANGELOG.md`](CHANGELOG.md).
 
-The architecture, data structures, schemas, file packaging and technical
-implementation are under development. Proposals are not considered final
-until explicitly agreed upon.
+Proposals are not considered final until explicitly agreed upon.
+
+Packages and result files can be checked with the reference validator in
+[`tools/python/`](tools/python/).
 
 ## Repository structure
 

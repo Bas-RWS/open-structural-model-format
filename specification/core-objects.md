@@ -158,4 +158,4 @@ The core stores Lists only as terms. Applications and documents may show a List 
 
 ## 6. Example
 
-The [`examples/core-objects.example.json`](../examples/core-objects.example.json) file shows Group names, three elements in Groups and a List that selects `G1` plus `G2`, minus one element, plus one extra Node. It validates against `schemas/core.schema.json`.
+The [`examples/core-objects.example.json`](../examples/core-objects.example.json) file shows Group names, three elements in Groups and a List that selects `G1` plus `G2`, minus one element, plus one extra Node, and a second List with the main girders. It validates against `schemas/core.schema.json`.

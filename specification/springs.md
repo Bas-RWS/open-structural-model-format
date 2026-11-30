@@ -126,4 +126,4 @@ Rules [K5]:
 
 ## 6. Example
 
-The [`examples/springs.example.json`](../examples/springs.example.json) file shows a zero-length bearing Spring between deck and pier, an angled Ground Spring, a compression-only bedding under a slab, their Properties and a Spring Curve.
+The [`examples/springs.example.json`](../examples/springs.example.json) file shows a zero-length bearing Spring between deck and pier, an angled Ground Spring, a temporary support for the construction stages, a compression-only bedding under a slab, their Properties and a Spring Curve.

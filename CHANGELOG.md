@@ -1,0 +1,63 @@
+# Changelog
+
+All notable changes to the OSMF specification, schemas and tools are listed here.
+The format version follows SemVer [G8]: minor versions only add things, and a
+reader refuses a file with a higher major version than it supports.
+
+## [0.9.0] - 2026-11-29
+
+First frozen draft of the format, for testing in practice with importers and
+exporters. All rules in it are Agreed decisions from
+[`specification/decisions.md`](specification/decisions.md). Changes that follow
+from the trial importers go into 0.x releases; 1.0.0 follows after the
+practical tests.
+
+### Specification and schemas
+
+- Conventions: SI units, coordinate systems and local axes, naming, findings
+  with `error`, `warning` and `info`, extensions and versioning.
+- Core objects: UUIDs (version 7 preferred), numbering with number sequences
+  and Analysis Model numbering, Group labels, Lists and their notation.
+- Package: `.smf` ZIP with Deflate, compact JSON, manifest with checksums,
+  external result files, Project Core with gravity and georeference.
+- Structural Model: Nodes and Simple Supports; Beams (straight and arc,
+  offsets, releases, taper); Shells and Solids with Plate Stiffness and
+  thickness fields; Springs, Ground Springs on points, lines and faces,
+  Spring Curves; Constraints and Mass; Materials (also orthotropic) and
+  Sections; Tendons; Loadcases and Loads, including temperature profiles;
+  Free Loads on Load Planes; Structural States as deltas.
+- Analysis Model: generated mesh with nodes and elements as tables,
+  couplings, mass, mapped Loads, generation settings and provenance.
+- Geometry Model: references to imported source files such as IFC.
+- Calculations: Analysis Tasks and Types (linear, nonlinear, staged with
+  time, modal, response spectrum, buckling), Cases, Combinations,
+  Envelopes, Scaled Modes and Design Checks.
+- Results: `.smr` HDF5 layout, quantities and sign conventions, positions,
+  Envelopes with governing configurations, storage with float32 and
+  shuffle + gzip.
+
+### Examples
+
+- Examples for every domain of one composite bridge, and a package with a
+  manifest and Project Core.
+- Fixed while building the validator: the Beams and Shell of
+  `core-objects.example.json` used UUIDs that other examples use for Nodes;
+  the stiffer-bearing variant in `structural-states.example.json` replaced a
+  Spring Property with a Ground Spring Property (a stiffer Spring Property is
+  added to `springs.example.json`); in `analysis-model.example.json` the
+  slab element referred to a Shell Property that does not exist, and the
+  analysis element numbers did not follow O16.
+- The examples now form one complete bridge: every reference resolves. Added
+  the bearing Nodes and the corner Nodes of the Shells and the Solid (a Shell
+  takes its geometry from its Nodes), the temporary support of the
+  construction stages, the List used by the Design Check, and the sources of
+  the mapped Loads and coupling in the Analysis Model. The cantilever slab now
+  lies next to the deck slab edge that its line hinge connects.
+- The example manifest now has `format_version` 0.9.0.
+
+### Tools
+
+- Reference validator `osmf-validate` in [`tools/python/`](tools/python/),
+  run on every pull request.
+
+[0.9.0]: https://github.com/Bas-RWS/open-structural-model-format/releases/tag/v0.9.0
