@@ -260,6 +260,9 @@
             },
             "convergence": {
               "$ref": "#/$defs/Convergence"
+            },
+            "path_following": {
+              "$ref": "#/$defs/PathFollowing"
             }
           },
           "required": [
@@ -1321,6 +1324,98 @@
         "modes"
       ],
       "unevaluatedProperties": false
+    },
+    "PathFollowing": {
+      "description": "How the load of a nonlinear static Case is applied [R31].",
+      "type": "object",
+      "properties": {
+        "method": {
+          "enum": [
+            "load",
+            "displacement",
+            "arc_length"
+          ]
+        },
+        "node": {
+          "$ref": "core.schema.json#/$defs/Uuid",
+          "description": "Control node: an analysis node of the Task's Analysis Model."
+        },
+        "dof": {
+          "enum": [
+            "ux",
+            "uy",
+            "uz",
+            "rx",
+            "ry",
+            "rz"
+          ],
+          "description": "Control DOF, global."
+        },
+        "target": {
+          "type": "number",
+          "not": {
+            "const": 0
+          },
+          "description": "Control displacement in m or rad at which the path stops; displacement only."
+        },
+        "max_steps": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "method"
+      ],
+      "dependentRequired": {
+        "node": [
+          "dof"
+        ],
+        "dof": [
+          "node"
+        ]
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "displacement"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "node",
+              "dof",
+              "target"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "target"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "load"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "max_steps"
+              ]
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
     }
   }
 }

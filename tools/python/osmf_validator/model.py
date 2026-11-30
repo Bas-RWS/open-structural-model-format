@@ -253,6 +253,8 @@ def _expected_types(key, parent, owner, domain, model):
         return {"AnalysisNode"}  # kind offsets [calculations.md 7.2]
     if key == "elements" and owner is not None and owner.type == "Imperfection":
         return {"AnalysisElement"}  # kind bow with elements [R30]
+    if key == "node" and owner is not None and owner.type == "AnalysisTask":
+        return {"AnalysisNode"}  # control node of path_following [R31]
     if domain == "analysis" and key in ANALYSIS_REF_TYPES:
         return ANALYSIS_REF_TYPES[key]
     return REF_TYPES.get(key)
@@ -491,6 +493,11 @@ def check_analysis_model(model: Model, report: Report) -> None:
                     f"'thickness' has {len(d['thickness'])} values for {len(nodes)} nodes [AM9]",
                     **where,
                 )
+        if "material_angle" in d and kind != "shell":
+            report.error("ANALYSIS_KEY_SHAPE", f"'material_angle' is only for shell shapes, not {shape} [AM14]", **where)
+        if "material_axes" in d and kind != "solid":
+            report.error("ANALYSIS_KEY_SHAPE", f"'material_axes' is only for solid shapes, not {shape} [AM14]", **where)
+        _check_material_axes_from_source(model, report, d, kind, where)
         if kind != "beam" and kind != "spring" and "property" not in d:
             report.error("ANALYSIS_PROPERTY_MISSING", f"{shape} needs a 'property' [AM2]", **where)
         if kind in KIND_LOCAL_AXES:
@@ -531,6 +538,26 @@ def check_analysis_model(model: Model, report: Report) -> None:
             report.error("COUPLING_WEIGHTS", "a coupling has one or two source nodes [AM10]", **where)
         if "x_axis" in c.data and "y_axis" in c.data:
             _check_axes(report, c.data["x_axis"], c.data["y_axis"], where)
+
+
+def _check_material_axes_from_source(model, report, d, kind, where):
+    """A shell or solid element whose source has material axes stores them itself [AM14]."""
+    src = model.objects.get(d.get("source") or "")
+    if src is None:
+        return
+    if kind == "shell" and src.type == "Shell" and src.data.get("material_angle") and "material_angle" not in d:
+        report.warning(
+            "MATERIAL_AXES_MISSING",
+            f"the source Shell has material_angle {src.data['material_angle']}, the element has none; "
+            f"a solver takes material axis 1 along x_axis [AM14]",
+            **where,
+        )
+    if kind == "solid" and src.type == "Solid" and "material_axes" in src.data and "material_axes" not in d:
+        report.warning(
+            "MATERIAL_AXES_MISSING",
+            "the source Solid has material_axes, the element has none; a solver takes the global axes [AM14]",
+            **where,
+        )
 
 
 def _one_to_one_source(src: Obj) -> bool:

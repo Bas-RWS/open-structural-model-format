@@ -146,7 +146,8 @@ def write_smr(path: Path, smr_options: dict | None = None) -> None:
     import h5py
 
     opt = {"components": "n vy vz mt my mz", "section_positions": None, "compression": "gzip", "entity_index": None,
-           "analysis_type": "linear_static", "sub_result": None, "extra_attribute": None}
+           "analysis_type": "linear_static", "sub_result": None, "extra_attribute": None,
+           "case_attributes": None, "path": None}
     opt.update(smr_options or {})
     comp = dict(chunks=True, shuffle=opt["compression"] == "gzip", compression=opt["compression"])
     if opt["compression"] is None:
@@ -162,6 +163,10 @@ def write_smr(path: Path, smr_options: dict | None = None) -> None:
         case = f.create_group(f"cases/{CASE}")
         # No structural_state attribute: the Case is in State 0, which has no UUID.
         case.attrs.update(label="Point load", task=TASK, analysis_model=AM, analysis_type=opt["analysis_type"])
+        if opt["case_attributes"]:
+            case.attrs.update(opt["case_attributes"])  # completion, load_factor, ... [P26, P27]
+        if opt["path"] is not None:
+            case.create_dataset("path", data=np.array(opt["path"], dtype="f4"), **comp)
         if opt["sub_result"] is not None:
             # One sub-result group with the given attributes [R6, P22].
             sub = case.create_group("1")

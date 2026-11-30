@@ -582,3 +582,89 @@ def test_shear_area_by_modifier(validator, tmp_path):
 
     report = run(validator, tmp_path, edited(edit))
     assert "SECTION_NO_SHEAR_AREA" not in warnings(report), report.to_text()
+
+
+# ---------------------------------------------------------------------------
+# Path following and completion [R31, P26], nonlinear springs [R32, P27], material axes [AM14]
+
+
+def _nonlinear_task(path_following=None):
+    def edit(data):
+        at = {"kind": "nonlinear_static", "geometric": True, "material": False, "load_steps": 10}
+        if path_following is not None:
+            at["path_following"] = path_following
+        data["calculations/calculations.json"]["analysis_tasks"][0]["analysis_type"] = at
+    return edited(edit)
+
+
+NONLINEAR = {"analysis_type": "nonlinear_static"}
+
+
+def test_arc_length_with_path_is_clean(validator, tmp_path):
+    data = _nonlinear_task({"method": "arc_length", "node": mm.AN3, "dof": "uz", "max_steps": 100})
+    opts = dict(NONLINEAR, case_attributes={"completion": "complete", "load_factor": 1.0, "max_load_factor": 1.0},
+                path=[[0, 0], [0.5, -0.01], [1.0, -0.02]])
+    data["calculations/calculations.json"].pop("combinations")
+    report = run(validator, tmp_path, data, smr_options=opts)
+    assert report.findings == [], report.to_text()
+
+
+def test_displacement_control_needs_target(validator, tmp_path):
+    data = _nonlinear_task({"method": "displacement", "node": mm.AN3, "dof": "uz"})
+    assert "SCHEMA" in errors(run(validator, tmp_path, data))
+
+
+def test_max_steps_with_load_control(validator, tmp_path):
+    data = _nonlinear_task({"method": "load", "max_steps": 10})
+    assert "SCHEMA" in errors(run(validator, tmp_path, data))
+
+
+def test_control_node_must_be_analysis_node(validator, tmp_path):
+    data = _nonlinear_task({"method": "displacement", "node": mm.N1, "dof": "uz", "target": -0.1})
+    assert "REF_WRONG_TYPE" in errors(run(validator, tmp_path, data))
+
+
+def test_control_dof_fixed(validator, tmp_path):
+    data = _nonlinear_task({"method": "displacement", "node": mm.AN2, "dof": "uz", "target": -0.1})
+    assert "PATH_CONTROL_DOF_FIXED" in errors(run(validator, tmp_path, data))
+
+
+def test_nonlinear_case_without_completion_warns(validator, tmp_path):
+    report = run(validator, tmp_path, _nonlinear_task(), smr_options=NONLINEAR)
+    assert "SMR_COMPLETION_MISSING" in warnings(report) and not errors(report), report.to_text()
+
+
+def test_limit_point_needs_max_load_factor(validator, tmp_path):
+    opts = dict(NONLINEAR, case_attributes={"completion": "limit_point", "load_factor": 0.8})
+    report = run(validator, tmp_path, _nonlinear_task(), smr_options=opts)
+    assert "SMR_COMPLETION" in errors(report)
+    assert "COMBINATION_INCOMPLETE_CASE" in warnings(report)
+
+
+def test_unknown_completion(validator, tmp_path):
+    opts = dict(NONLINEAR, case_attributes={"completion": "done", "load_factor": 1.0})
+    assert "SMR_COMPLETION" in errors(run(validator, tmp_path, _nonlinear_task(), smr_options=opts))
+
+
+def test_path_without_control_dof_warns(validator, tmp_path):
+    opts = dict(NONLINEAR, case_attributes={"completion": "complete", "load_factor": 1.0}, path=[[0, 0], [1, -0.02]])
+    assert "SMR_PATH" in warnings(run(validator, tmp_path, _nonlinear_task(), smr_options=opts))
+
+
+def test_combination_of_case_with_nonlinear_springs_warns(validator, tmp_path):
+    opts = {"case_attributes": {"completion": "complete", "springs_nonlinear": 1}}
+    report = run(validator, tmp_path, smr_options=opts)
+    assert "COMBINATION_NONLINEAR_SPRINGS" in warnings(report) and not errors(report), report.to_text()
+
+
+def test_springs_nonlinear_is_0_or_1(validator, tmp_path):
+    opts = {"case_attributes": {"springs_nonlinear": 2}}
+    assert "SMR_SPRINGS_NONLINEAR" in errors(run(validator, tmp_path, smr_options=opts))
+
+
+def test_material_angle_on_beam_element(validator, tmp_path):
+    def edit(data):
+        data[f"analysis/{mm.AM}.json"]["analysis_elements"]["material_angle"] = [30.0, None]
+
+    report = run(validator, tmp_path, edited(edit))
+    assert "ANALYSIS_KEY_SHAPE" in errors(report)

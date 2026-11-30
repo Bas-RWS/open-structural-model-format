@@ -36,6 +36,24 @@ Combinations and Envelopes).
   [P25]; note that program stress recovery may differ from the stresses
   computed from `shell_force` [P24].
 
+- Calculations: `nonlinear_static` has an optional `path_following` with
+  load control, displacement control or arc length [R31] (#45). Nonlinear
+  spring behaviours are iterated per Case also in `linear_static` and in
+  linear stages, as in RFEM and GSA; superposition then does not hold, and
+  loads that act together are one Case [R32] (#46). In `modal` and
+  `linear_buckling` they act with their tangent stiffness [R33] (#46).
+- Results: a static Case group has `completion`, `load_factor` and
+  `max_load_factor`, and optionally a `path` dataset (load factor and control
+  displacement per step) [P26] (#45); optional `springs_nonlinear` marks a
+  Case for which superposition does not hold [P27] (#46). A reader that finds
+  `completion` or `load_factor` missing takes `complete` and 1, with a
+  `warning`.
+- Analysis Model: shell elements may store `material_angle` from their
+  `x_axis`, solid elements `material_axes`, so that a mesh without Structural
+  Model keeps the material axes of orthotropic and stiffness Shells [AM14]
+  (#47).
+
+### Tools
 ### Tools
 
 - Validator: checks deltas on analysis objects (target type, `property`
@@ -44,6 +62,13 @@ Combinations and Envelopes).
   different Analysis Models, and when a Combination has no entity in common
   over its terms [R17]; checks zero-length Section lines [M21]; knows
   `coupling_force` [P25]; a shear area given by a modifier counts for [M12].
+- Validator: checks `path_following` (control node in the Task's Analysis
+  Model, control DOF not fixed) [R31]; checks `completion`, `load_factor`,
+  `max_load_factor`, `springs_nonlinear` and `path` in `.smr` files, and warns
+  when a Combination or Envelope uses an incomplete Case or a Combination sums
+  a Case with nonlinear springs [P26, P27]; checks `material_angle` and
+  `material_axes` on analysis elements and warns when a source Shell or Solid
+  has material axes that the element lacks [AM14].
 - The GSA arch bridge package (without results) is in `examples/trial-imports/`
   and is validated on every pull request (`python -m tests.trial_imports`).
 

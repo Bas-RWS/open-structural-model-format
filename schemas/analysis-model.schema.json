@@ -521,6 +521,32 @@
               }
             ]
           }
+        },
+        "material_angle": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AnalysisElement/properties/material_angle"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "material_axes": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AnalysisElement/properties/material_axes"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
         }
       },
       "required": [
@@ -1048,6 +1074,65 @@
               ]
             }
           }
+        },
+        {
+          "description": "material_angle only on shell shapes, material_axes only on solid shapes [AM14].",
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "shape": {
+                    "enum": [
+                      "tri3",
+                      "tri6",
+                      "quad4",
+                      "quad8",
+                      "quad9"
+                    ]
+                  }
+                },
+                "required": [
+                  "shape"
+                ]
+              },
+              "then": {},
+              "else": {
+                "not": {
+                  "required": [
+                    "material_angle"
+                  ]
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "shape": {
+                    "enum": [
+                      "hex20",
+                      "hex8",
+                      "pyramid5",
+                      "tet10",
+                      "tet4",
+                      "wedge15",
+                      "wedge6"
+                    ]
+                  }
+                },
+                "required": [
+                  "shape"
+                ]
+              },
+              "then": {},
+              "else": {
+                "not": {
+                  "required": [
+                    "material_axes"
+                  ]
+                }
+              }
+            }
+          ]
         }
       ],
       "properties": {
@@ -1165,6 +1250,15 @@
             "type": "number",
             "exclusiveMinimum": 0
           }
+        },
+        "material_angle": {
+          "description": "Only shell shapes: degrees about local z from x_axis to material axis 1 [AM14].",
+          "type": "number",
+          "default": 0
+        },
+        "material_axes": {
+          "description": "Only solid shapes: material axes as an Orientation [AM14].",
+          "$ref": "springs.schema.json#/$defs/Orientation"
         }
       },
       "required": [
