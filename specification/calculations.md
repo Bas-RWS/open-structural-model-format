@@ -287,7 +287,7 @@ Rules [R28]:
 - Each Imperfection gives an offset (dx, dy, dz) in m, in global axes, at every analysis node. The Task calculates every Case on the analysis node positions plus the sum of the offsets of all its Imperfections. The stored positions of the Analysis Model do not change.
 - The imperfect geometry is used by every kind of Analysis Type, also `linear_static`, `modal` and `linear_buckling`, and by every stage of a `staged` Task.
 - `node_displacement` is the displacement from the imperfect geometry. It does not include the offsets.
-- Element results stay in the stored local axes of the analysis elements. For the small angles of an imperfection the difference with the axes of the imperfect element can be neglected.
+- Element results use the same local axes as the same Case without Imperfections would use.
 - An offset along a globally restrained translation ([`analysis-model.md`](analysis-model.md) §2.1) has no effect. A non-zero one is reported with a `warning`.
 - When an Imperfection changes, the Cases of the Tasks that use it become `stale` [R2].
 
