@@ -67,7 +67,9 @@ Combinations and Envelopes).
   `external[].path` is relative to the folder that holds the package, also
   for an unpacked folder, with a recommended `.smr` name per Task [G17] (#42);
   `elastic_plastic`
-  and `curve` have no history [K15] (#44).
+  and `curve` have no history by default; `elastic_plastic` has an optional
+  `history` for unloading with k and a permanent deformation over steps,
+  stages and `initial_case` [K15] (#44).
 
 ### Tools
 ### Tools

@@ -73,6 +73,9 @@
           "type": "number",
           "minimum": 0
         },
+        "history": {
+          "type": "boolean"
+        },
         "curve": {
           "$ref": "core.schema.json#/$defs/Uuid"
         }
@@ -163,7 +166,8 @@
             },
             "k": true,
             "yield_pos": true,
-            "yield_neg": true
+            "yield_neg": true,
+            "history": true
           },
           "required": [
             "behaviour",

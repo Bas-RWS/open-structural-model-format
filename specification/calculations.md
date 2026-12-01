@@ -95,7 +95,7 @@ Time history and harmonic analysis are planned for later versions [R8, R26]. Cre
 
 Every Case is calculated with its own loads. The structure is linear, except the DOF Behaviours of Springs, Ground Springs and `spring2` and `ground_spring1` elements that are not `free`, `fixed` or `linear` ([`springs.md`](springs.md) §4.1): the *nonlinear DOF behaviours*. They are iterated per Case [R32]:
 
-- Each nonlinear DOF behaviour follows its force–deformation relation on its total deformation, without history. For `elastic_plastic` this is the loading branch: k times the deformation, limited to the yield force or moment. The loads of the Case are applied at once, in one step.
+- Each nonlinear DOF behaviour follows its force–deformation relation on its total deformation, without history. For `elastic_plastic` this is the loading branch: k times the deformation, limited to the yield force or moment. An `elastic_plastic` with `history` starts from the plastic deformation of the state the Case starts from ([`springs.md`](springs.md) §4.1) [K15]. The loads of the Case are applied at once, in one step.
 - The solver iterates until every nonlinear DOF behaviour is on its relation. The convergence criterion is the application's.
 - The result is the same as that of `nonlinear_static` with `geometric` and `material` false and one load step (§3.2).
 - A Case with an `initial_case` (§2.1) starts from the state at the end of that Case; the deformation of a spring is then the total deformation.
