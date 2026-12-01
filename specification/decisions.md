@@ -115,6 +115,8 @@ an earlier one, the entry states what it replaces.
 | B25 | The local axes of B7 in formulas: y = (Z × x)/‖Z × x‖; for ‖Z × x‖ < 1e-6 (vertical) y = +Y; z = x × y. A beam along +X has y = +Y, z = +Z; a column with x = +Z has y = +Y, z = −X. Same as GSA. *Refines B7.* | Agreed |
 | B26 | Beam Loads and self-weight act on the member axis: the line between the member ends, node + offset [B10]. A program that applies them on the node line needs an extra moment. *Refines B10.* | Agreed |
 | B27 | Offsets, the Section centroid and shear centre, and `beam_force` with `element_local` are in the local y and z after the Section `rotation`, as in GSA. *Refines B10 and P5.* (Issue #38.) | Agreed |
+| B28 | Element type `cable`: an elastic catenary between I and J with E·A, tension-only, sag under its own weight, no releases or offsets, one analysis element. Linear calculations use a straight bar with the Ernst modulus at the mean tension T0 of the reference state (cable alone between the Node positions under its own weight), in tension and compression, without T0 as a load; with an `initial_case`, the tangent of the catenary. Nonlinear calculations use the exact catenary with L0 from λ = 0, whatever `geometric` is. Loads: self-weight, uniform Beam Line Loads, `dt` and `ex` as a change of L0, `n` of a Beam Initial Force Load in linear calculations only. (Issue #37.) | Agreed |
+| B29 | A cable Beam has an optional `cable` with exactly one of `unstressed_length` (m) or `pretension` (N, mean of the tensions at I and J in the reference state); without it L0 is the chord length. The cable is a Beam, not a separate object type. (Issue #37.) | Agreed |
 
 ## 7. Materials and libraries
 
@@ -258,6 +260,7 @@ an earlier one, the entry states what it replaces.
 | T9 | A Load or Mass on an object that does not exist or is not active in the State is skipped with an `info`, not a `warning`. | Agreed |
 | T10 | `replace` is allowed only on reference fields: Beam `beam_property`, Shell `shell_property`, Solid `solid_property`, Spring `spring_property`, Ground Spring `ground_spring_property`, Beam Property `material`, `section_i`, `section_j`, Shell and Solid Property `material`. The new value has the same type as the old. *Refines T3.* | Agreed |
 | T11 | Without a Structural Model, a Structural State may have deltas on analysis objects: `add` and `remove` on analysis elements and couplings, `replace` with `field` `property` on an analysis element, and `change_support` on an analysis node. All analysis objects of a State and its ancestors belong to one Analysis Model; a Task on another Analysis Model may not use it. Deltas on Structural Model elements or Nodes and on analysis objects are not mixed in one package. *Refines T1, T3, T7, T10 and AM1.* | Agreed |
+| T12 | Delta `change_cable` on a cable Beam (or a `beam2` cable element) with `cable`: a Cable object or `length_change` (m, added to the L0 of the parent State). A `pretension` uses the reference state, not a target force in the structure; tuning to a target force is done by the application. (Issue #37.) | Agreed |
 
 ## 14. Calculations: Tasks, Cases, Combinations
 
@@ -330,6 +333,7 @@ an earlier one, the entry states what it replaces.
 | P26 | A static Case group has `completion` (`complete`, `limit_point`, `incomplete`, `not_converged`), required for `nonlinear_static` and for linear Cases with nonlinear springs; `nonlinear_static` also has `load_factor` (λ of the stored results) and `max_load_factor` (required with `limit_point`). When λ = 1 is not reached, the last converged step is stored. With a control DOF, an optional `path` dataset (λ, control displacement) per step. Missing attributes: a reader takes `complete` and 1, with a `warning`. (Issue #45.) | Agreed |
 | P27 | Optional Case attribute `springs_nonlinear` (0 or 1): 1 when a nonlinear spring DOF does not act with its k in the result, so superposition does not hold. (Issue #46.) | Agreed |
 | P28 | The root attributes of a `.smr` are `format_version`, `project`, `file`, `generator` and `created`. An entity list is one dataset `entities/<UUID>` of fixed-length 36-byte NUL-padded text; its order is the writer's and is always read through `entity_index`. *Refines G4 and P2.* (Issue #41.) | Agreed |
+| P29 | Optional result quantity `cable_geometry` (`sag length`, location `element`) for cable elements: largest distance between the cable and its chord, and stretched length, in m. (Issue #37.) | Agreed |
 
 ## 16. Files, serialization and versioning
 
@@ -405,6 +409,7 @@ an earlier one, the entry states what it replaces.
 | AM13 | A package without Structural Model may hold Load Planes and Free Loads in `structural/model.json`. The analysis Loads distributed from a Free Load have `source` to it [AM5, F6]; the generation names the algorithm. *Refines AM2.* | Agreed |
 | AM14 | Shell analysis elements may have `material_angle` (degrees about local z from the stored `x_axis` to material axis 1); solid analysis elements may have `material_axes` (Orientation). Generation fills them from the Shell or Solid; a solver uses them without following `source`. Missing: axis 1 along `x_axis`, or global axes for solids. *Refines M17 and AM4.* (Issue #47.) | Agreed |
 | AM15 | The `releases_i`/`releases_j` columns are authoritative; without a value, the Beam Property releases apply at the ends that coincide with the source Beam ends (by `positions`; without `positions` or `source` both ends). *Refines AM8.* (Issue #40.) | Agreed |
+| AM16 | A cable Beam is exactly one `beam2`; a Node on it other than its ends is an error. The `beam2` has a `cable` column, copied from the Beam. (Issue #37.) | Agreed |
 
 ## 20. Geometry Model
 

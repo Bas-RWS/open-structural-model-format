@@ -23,6 +23,11 @@ Combinations and Envelopes).
 
 ### Specification and schemas
 
+- Beams: element type `cable`, an elastic catenary with sag, and a Beam
+  `cable` with `unstressed_length` or `pretension` [B28, B29] (#37). Linear
+  calculations use the Ernst modulus; nonlinear ones the exact catenary. One
+  `beam2` per cable with a `cable` column [AM16], the delta `change_cable`
+  for shimming [T12] and the result quantity `cable_geometry` [P29].
 - Structural States: without a Structural Model, deltas act on analysis
   objects: `add` and `remove` on analysis elements and couplings, `replace`
   with `field` = `property` on an analysis element, and `change_support` on

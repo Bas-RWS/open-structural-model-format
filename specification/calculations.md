@@ -100,6 +100,7 @@ Every Case is calculated with its own loads. The structure is linear, except the
 - The result is the same as that of `nonlinear_static` with `geometric` and `material` false and one load step (§3.2).
 - A Case with an `initial_case` (§2.1) starts from the state at the end of that Case; the deformation of a spring is then the total deformation.
 - When a nonlinear DOF behaviour does not act with its stiffness k in a Case, superposition does not hold for that Case. The effect of several loads together is then calculated as one Case with all those loads [R10], not as a Combination of Cases. The result file marks such a Case ([`results.md`](results.md) §2) and a Combination of it gives a `warning` (§4.2).
+- A cable acts as a straight bar with the Ernst modulus at the force of its reference state ([`beams.md`](beams.md) §3.5) [B28]. It is not a nonlinear DOF behaviour.
 - When the iteration does not converge, for example when the structure becomes a mechanism because all compression-only supports lift, the Case is stored with `completion` = `not_converged` ([`results.md`](results.md) §2).
 
 *Example:* a continuous beam on `compression_only` bearings where one end bearing lifts under traffic in span 2. The traffic Case gives no reaction at that bearing. Self-weight plus traffic is calculated as one Case with both Loadcases, so that the bearing may stay in contact.
@@ -116,6 +117,8 @@ Every Case is calculated with its own loads. The structure is linear, except the
 | `path_following` | Path Following | no | How the load is applied, §3.2.1. Without it, load control [R31]. |
 
 A Convergence object [R21] has `criterion` (`force`, `displacement` or `energy`) and `tolerance` (number > 0, relative). Without it, the application default applies.
+
+A cable is an exact elastic catenary in every nonlinear calculation, whatever `geometric` is ([`beams.md`](beams.md) §3.5) [B28].
 
 The nonlinear DOF behaviours of springs (§3.1) act in every static calculation, whatever `material` is. `material` concerns the Materials of Beams, Shells and Solids [R32].
 

@@ -122,6 +122,7 @@ The names are short and follow the components of the Loads [P9, L17]:
 | `solid_stress` | `sx sy sz txy tyz tzx s1 s2 s3 von_mises tmax` | element node or centroid | global [P7, V4] |
 | `solid_strain` | `ex ey ez gxy gyz gzx` | element node or centroid | global [P7] |
 | `coupling_force` | `fx fy fz mx my mz` | node (the `target_node`) | global [P25] |
+| `cable_geometry` | `sag length` | element | – [P29] |
 
 Sign conventions:
 
@@ -134,6 +135,7 @@ Sign conventions:
 - `sx` of `beam_section` and `sx`, `sy` of `shell_stress` include the self-equilibrating stress of a temperature profile ([`loads.md`](loads.md) §2.4) [L24, L25]. The principal and Von Mises stresses are computed from these totals.
 - In a Case with geometric nonlinearity (`nonlinear_static` with `geometric`, or a nonlinear stage of a `staged` Task with `geometric`), element results are given in the **deformed element axes** and the quantity has `coordinate_system` = `element_deformed` [P21]. Local x runs along the deformed chord from I to J; local y and z turn with the element as the program computes them. The spec does not fix that rotation: programs differ in it only by terms of second order. A program that gives the results in the stored axes writes `element_local`; a reader then knows which axes apply.
 - `coupling_force` is the force and moment that an AnalysisCoupling exerts on its `target_node`, in global axes, with the moment about the target node [P25]. Its entities are the couplings, and `location_type` is `node`. The source nodes receive the opposite force, distributed by the coupling. *Example:* a rigid link from a bearing node (source) to the deck (target) that carries 2 MN of the deck down to the bearing has `fz` = +2 MN under a downward load.
+- `cable_geometry` is optional, for `beam2` cable elements ([`beams.md`](beams.md) §3.5) [P29]. `sag` is the largest distance in m between the deformed cable and the straight line between its deformed ends; `length` is the stretched length of the cable in m. In a linear Case both are those of the reference state, because the cable is a bar there.
 - Warping bimoment, Solid plastic strain, energy and damage are stored in an extension [P5, P7].
 
 ### 4.1 Shell stresses from Shell forces

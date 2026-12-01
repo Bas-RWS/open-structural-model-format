@@ -104,6 +104,7 @@ An analysis node without `source` was created by meshing. It gets a number above
 | `x_axis`, `y_axis` | array of 3 numbers | for elements with local axes | Unit vectors of local x and y in global axes. Local z = x × y [AM4]. |
 | `source` | UUID → element | no | The Beam, Shell, Solid, Spring, Ground Spring or Constraint it was generated from [AM1] |
 | `positions` | array of 2 numbers | no | Only `beam2`: relative start and end position along the source Beam, 0 to 1 [AM8] |
+| `cable` | Cable | no | Only `beam2` with a `cable` Beam Property: as the Beam `cable` of [`beams.md`](beams.md) §3.5; §4.4 [AM16] |
 | `releases_i`, `releases_j` | Release | no | Only `beam2`: as [`beams.md`](beams.md) §3.3, at the ends that coincide with the source Beam ends [AM8]. Only `connected` and `released`; a DOF Behaviour becomes a `spring2`, §4.3 [B24]. |
 | `thickness` | array of numbers | no | Only shell shapes: thickness in m at each node, evaluated from the Thickness Field [H7, AM9] |
 | `material_angle` | number | no, default 0 | Only shell shapes: angle in degrees about local z from the stored `x_axis` to material axis 1, for an orthotropic Material or a `stiffness`; §4.2 [AM14] |
@@ -154,6 +155,13 @@ Some springs of the Structural Model are not one element each, and are worked ou
 | Constraint with a DOF Behaviour [C12] | One `spring2` per pair of source and target node (source is node I), with `dofs` holding only the DOF Behaviours, the axes of the Constraint, `factor` the length of target Line that the target node carries (1 for a Point target), and `source` the Constraint. The coupled DOFs become an `equal` coupling, §5. |
 
 The sum of the `factor` values of one line or face is its length or area, within the accuracy of the mesh.
+
+### 4.4 Cables
+
+A Beam with a `cable` Beam Property becomes exactly one `beam2`, also when the generation would split it, for example at a Node or a meshing size on it [AM16]. A Node on a cable that is not one of its ends is invalid (`error`); split the cable there into two Beams. Generation copies the `cable` of the Beam to the `cable` column. Without a value, L0 is the chord length between the two analysis nodes.
+
+- `cable` on a `beam2` whose Property is not a `cable`, or on another shape, is invalid (`error`).
+- The rules of [`beams.md`](beams.md) §3.5 apply to the element; `positions` of a cable is `[0, 1]`.
 
 ## 5. Coupling
 
@@ -240,6 +248,7 @@ An imported Analysis Model can have construction stages too, for example a mesh 
 | `replace` | an analysis element, with `field` = `property` | The element uses the Property in `value` from this State on; same Property type (`error`) |
 | `replace` | a Property, with `field` `material`, `section_i` or `section_j` | As [T10] |
 | `change_support` | an analysis node | The node gets this Simple Support from this State on |
+| `change_cable` | a `beam2` cable element | The element gets this `cable` from this State on [T12] |
 
 - An analysis node is active when an active analysis element or coupling uses it [T8].
 - A mass or a Load is active when the analysis objects it acts on are active [T9].

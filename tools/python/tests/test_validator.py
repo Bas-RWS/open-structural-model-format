@@ -677,3 +677,73 @@ def test_material_angle_on_beam_element(validator, tmp_path):
 
     report = run(validator, tmp_path, edited(edit))
     assert "ANALYSIS_KEY_SHAPE" in errors(report)
+
+
+# ---------------------------------------------------------------------------
+# Cables [B28, B29, AM16, T12, P29]
+
+
+def _cable(d, cable=None):
+    s = d["structural/model.json"]
+    s["beam_properties"][0]["element_type"] = "cable"
+    if cable is not None:
+        s["beams"][0]["cable"] = cable
+    s["loads"] = []
+    a = d[f"analysis/{mm.AM}.json"]
+    a["loads"] = []
+    el = a["analysis_elements"]
+    for k in el:
+        el[k] = el[k][:1]
+    el["nodes"] = [[mm.AN1, mm.AN2]]
+    el["number"] = [1]
+    el["positions"] = [[0, 1]]
+    a["analysis_nodes"]["position"][2] = [5, 0, 1]  # leave the middle node unused, off the cable
+
+
+def test_cable_is_clean(validator, tmp_path):
+    def edit(d):
+        _cable(d, {"pretension": 4.5e5})
+        d[f"analysis/{mm.AM}.json"]["analysis_elements"]["cable"] = [{"pretension": 4.5e5}]
+    report = run(validator, tmp_path, edited(edit), with_smr=False)
+    assert not errors(report), [f.message for f in report.findings]
+    assert not {c for c in warnings(report) if c.startswith("CABLE")}
+
+
+def test_cable_with_both_keys_is_a_schema_error(validator, tmp_path):
+    report = run(validator, tmp_path, edited(lambda d: _cable(d, {"pretension": 1e5, "unstressed_length": 10})),
+                 with_smr=False)
+    assert errors(report) == {"SCHEMA"}
+
+
+def test_cable_split_and_arc(validator, tmp_path):
+    def edit(d):
+        d["structural/model.json"]["beam_properties"][0]["element_type"] = "cable"
+        d["structural/model.json"]["beams"][0]["arc_point"] = [5, 0, 1]
+    assert {"CABLE_SPLIT", "CABLE_ARC"} <= errors(run(validator, tmp_path, edited(edit)))
+
+
+def test_cable_on_non_cable_and_point_load(validator, tmp_path):
+    def edit(d):
+        d["structural/model.json"]["beams"][0]["cable"] = {"unstressed_length": 10}
+    assert "CABLE_NOT_CABLE" in warnings(run(validator, tmp_path, edited(edit)))
+
+    def edit2(d):
+        _cable(d)
+        d["structural/model.json"]["loads"] = mm.contents()["structural/model.json"]["loads"]
+        d["structural/model.json"]["beam_properties"][0]["releases_j"] = {"yy": "released"}
+    w = warnings(run(validator, tmp_path, edited(edit2)))
+    assert {"CABLE_LOAD", "CABLE_IGNORED"} <= w
+
+
+def test_change_cable_delta(validator, tmp_path):
+    def state(d, obj, cable):
+        d["structural/model.json"]["structural_states"] = [
+            {"id": "80000000-0000-4000-8000-000000000001", "type": "StructuralState", "number": 1,
+             "deltas": [{"kind": "change_cable", "object": obj, "cable": cable}]}]
+
+    def ok(d):
+        _cable(d)
+        state(d, mm.BEAM, {"length_change": -0.025})
+    report = run(validator, tmp_path, edited(ok), with_smr=False)
+    assert not errors(report), [f.message for f in report.findings]
+    assert "STATE_DELTA_TYPE" in errors(run(validator, tmp_path, edited(lambda d: state(d, mm.BEAM, {"pretension": 1e5}))))

@@ -400,6 +400,7 @@ ANALYSIS_DELTA_TARGETS = {
     "remove": {"AnalysisElement", "AnalysisCoupling"},
     "replace": {"AnalysisElement"},
     "change_support": {"AnalysisNode"},
+    "change_cable": {"AnalysisElement"},
 }
 ANALYSIS_OBJECT_TYPES = {"AnalysisElement", "AnalysisCoupling", "AnalysisNode"}
 
@@ -643,6 +644,92 @@ def check_section_lines(model: Model, report: Report) -> None:
                     )
 
 
+# ---------------------------------------------------------------------------
+# Cables [B28, B29, AM16, T12]
+
+
+def _is_cable_property(model: Model, pid) -> bool:
+    prop = model.objects.get(pid) if isinstance(pid, str) else None
+    return prop is not None and prop.type == "BeamProperty" and prop.data.get("element_type") == "cable"
+
+
+def _is_cable(model: Model, obj) -> bool:
+    if obj is None:
+        return False
+    if obj.type == "Beam":
+        return _is_cable_property(model, obj.data.get("beam_property"))
+    if obj.type == "AnalysisElement":
+        return obj.data.get("shape") == "beam2" and _is_cable_property(model, obj.data.get("property"))
+    return False
+
+
+def check_cables(model: Model, report: Report) -> None:
+    for prop in model.of_type("BeamProperty"):
+        if prop.data.get("element_type") != "cable":
+            continue
+        d = prop.data
+        ignored = [k for k in ("releases_i", "releases_j") if d.get(k)]
+        ignored += [k for k in ("offset_i", "offset_j") if d.get(k) not in (None, [0, 0])]
+        if d.get("section_j") not in (None, d.get("section_i")):
+            ignored.append("section_j")
+        if d.get("rotation"):
+            ignored.append("rotation")
+        if ignored:
+            report.warning(
+                "CABLE_IGNORED",
+                f"{', '.join(ignored)} on a cable Beam Property is ignored [B28]",
+                file=prop.file, path=prop.path, uuids=[prop.id],
+            )
+    split: dict[str, int] = {}
+    for e in model.of_type("AnalysisElement"):
+        d = e.data
+        where = dict(file=e.file, path=e.path, uuids=[e.id])
+        cable = _is_cable(model, e)
+        if "cable" in d and d.get("shape") == "beam2" and not cable:
+            report.error("CABLE_NOT_CABLE", "'cable' is only for a beam2 with a cable Beam Property [AM16]", **where)
+        if cable and d.get("source"):
+            split[d["source"]] = split.get(d["source"], 0) + 1
+    for b in model.of_type("Beam"):
+        where = dict(file=b.file, path=b.path, uuids=[b.id])
+        cable = _is_cable(model, b)
+        if "cable" in b.data and not cable:
+            report.warning("CABLE_NOT_CABLE", "'cable' on a Beam that is not a cable is ignored [B29]", **where)
+        if not cable:
+            continue
+        if "arc_point" in b.data:
+            report.error("CABLE_ARC", "a cable is straight; it has no 'arc_point' [B28]", **where)
+        if split.get(b.id, 0) > 1:
+            report.error("CABLE_SPLIT", f"a cable is one beam2, not {split[b.id]} [AM16]", **where)
+    for load in model.of_type("BeamPointLoad", "BeamLineLoad"):
+        beam = model.objects.get(load.data.get("beam"))
+        if not _is_cable(model, beam):
+            continue
+        d = load.data
+        ok = load.type == "BeamLineLoad"
+        if ok:
+            vs, ve = d.get("values_start") or {}, d.get("values_end")
+            full = d.get("start", 0) == 0 and (
+                "end" not in d or d.get("positions", "relative") == "absolute" or d["end"] == 1)
+            ok = full and (ve is None or ve == vs) and not any(vs.get(k) for k in ("mx", "my", "mz"))
+        if not ok:
+            report.warning(
+                "CABLE_LOAD",
+                "a cable carries only uniform Beam Line Loads with forces over its full length; this Load is ignored [B28]",
+                file=load.file, path=load.path, uuids=[load.id],
+            )
+    for st in model.of_type("StructuralState"):
+        for i, delta in enumerate(st.data.get("deltas") or []):
+            if not isinstance(delta, dict) or delta.get("kind") != "change_cable":
+                continue
+            target = model.objects.get(delta.get("object"))
+            if target is not None and not _is_cable(model, target):
+                report.error(
+                    "STATE_DELTA_TYPE",
+                    f"a 'change_cable' delta acts on a cable, not on this {target.type} [T12]",
+                    file=st.file, path=f"{st.path}/deltas/{i}", uuids=[st.id],
+                )
+
+
 def run(model: Model, report: Report) -> None:
     check_materials(model, report)
     check_plate_stiffness(model, report)
@@ -653,3 +740,4 @@ def run(model: Model, report: Report) -> None:
     check_combination_models(model, report)
     check_section_lines(model, report)
     check_path_following(model, report)
+    check_cables(model, report)
