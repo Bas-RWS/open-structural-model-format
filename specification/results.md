@@ -35,6 +35,8 @@ Result values are always stored in external result files, whatever their size [P
 
 A response spectrum Case is stored as a Case group with the peak values, all ≥ 0 [R26].
 
+An `influence` Case group holds `load_points` and the attributes `unit_load` and `direction`, and its quantity `values` have a leading load-point axis [TR3]. A `traffic` Case group holds extremes as §6, with its own `configurations` [TR8]. See [`traffic.md`](traffic.md) §1.1 and §5.1.
+
 A static Case also has these attributes [P26, P27]:
 
 | Attribute | Analysis type | Content |

@@ -88,6 +88,8 @@ A linear calculation on the final State does not need `initial_case`. Its result
 | `linear_buckling` | §3.4 |
 | `staged` | §3.5 |
 | `response_spectrum` | §3.6 |
+| `influence` | [`traffic.md`](traffic.md) §1 [TR2] |
+| `traffic` | [`traffic.md`](traffic.md) §5 [TR8] |
 
 Time history and harmonic analysis are planned for later versions [R8, R26]. Creep and shrinkage are part of `staged` [R27].
 
@@ -272,7 +274,8 @@ Rules:
 - In a range, f_min ≤ f_max (`error` otherwise).
 - `either` and `all` may be nested in each other to any depth.
 - A Combination MUST NOT reference itself, directly or through nesting (`error`).
-- A Case with sub-results, such as a modal Case, MUST NOT be a term (`error`) [R24]. Mode shapes enter a Combination through Scaled Modes [R18].
+- A Case with sub-results, such as a modal Case, MUST NOT be a term (`error`) [R24].
+- An `influence` Case MUST NOT be a term or an Envelope member (`error`). A `traffic` Case acts as an `either` of its maximum and its minimum ([`traffic.md`](traffic.md) §5.1) [TR8]. Mode shapes enter a Combination through Scaled Modes [R18].
 
 *Example*, with Case names in place of UUIDs for readability: "A1 × 1.35 or 1.0; then either traffic leading with temperature accompanying, or temperature leading with traffic accompanying":
 

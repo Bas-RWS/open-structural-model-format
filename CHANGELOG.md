@@ -23,6 +23,12 @@ Combinations and Envelopes).
 
 ### Specification and schemas
 
+- Influence and traffic (#36): Analysis Types `influence` (unit load on a Load
+  Plane at points, along a line or on a grid; results with a load-point axis)
+  and `traffic` (most unfavourable placement of a Traffic Load Model, stored as
+  extremes). New objects Carriageway, Vehicle and Traffic Load Model in
+  `structural/model.json`; LM1 and LM2 are data [TR1–TR9]. New document
+  `specification/traffic.md` and schema `traffic.schema.json`.
 - Beams: element type `cable`, an elastic catenary with sag, and a Beam
   `cable` with `unstressed_length` or `pretension` [B28, B29] (#37). Linear
   calculations use the Ernst modulus; nonlinear ones the exact catenary. One

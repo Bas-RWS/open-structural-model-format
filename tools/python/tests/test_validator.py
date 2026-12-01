@@ -747,3 +747,73 @@ def test_change_cable_delta(validator, tmp_path):
     report = run(validator, tmp_path, edited(ok), with_smr=False)
     assert not errors(report), [f.message for f in report.findings]
     assert "STATE_DELTA_TYPE" in errors(run(validator, tmp_path, edited(lambda d: state(d, mm.BEAM, {"pretension": 1e5}))))
+
+
+# ---------------------------------------------------------------------------
+# Influence and traffic [TR2-TR8]
+
+LP = "80000000-0000-4000-8000-0000000000a1"
+CW = "80000000-0000-4000-8000-0000000000a2"
+VEH = "80000000-0000-4000-8000-0000000000a3"
+TLM = "80000000-0000-4000-8000-0000000000a4"
+ITASK = "80000000-0000-4000-8000-0000000000a5"
+ICASE = "80000000-0000-4000-8000-0000000000a6"
+TTASK = "80000000-0000-4000-8000-0000000000a7"
+TCASE = "80000000-0000-4000-8000-0000000000a8"
+
+
+def _traffic(d):
+    s = d["structural/model.json"]
+    s["load_planes"] = [{"id": LP, "type": "LoadPlane", "number": 1, "points": [[0, -1, 0], [10, -1, 0], [0, 1, 0]],
+                         "depth": 0.5, "distribution": "two_way"}]
+    s["carriageways"] = [{"id": CW, "type": "Carriageway", "number": 1, "load_plane": LP, "axis": [[0, 0, 0], [10, 0, 0]],
+                          "width": 7.0, "lanes": [{"offset": 1.75, "width": 3.5}, {"offset": -1.75, "width": 3.5}]}]
+    s["vehicles"] = [{"id": VEH, "type": "Vehicle", "number": 1,
+                      "axles": [{"position": 0, "wheels": [{"offset": 1, "load": 1e5}, {"offset": -1, "load": 1e5}]}]}]
+    s["traffic_load_models"] = [{"id": TLM, "type": "TrafficLoadModel", "number": 1,
+                                 "lanes": [{"vehicle": VEH, "udl": 9000}, {"udl": 2500}], "remaining_udl": 2500}]
+    c = d["calculations/calculations.json"]
+    c["analysis_tasks"] += [
+        {"id": ITASK, "type": "AnalysisTask", "number": 2, "analysis_model": mm.AM,
+         "analysis_type": {"kind": "influence", "load_plane": LP,
+                           "load_points": {"line": {"points": [[0, 0, 0], [10, 0, 0]], "spacing": 0.5}}},
+         "cases": [ICASE]},
+        {"id": TTASK, "type": "AnalysisTask", "number": 3, "analysis_model": mm.AM,
+         "analysis_type": {"kind": "traffic", "carriageways": [CW], "load_model": TLM, "influence_case": ICASE},
+         "cases": [TCASE]},
+    ]
+    c["analysis_cases"] += [
+        {"id": ICASE, "type": "AnalysisCase", "number": 2, "loads": []},
+        {"id": TCASE, "type": "AnalysisCase", "number": 3, "loads": []},
+    ]
+
+
+def test_traffic_is_clean(validator, tmp_path):
+    report = run(validator, tmp_path, edited(_traffic))
+    assert not errors(report), [f.message for f in report.findings]
+
+
+def test_traffic_rules(validator, tmp_path):
+    def edit(d):
+        _traffic(d)
+        d["structural/model.json"]["carriageways"][0]["lanes"][1]["offset"] = 0.0      # overlaps lane 0
+        d["structural/model.json"]["carriageways"][0]["lanes"].append({"offset": 3.0, "width": 3.5})   # outside
+        c = d["calculations/calculations.json"]
+        c["analysis_tasks"][1]["cases"].append(mm.CASE)   # influence Task with two Cases
+        c["analysis_tasks"][0]["cases"] = []
+        c["analysis_tasks"][1]["analysis_type"]["direction"] = [0, 0, -2]
+        c["combinations"][0]["terms"].append({"case": ICASE, "factor": 1.0})
+    e = errors(run(validator, tmp_path, edited(edit)))
+    assert {"LANE_OVERLAP", "LANE_OUTSIDE", "TRAFFIC_ONE_CASE", "INFLUENCE_DIRECTION", "INFLUENCE_IN_COMBINATION"} <= e
+
+
+def test_traffic_influence_case_must_be_influence(validator, tmp_path):
+    def edit(d):
+        _traffic(d)
+        d["calculations/calculations.json"]["analysis_tasks"][2]["analysis_type"]["influence_case"] = mm.CASE
+    assert "TRAFFIC_INFLUENCE_CASE" in errors(run(validator, tmp_path, edited(edit)))
+
+
+def test_influence_case_in_smr_needs_load_points(validator, tmp_path):
+    report = run(validator, tmp_path, smr_options={"analysis_type": "influence"})
+    assert "SMR_LOAD_POINTS" in errors(report)

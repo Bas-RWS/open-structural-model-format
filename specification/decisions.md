@@ -424,3 +424,17 @@ an earlier one, the entry states what it replaces.
 | # | Decision | Status |
 |---|----------|--------|
 | PT1 | A Tendon is an element in the core: path (global points, or points in a Beam or Shell with eccentricities), prestressing steel Material, area, jacking force, jacking end (`start`, `end`, `both`), friction μ, wobble k and anchor slip. Short-term losses follow from these. Creep, shrinkage and relaxation losses are in an extension. A Tendon is stressed in the State where it is added. | Agreed |
+
+## 22. Influence and traffic
+
+| # | Decision | Status |
+|---|----------|--------|
+| TR1 | Traffic is in the core, in a form that does not depend on a design code: Carriageways with lanes, Vehicles with wheel loads, and Traffic Load Models with loads per lane number. Code values (LM1, LM2, α factors) are data. (Issue #36.) | Agreed |
+| TR2 | Analysis Type `influence`: a unit load of 1 N on a Load Plane at load points (`points`, a `line` with spacing, or a grid on `carriageways`), direction default along gravity, `quantities` and an optional List. Linear, springs with k, no `initial_case`, exactly one Case. | Agreed |
+| TR3 | An `influence` Case group holds `load_points` (n × 3) and the attributes `unit_load` and `direction`; quantity `values` have a leading load-point axis. | Agreed |
+| TR4 | Carriageway in `structural/model.json`: Load Plane, axis polyline in the direction of travel, symmetric `width`, optional physical `lanes` (offset, width, `loaded`, `direction`); offsets positive to the left. | Agreed |
+| TR5 | Vehicle: axles with a position along the direction of travel and wheels with offset, load (N, along gravity) and optional contact area. | Agreed |
+| TR6 | Traffic Load Model: `placement` `lanes` (Lane Load = Vehicle and/or udl per lane number, last entry for further lanes, `remaining_udl`) or `anywhere` (one Vehicle anywhere, for LM2). | Agreed |
+| TR7 | Notional lanes when a Carriageway has no `lanes`: rule `en_1991_2` (default, Table 4.1) or `fixed` with a lane width; lane numbering and position most unfavourable per result; Vehicles on the lane centre line; udl only where unfavourable. | Agreed |
+| TR8 | Analysis Type `traffic`: Carriageways, Traffic Load Model, influence grid `spacing`, optional `influence_case`. Its Case group holds extremes as an Envelope (values, governing, optional accompanying, `configurations` with lanes and vehicle positions). In a Combination it acts as an `either` of its maximum and minimum. | Agreed |
+| TR9 | Fatigue with vehicle crossings, lane directions for traffic flows and dynamic amplification are outside this version. | Agreed |
