@@ -101,6 +101,10 @@ Units: `k` in N/m for `x`, `y`, `z` and N·m/rad for `xx`, `yy`, `zz`. Gap and t
 
 Friction and hysteresis are outside the base format [K7].
 
+### 4.2.1 Use in a calculation
+
+The behaviours other than `free`, `fixed` and `linear` are nonlinear. They are iterated per Case in every static calculation, also `linear_static`, and then superposition does not hold for that Case ([`calculations.md`](calculations.md) §3.1) [R32]. In `modal` and `linear_buckling` they act with their tangent stiffness ([`calculations.md`](calculations.md) §3.3, §3.4) [R33].
+
 ### 4.3 Fixed DOFs
 
 A `fixed` DOF on a Ground Spring is a rigid support in its local axes, for example an angled support. A Simple Support and a Ground Spring on the same global DOF give a `warning` and the Simple Support wins [N9].

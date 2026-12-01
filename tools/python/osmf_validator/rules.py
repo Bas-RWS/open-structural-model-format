@@ -592,6 +592,41 @@ def check_combination_models(model: Model, report: Report) -> None:
 
 
 # ---------------------------------------------------------------------------
+# Path following [R31]
+
+CONTROL_DOF = {"ux": "x", "uy": "y", "uz": "z", "rx": "xx", "ry": "yy", "rz": "zz"}
+
+
+def check_path_following(model: Model, report: Report) -> None:
+    """The control node is in the Task's Analysis Model and its control DOF is free [R31]."""
+    for task in model.of_type("AnalysisTask"):
+        pf = (task.data.get("analysis_type") or {}).get("path_following")
+        if not isinstance(pf, dict) or "node" not in pf:
+            continue
+        node = model.objects.get(pf["node"])
+        if node is None or node.type != "AnalysisNode":
+            continue  # reported by the reference check
+        where = dict(file=task.file, path=f"{task.path}/analysis_type/path_following", uuids=[task.id, node.id])
+        if node.analysis_model != task.data.get("analysis_model"):
+            report.error(
+                "PATH_CONTROL_NODE",
+                "the control node is not in the Analysis Model of the Task [R31]",
+                **where,
+            )
+            continue
+        dof = CONTROL_DOF.get(pf.get("dof"))
+        am = model.objects.get(node.analysis_model)
+        restraints = (am.data.get("global_restraints") or {}) if am else {}
+        support = node.data.get("support") or {}
+        if dof and (restraints.get(dof) == "fixed" or support.get(dof) == "fixed"):
+            report.error(
+                "PATH_CONTROL_DOF_FIXED",
+                f"the control DOF {pf.get('dof')} is fixed at the control node and cannot be controlled [R31]",
+                **where,
+            )
+
+
+# ---------------------------------------------------------------------------
 # Section lines [M21]
 
 
@@ -617,3 +652,4 @@ def run(model: Model, report: Report) -> None:
     check_states(model, report)
     check_combination_models(model, report)
     check_section_lines(model, report)
+    check_path_following(model, report)

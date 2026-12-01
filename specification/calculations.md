@@ -93,7 +93,16 @@ Time history and harmonic analysis are planned for later versions [R8, R26]. Cre
 
 ### 3.1 Linear static
 
-Every Case is calculated linearly with its own loads.
+Every Case is calculated with its own loads. The structure is linear, except the DOF Behaviours of Springs, Ground Springs and `spring2` and `ground_spring1` elements that are not `free`, `fixed` or `linear` ([`springs.md`](springs.md) §4.1): the *nonlinear DOF behaviours*. They are iterated per Case [R32]:
+
+- Each nonlinear DOF behaviour follows its force–deformation relation on its total deformation, without history. For `elastic_plastic` this is the loading branch: k times the deformation, limited to the yield force or moment. The loads of the Case are applied at once, in one step.
+- The solver iterates until every nonlinear DOF behaviour is on its relation. The convergence criterion is the application's.
+- The result is the same as that of `nonlinear_static` with `geometric` and `material` false and one load step (§3.2).
+- A Case with an `initial_case` (§2.1) starts from the state at the end of that Case; the deformation of a spring is then the total deformation.
+- When a nonlinear DOF behaviour does not act with its stiffness k in a Case, superposition does not hold for that Case. The effect of several loads together is then calculated as one Case with all those loads [R10], not as a Combination of Cases. The result file marks such a Case ([`results.md`](results.md) §2) and a Combination of it gives a `warning` (§4.2).
+- When the iteration does not converge, for example when the structure becomes a mechanism because all compression-only supports lift, the Case is stored with `completion` = `not_converged` ([`results.md`](results.md) §2).
+
+*Example:* a continuous beam on `compression_only` bearings where one end bearing lifts under traffic in span 2. The traffic Case gives no reaction at that bearing. Self-weight plus traffic is calculated as one Case with both Loadcases, so that the bearing may stay in contact.
 
 ### 3.2 Nonlinear static
 
@@ -104,7 +113,47 @@ Every Case is calculated linearly with its own loads.
 | `load_steps` | integer ≥ 1 | no, default 1 | Number of load steps [R7] |
 | `convergence` | Convergence | no | [R7]; see below |
 
+| `path_following` | Path Following | no | How the load is applied, §3.2.1. Without it, load control [R31]. |
+
 A Convergence object [R21] has `criterion` (`force`, `displacement` or `energy`) and `tolerance` (number > 0, relative). Without it, the application default applies.
+
+The nonlinear DOF behaviours of springs (§3.1) act in every static calculation, whatever `material` is. `material` concerns the Materials of Beams, Shells and Solids [R32].
+
+#### 3.2.1 Path following
+
+The loads of a Case are multiplied by a load factor λ; λ = 1 is the full `loads` of the Case [R31]. With an `initial_case`, λ acts on the loads of the Case only, not on the state it starts from. A Path Following object is:
+
+| Key | Type | Required | Description |
+|---|---|---|---|
+| `method` | enum | yes | `load`, `displacement` or `arc_length` |
+| `node` | UUID → analysis node | for `displacement` | The control node, in the Analysis Model of the Task (`error`) |
+| `dof` | enum | with `node` | `ux`, `uy`, `uz`, `rx`, `ry` or `rz`, global: the control DOF |
+| `target` | number ≠ 0 | for `displacement` only | Control displacement in m or rad, signed, at which the path stops |
+| `max_steps` | integer ≥ 1 | no, not for `load` | Largest number of steps. Default: the application's. |
+
+The methods [R31]:
+
+- **`load`**: λ is raised in `load_steps` equal steps to 1. This is the same as no `path_following`. Load control cannot pass a limit point: there the path stops.
+- **`displacement`**: the displacement of the control DOF is raised in `load_steps` equal steps to `target`. λ follows from equilibrium and may decrease after a limit point. The path stops when λ first reaches 1 or the control displacement reaches `target`, whichever comes first.
+- **`arc_length`**: each step has a length along the path in the displacements and λ. The first step gives λ = 1/`load_steps`. λ may decrease after a limit point, so that snap-through and post-buckling are followed. The path stops when λ first reaches 1 or after `max_steps` steps. The form of the constraint (for example spherical or cylindrical) and the adaptation of the step length are the solver's and MAY be stored in an extension [R8].
+
+Rules [R31]:
+
+- `node` and `dof` are given together or not at all (`error`). With `load` and `arc_length` they are optional and only name the control DOF of the stored path ([`results.md`](results.md) §2).
+- `target` is given with `displacement` and with no other method (`error`). `max_steps` with `load` is invalid (`error`); `load_steps` is the number of steps there.
+- A control DOF that is fixed at the control node by its Simple Support or by `global_restraints` cannot be controlled (`error`).
+- When the path reaches λ = 1, the last step is shortened so that the stored results are at λ = 1 exactly.
+
+The results of each Case record how far the path came: the reached λ and a `completion` of `complete`, `limit_point`, `incomplete` or `not_converged` ([`results.md`](results.md) §2) [P26]. When λ = 1 is not reached, the stored results are those of the last converged step.
+
+*Example:* a shallow arch that snaps through, followed by arc length with the vertical displacement at the crown as the control DOF of the stored path:
+
+```json
+"analysis_type": {
+  "kind": "nonlinear_static", "geometric": true, "material": false, "load_steps": 20,
+  "path_following": { "method": "arc_length", "node": "…", "dof": "uz", "max_steps": 200 }
+}
+```
 
 ### 3.3 Modal
 
@@ -117,6 +166,13 @@ A Convergence object [R21] has `criterion` (`force`, `displacement` or `energy`)
 
 Each mode is a sub-result of the Case [R6]. The `loads` of a modal Case are usually empty.
 
+A nonlinear DOF behaviour of a spring (§3.1) acts in a modal Task with its tangent stiffness at the state the Task starts from [R33]:
+
+- With `initial_case`: the state at the end of that Case. A DOF beyond its yield force or moment, or not in contact, has tangent stiffness 0.
+- Without it: the tangent stiffness at zero deformation. Where the relation has a kink at zero, the larger of the two slopes applies. So `compression_only`, `tension_only` and `elastic_plastic` act with k, a `gap` or `lockup` with a non-zero gap or travel on both sides acts with 0, and one with 0 on one side acts with k. A `curve` acts with the larger slope of its two segments at zero.
+
+A response spectrum Task uses the modes of its modal Case, and therefore the same stiffness.
+
 ### 3.4 Linear buckling
 
 | Key | Type | Required | Description |
@@ -125,6 +181,8 @@ Each mode is a sub-result of the Case [R6]. The `loads` of a modal Case are usua
 
 The reference load is the `loads` of each Case [R7]. Each mode is a sub-result [R6]. A buckling Case with empty `loads` is invalid (`error`).
 
+A nonlinear DOF behaviour of a spring (§3.1) acts in a buckling Case with its tangent stiffness at the state under the `loads` of the Case, calculated as §3.1 (from the `initial_case`, if any). A DOF at zero deformation follows the rule of §3.3 [R33].
+
 ### 3.5 Staged
 
 A staged calculation follows a branch of the State tree [R7, R12].
@@ -132,7 +190,7 @@ A staged calculation follows a branch of the State tree [R7, R12].
 | Key | Type | Required | Description |
 |---|---|---|---|
 | `stages` | array of Stage | yes | At least one, in the order of calculation [R12] |
-| `geometric`, `material`, `load_steps`, `convergence` | | no | As §3.2, for the nonlinear stages [R22] |
+| `geometric`, `material`, `load_steps`, `convergence` | | no | As §3.2, for the nonlinear stages [R22]. A nonlinear stage uses load control. |
 | `time_dependent` | boolean | no, default `false` | Include creep, shrinkage and relaxation between the stages [R27] |
 
 A Stage is:
@@ -150,6 +208,7 @@ Rules [R12, R13]:
 - The `structural_state` of the Task, if given, MUST equal the `state` of the last stage (`error`).
 - The same Case MUST NOT occur in two stages (`error`).
 - Each stage starts from the end of the previous stage. The results of a stage are the total state after that stage, not the increment [R13].
+- A linear stage iterates its nonlinear DOF behaviours of springs as §3.1, on the total deformation [R32].
 - With `time_dependent`, every stage MUST have a `time`, and the times MUST NOT decrease (`error`) [R27]. Without `time_dependent`, a `time` is kept but not used.
 - The age of an element follows from the `time` of the first stage whose State contains it. Concrete cast in a stage starts its age at the time of the previous stage [R27].
 - The creep, shrinkage and relaxation parameters of a Material depend on the design code and are stored in an extension of the Material [R27, M4]. The losses of a Tendon follow the same extension [PT1].
@@ -232,6 +291,8 @@ Common forms: "A2 or A3" is `either` with fixed factors. "A2 or A3 or neither" i
 - A Combination with a range or an `either` has, per quantity and location, a maximum and a minimum. With each extreme, the governing choice is stored: the factor of each range and the chosen term of each `either`, and the mode and sign of each Scaled Modes term [R5, R15, R18].
 - Terms MAY be calculated on different Analysis Models. This is reported with a `warning` [R17]. Results are combined per Analysis Model entity by UUID. An entity that has no result in every term is reported with a `warning` and gets no combined result; it is never skipped silently [R5, R17].
 - A Combination is evaluated by superposition. A Case that was calculated nonlinearly MAY be a term; the result is then the sum, and it is the user's responsibility that this is valid.
+- A term whose Case has `springs_nonlinear` = 1 in its result file ([`results.md`](results.md) §2) is reported with a `warning`: superposition does not hold for it (§3.1) [R32, P27].
+- A term or an Envelope member whose Case has a `completion` other than `complete` is reported with a `warning`: its results are not those of the full loads [P26].
 
 ## 5. Envelope
 
@@ -364,4 +425,4 @@ A Design Check is separate from the Analysis Tasks [R9]. The full model is plann
 
 ## 9. Example
 
-The [`examples/calculations.example.json`](../examples/calculations.example.json) file shows a staged bridge calculation in two stages with times for creep and shrinkage, a linear Task for traffic and temperature on the final State, a nonlinear traffic Task that starts from the last stage, a modal Task, a response spectrum Task in three directions, a buckling Task with Scaled Modes, a second-order Task with a buckling-mode and a bow Imperfection, a serviceability and an ultimate Combination, an Envelope and a Design Check.
+The [`examples/calculations.example.json`](../examples/calculations.example.json) file shows a staged bridge calculation in two stages with times for creep and shrinkage, a linear Task for traffic and temperature on the final State, a nonlinear traffic Task that starts from the last stage, a modal Task, a response spectrum Task in three directions, a buckling Task with Scaled Modes, a second-order Task with a buckling-mode and a bow Imperfection and arc-length path following, a serviceability and an ultimate Combination, an Envelope and a Design Check.

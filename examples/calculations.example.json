@@ -198,7 +198,13 @@
         "kind": "nonlinear_static",
         "geometric": true,
         "material": false,
-        "load_steps": 5
+        "load_steps": 5,
+        "path_following": {
+          "method": "arc_length",
+          "node": "aa000000-0000-4000-8000-000000000003",
+          "dof": "uz",
+          "max_steps": 50
+        }
       },
       "cases": [
         "4c5d6e7f-8a9b-4c0d-9e1f-3a4b5c6d7e09"

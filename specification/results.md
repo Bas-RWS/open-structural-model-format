@@ -34,6 +34,26 @@ Result values are always stored in external result files, whatever their size [P
 
 A response spectrum Case is stored as a Case group with the peak values, all ≥ 0 [R26].
 
+A static Case also has these attributes [P26, P27]:
+
+| Attribute | Analysis type | Content |
+|---|---|---|
+| `completion` | `nonlinear_static`, required; `linear_static` and `staged` with nonlinear DOF behaviours of springs, required | `complete`, `limit_point`, `incomplete` or `not_converged`; see below |
+| `load_factor` | `nonlinear_static`, required | The load factor λ of the stored results: 1 when `complete` ([`calculations.md`](calculations.md) §3.2.1) |
+| `max_load_factor` | `nonlinear_static`, required with `limit_point` | The largest λ reached along the path: the limit load factor. Otherwise optional; it is never below `load_factor`. |
+| `springs_nonlinear` | `linear_static`, `nonlinear_static`, `staged`; optional | Integer 1 when at least one nonlinear DOF behaviour of a spring does not act with its stiffness k in the stored result, else 0 [P27]. For a `curve`, k is the stiffness of §3.3 of [`calculations.md`](calculations.md) at zero deformation. 1 means that superposition does not hold for the Case. |
+
+`completion` is [P26]:
+
+- `complete`: λ = 1 was reached; for `linear_static`, the spring iteration converged.
+- `limit_point`: λ passed or reached a maximum below 1, and the path did not reach λ = 1.
+- `incomplete`: the path stopped at `target` or `max_steps` before λ = 1, without a limit point.
+- `not_converged`: a step did not converge before λ = 1 and no limit point was found. A solver that cannot tell a limit point from a step that does not converge writes `not_converged`.
+
+Other than `complete`, the stored results are those of the last converged step, or for `linear_static` of the last iteration. A writer MUST write the required attributes. A reader that finds `completion` or `load_factor` missing takes `complete` and 1, and reports a `warning`, so that older files stay readable. A value of `completion` outside the list, or a `load_factor` that is not a finite number, is invalid (`error`).
+
+With a control DOF ([`calculations.md`](calculations.md) §3.2.1), a `nonlinear_static` Case group MAY hold a dataset `path`: float array steps × 2, one row per converged step in order, starting at (0, start value), with λ and the displacement of the control DOF in m or rad [P26]. It has the storage of §3 and the attribute `components` = `load_factor u`. A `path` in a Case without a control DOF gives a `warning`.
+
 ### 2.1 Sub-results
 
 A Case with sub-results ([`calculations.md`](calculations.md) §1) has a group `1/`, `2/`, … per sub-result, numbered as the `sub_index` [R6]. The quantity groups are inside it. A sub-result group has these attributes [P22]:

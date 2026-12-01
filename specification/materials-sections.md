@@ -76,6 +76,8 @@ The material axes follow from the element [M17]:
 | Shell | Axis 1 is local x rotated about local z by the `material_angle` of the Shell; axis 3 is local z [H10]. The Shell uses `e_1`, `e_2`, `nu_12` and `g_12` in its plane, and `g_13` and `g_23` for transverse shear. |
 | Solid | The `material_axes` of the Solid, or the global axes [V4]. |
 
+In the Analysis Model, each shell or solid element stores its material axes as `material_angle` or `material_axes` ([`analysis-model.md`](analysis-model.md) §4.2) [AM14].
+
 *Example:* glulam GL24h with the grain along the member is `"orthotropic": { "e_1": 1.15e10, "e_2": 3.0e8, "e_3": 3.0e8, "nu_12": 0.4, "nu_13": 0.4, "nu_23": 0.3, "g_12": 6.5e8, "g_13": 6.5e8, "g_23": 6.5e7 }`.
 
 ### 2.3 Strength

@@ -106,6 +106,8 @@ An analysis node without `source` was created by meshing. It gets a number above
 | `positions` | array of 2 numbers | no | Only `beam2`: relative start and end position along the source Beam, 0 to 1 [AM8] |
 | `releases_i`, `releases_j` | Release | no | Only `beam2`: as [`beams.md`](beams.md) §3.3, at the ends that coincide with the source Beam ends [AM8]. Only `connected` and `released`; a DOF Behaviour becomes a `spring2`, §4.3 [B24]. |
 | `thickness` | array of numbers | no | Only shell shapes: thickness in m at each node, evaluated from the Thickness Field [H7, AM9] |
+| `material_angle` | number | no, default 0 | Only shell shapes: angle in degrees about local z from the stored `x_axis` to material axis 1, for an orthotropic Material or a `stiffness`; §4.2 [AM14] |
+| `material_axes` | Orientation | no | Only solid shapes: the material axes, as [`springs.md`](springs.md) §3; without it the global axes; §4.2 [AM14] |
 
 ### 4.1 Shapes
 
@@ -134,6 +136,10 @@ A wrong number of nodes for the shape is invalid (`error`).
 - In an Analysis Model without Structural Model, the stored axes are authoritative and MAY be the axes of the program the mesh comes from, also where they differ from [B25] [AM12]. The offsets and releases of the Beam Property, the local Loads and the results are then in these axes, and a Section rotation is usually 0. An importer stores the axes of the program, including an orientation node or angle, and converts nothing. The conversion rules of the importer guide apply only to an import as a Structural Model.
 - A Beam section rotation, offsets and releases stay on the Beam Property; they are applied in the stored local axes.
 - A `spring2` has exactly one of `property` and `dofs` (`error`).
+- The material axes of a shell or solid element are stored on the element, so that a solver needs no Structural Model to find them [AM14]. Material axis 1 of a shell element is its stored `x_axis` rotated about its local z by `material_angle`; axis 3 is local z. A solid element uses `material_axes`, or else the global axes. A solver uses these values and does not follow `source` to the Shell or the Solid.
+- Generation fills them so that the material axes are those of the Structural Model ([`materials-sections.md`](materials-sections.md) §2.2.1): `material_angle` is the `material_angle` of the Shell plus the angle about local z from the element `x_axis` to the local x of the Shell at the element. Where the element axes are the Shell axes, it is the `material_angle` of the Shell. `material_axes` is the `material_axes` of the Solid.
+- `material_angle` on a shape that is not a shell shape, or `material_axes` on a shape that is not a solid shape, is invalid (`error`).
+- A shell element without `material_angle` whose `source` Shell has a non-zero `material_angle`, or a solid element without `material_axes` whose `source` Solid has them, is reported with a `warning`: the solver takes axis 1 along `x_axis` or the global axes.
 
 ### 4.3 Springs from supports, hinges and line hinges
 

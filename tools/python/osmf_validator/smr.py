@@ -12,7 +12,7 @@ import numpy as np
 
 from .findings import Report
 from .model import UUID_RE, Model
-from .rules import is_plain_combination
+from .rules import _task_of_case, is_plain_combination
 
 try:  # h5py is optional: without it .smr files are skipped with a warning
     import h5py
@@ -39,7 +39,10 @@ LOCATION_TYPES = {"node", "element_node", "element_centroid", "beam_position", "
 # ASSUMPTION: results.md G4 lists the root attributes by meaning only. These
 # names follow the manifest.
 ROOT_ATTRIBUTES = ("format_version", "project", "file", "generator", "created")
-CASE_ATTRIBUTES = {"label", "task", "analysis_model", "structural_state", "analysis_type"}
+CASE_ATTRIBUTES = {"label", "task", "analysis_model", "structural_state", "analysis_type",
+                   "completion", "load_factor", "max_load_factor", "springs_nonlinear"}
+# results.md 2: how far a static Case came [P26]
+COMPLETIONS = {"complete", "limit_point", "incomplete", "not_converged"}
 QUANTITY_ATTRIBUTES = {"components", "units", "coordinate_system", "location_type", "entities"}
 # results.md 2.1: the attribute each analysis type with sub-results requires [P22]
 SUB_RESULT_ATTRIBUTES = {"linear_buckling": "load_factor", "modal": "frequency"}
@@ -321,6 +324,7 @@ def _check_case(case_id, grp, report, name, model, entities):
             report.error("SMR_ATTRIBUTE_MISSING", f"Case attribute '{attr}' is missing [G4]", **where)
     _check_unknown_attributes(grp, CASE_ATTRIBUTES, report, name)
     analysis_type = _text(grp.attrs["analysis_type"]) if "analysis_type" in grp.attrs else None
+    _check_completion(case_id, grp, analysis_type, report, name, model)
     for key, sub in grp.items():
         if isinstance(sub, h5py.Group) and key.isdigit():
             _check_sub_result(sub, analysis_type, report, name)
@@ -352,6 +356,92 @@ def _check_case(case_id, grp, report, name, model, entities):
         by_sub.setdefault(sub, {})[qname] = (q, values)
     for sub, quantities in by_sub.items():
         _check_same_positions(quantities, report, name)
+
+
+def _number(v) -> float:
+    try:
+        return float(np.asarray(v).ravel()[0])
+    except (TypeError, ValueError, IndexError):
+        return float("nan")
+
+
+def _check_completion(case_id, grp, analysis_type, report, name, model):
+    """completion, load_factor, max_load_factor, springs_nonlinear and path of a static Case [P26, P27]."""
+    where = dict(file=name, path=grp.name, uuids=[case_id])
+    a = grp.attrs
+    completion = _text(a["completion"]) if "completion" in a else None
+    if completion is not None and completion not in COMPLETIONS:
+        report.error("SMR_COMPLETION", f"completion '{completion}' is not one of {sorted(COMPLETIONS)} [P26]", **where)
+    if analysis_type == "nonlinear_static":
+        for attr in ("completion", "load_factor"):
+            if attr not in a:
+                report.warning(
+                    "SMR_COMPLETION_MISSING",
+                    f"a nonlinear_static Case has no '{attr}'; a reader takes complete and 1 [P26]",
+                    **where,
+                )
+        if completion == "limit_point" and "max_load_factor" not in a:
+            report.error("SMR_COMPLETION", "a Case with completion limit_point needs max_load_factor [P26]", **where)
+    for attr in ("load_factor", "max_load_factor"):
+        if attr in a and not np.isfinite(_number(a[attr])):
+            report.error("SMR_COMPLETION", f"'{attr}' is not a finite number [P26]", **where)
+    if "load_factor" in a and "max_load_factor" in a and _number(a["max_load_factor"]) < _number(a["load_factor"]):
+        report.error("SMR_COMPLETION", "max_load_factor is below load_factor [P26]", **where)
+    springs = _number(a["springs_nonlinear"]) if "springs_nonlinear" in a else None
+    if springs is not None and springs not in (0.0, 1.0):
+        report.error("SMR_SPRINGS_NONLINEAR", "springs_nonlinear is 0 or 1 [P27]", **where)
+    path = grp.get("path")
+    if isinstance(path, h5py.Dataset):
+        if len(path.shape) != 2 or path.shape[1] != 2:
+            report.error("SMR_PATH", f"path has shape {path.shape}; expected steps x 2 [P26]", file=name, path=path.name)
+        else:
+            _check_dataset_storage(path, report, name)
+        task = _task_of_case(model, case_id) if model is not None else None
+        pf = ((task.data.get("analysis_type") or {}).get("path_following") or {}) if task else None
+        if analysis_type != "nonlinear_static" or (pf is not None and "node" not in pf):
+            report.warning("SMR_PATH", "a path is only stored for a nonlinear_static Case with a control DOF [P26]",
+                           file=name, path=path.name)
+    if model is None:
+        return
+    if completion not in (None, "complete"):
+        for user in _users_of_case(model, case_id, ("Combination", "Envelope")):
+            report.warning(
+                "COMBINATION_INCOMPLETE_CASE",
+                f"{user.type} {user.data.get('number')} uses a Case with completion {completion}: "
+                f"its results are not those of the full loads [P26]",
+                **dict(where, uuids=[case_id, user.id]),
+            )
+    if springs == 1.0:
+        for user in _users_of_case(model, case_id, ("Combination",)):
+            report.warning(
+                "COMBINATION_NONLINEAR_SPRINGS",
+                f"Combination {user.data.get('number')} sums a Case with nonlinear springs; superposition does "
+                f"not hold for it, calculate the loads together as one Case [R32, P27]",
+                **dict(where, uuids=[case_id, user.id]),
+            )
+
+
+def _refers(value, key, target) -> bool:
+    if isinstance(value, dict):
+        return any((k == key and v == target) or _refers(v, key, target) for k, v in value.items())
+    if isinstance(value, list):
+        return any(_refers(v, key, target) for v in value)
+    return False
+
+
+def _users_of_case(model, case_id, types):
+    """Combinations or Envelopes that use the Case, directly or through nesting."""
+    found: dict[str, object] = {}
+    frontier = [("case", case_id)]
+    while frontier:
+        key, target = frontier.pop()
+        for o in model.of_type("Combination", "Envelope"):
+            if o.id in found:
+                continue
+            if _refers(o.data.get("terms") or o.data.get("members") or [], key, target):
+                found[o.id] = o
+                frontier.append((o.type.lower(), o.id))
+    return [o for o in found.values() if o.type in types]
 
 
 def _check_sub_result(sub, analysis_type, report, name):
