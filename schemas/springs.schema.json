@@ -49,7 +49,6 @@
             "compression_only",
             "tension_only",
             "gap",
-            "lockup",
             "elastic_plastic",
             "curve"
           ]
@@ -63,14 +62,6 @@
           "minimum": 0
         },
         "gap_neg": {
-          "type": "number",
-          "minimum": 0
-        },
-        "travel_pos": {
-          "type": "number",
-          "minimum": 0
-        },
-        "travel_neg": {
           "type": "number",
           "minimum": 0
         },
@@ -162,23 +153,6 @@
             "k",
             "gap_pos",
             "gap_neg"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "properties": {
-            "behaviour": {
-              "const": "lockup"
-            },
-            "k": true,
-            "travel_pos": true,
-            "travel_neg": true
-          },
-          "required": [
-            "behaviour",
-            "k",
-            "travel_pos",
-            "travel_neg"
           ],
           "additionalProperties": false
         },

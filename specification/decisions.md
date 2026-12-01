@@ -170,7 +170,7 @@ an earlier one, the entry states what it replaces.
 | K11 | Gap, travel and yield parameters are magnitudes (≥ 0); the sign follows from the name. | Agreed |
 | K12 | Compression is negative deformation: `compression_only` acts when the deformation is negative, `tension_only` when it is positive. | Agreed |
 | K13 | A Spring Curve has a required `kind`: `force_displacement` or `moment_rotation`; using it on the wrong kind of DOF is an error. | Agreed |
-| K14 | `gap` and `lockup` have the same force-deformation relation; they differ in name and intent only. Speed-dependent lock-up belongs in an extension. (Issue #43.) | Agreed |
+| K14 | The `lockup` behaviour (and `travel_pos`/`travel_neg`) is removed: it had the same relation as `gap`, which now covers a free travel too. `lockup` is invalid; a reader may read it as `gap`, with a warning. Speed-dependent lock-up belongs in an extension. *Replaces Lockup in K4 and K10.* (Issue #43.) | Agreed |
 | K15 | `elastic_plastic` and `curve` have no history: unloading follows the same line, also over steps, stages and `initial_case`. Plasticity with history belongs in an extension. *Refines K5 and R32.* (Issue #44.) | Agreed |
 
 ## 10. Constraints

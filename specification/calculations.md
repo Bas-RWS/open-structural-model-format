@@ -169,7 +169,7 @@ Each mode is a sub-result of the Case [R6]. The `loads` of a modal Case are usua
 A nonlinear DOF behaviour of a spring (§3.1) acts in a modal Task with its tangent stiffness at the state the Task starts from [R33]:
 
 - With `initial_case`: the state at the end of that Case. A DOF beyond its yield force or moment, or not in contact, has tangent stiffness 0.
-- Without it: the tangent stiffness at zero deformation. Where the relation has a kink at zero, the larger of the two slopes applies. So `compression_only`, `tension_only` and `elastic_plastic` act with k, a `gap` or `lockup` with a non-zero gap or travel on both sides acts with 0, and one with 0 on one side acts with k. A `curve` acts with the larger slope of its two segments at zero.
+- Without it: the tangent stiffness at zero deformation. Where the relation has a kink at zero, the larger of the two slopes applies. So `compression_only`, `tension_only` and `elastic_plastic` act with k, a `gap` with a non-zero gap on both sides acts with 0, and one with 0 on one side acts with k. A `curve` acts with the larger slope of its two segments at zero.
 
 A response spectrum Task uses the modes of its modal Case, and therefore the same stiffness.
 

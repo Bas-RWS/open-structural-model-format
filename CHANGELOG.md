@@ -12,6 +12,11 @@ Combinations and Envelopes).
 
 ### Breaking
 
+- Springs: the DOF behaviour `lockup` with `travel_pos` and `travel_neg` is
+  removed; it had the same relation as `gap` [K14] (#43). Replace
+  `"behaviour": "lockup"` by `"gap"` and rename `travel_pos`/`travel_neg` to
+  `gap_pos`/`gap_neg`.
+
 - Sections: `rectangular_hollow` has `t_w` (webs) and `t_f` (flanges), both
   required, in place of `t` [M19]. Rename `t` to `t_w` and add `t_f` with the
   same value in existing files.
@@ -61,7 +66,7 @@ Combinations and Envelopes).
   NUL-padded text, any order, always read via `entity_index`) [P28] (#41);
   `external[].path` is relative to the folder that holds the package, also
   for an unpacked folder, with a recommended `.smr` name per Task [G17] (#42);
-  `gap` and `lockup` have the same relation [K14] (#43); `elastic_plastic`
+  `elastic_plastic`
   and `curve` have no history [K15] (#44).
 
 ### Tools
