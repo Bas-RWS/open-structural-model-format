@@ -36,8 +36,7 @@ QUANTITIES = {
 COORDINATE_SYSTEMS = {"global", "element_local", "element_deformed", "node_local"}
 LOCATION_TYPES = {"node", "element_node", "element_centroid", "beam_position", "evaluation_point"}
 
-# ASSUMPTION: results.md G4 lists the root attributes by meaning only. These
-# names follow the manifest.
+# results.md §1 [P28]
 ROOT_ATTRIBUTES = ("format_version", "project", "file", "generator", "created")
 CASE_ATTRIBUTES = {"label", "task", "analysis_model", "structural_state", "analysis_type",
                    "completion", "load_factor", "max_load_factor", "springs_nonlinear"}
@@ -147,7 +146,7 @@ def _check_root(f, report, name, model, supported_major):
 
 
 def _check_entities(f, report, name, model) -> dict[str, list[str]]:
-    """ASSUMPTION: entities/<UUID> is a dataset of 36-character text, or a group holding one dataset."""
+    """entities/<UUID> is a dataset of 36-character text [P28]; a group holding one dataset is also read."""
     out: dict[str, list[str]] = {}
     grp = f.get("entities")
     if grp is None:

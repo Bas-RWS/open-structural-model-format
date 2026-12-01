@@ -114,6 +114,7 @@ an earlier one, the entry states what it replaces.
 | B24 | A release value per DOF is `connected`, `released` or a DOF Behaviour as for Springs (K4, K10): a spring or nonlinear hinge between Node and member end, deformation member end minus Node in Beam axes. The Analysis Model generates a zero-length `spring2` with `dofs` and `source` to the Beam. Refines B11 and B20. | Agreed |
 | B25 | The local axes of B7 in formulas: y = (Z × x)/‖Z × x‖; for ‖Z × x‖ < 1e-6 (vertical) y = +Y; z = x × y. A beam along +X has y = +Y, z = +Z; a column with x = +Z has y = +Y, z = −X. Same as GSA. *Refines B7.* | Agreed |
 | B26 | Beam Loads and self-weight act on the member axis: the line between the member ends, node + offset [B10]. A program that applies them on the node line needs an extra moment. *Refines B10.* | Agreed |
+| B27 | Offsets, the Section centroid and shear centre, and `beam_force` with `element_local` are in the local y and z after the Section `rotation`, as in GSA. *Refines B10 and P5.* (Issue #38.) | Agreed |
 
 ## 7. Materials and libraries
 
@@ -140,6 +141,7 @@ an earlier one, the entry states what it replaces.
 | M19 | `rectangular_hollow` has `t_w` (the two webs, parallel to z) and `t_f` (the two flanges, parallel to y), both required, in place of `t`. *Refines M13. Breaking: `t` is renamed.* | Agreed |
 | M20 | `t_section` has its flange at +z (top); the new kind `t_section_inverted` has it at −z, with the same dimensions. *Refines M13.* | Agreed |
 | M21 | A geometry Section may have `lines`: centre-line segments with a thickness, optional `material` and `active_from`. They are thin-walled: A, centroid and I are the sum over the segments (L·t), so overlaps at joints count twice; J follows from the open branches (Σ L·t³/3) and the closed cells (Bredt) of the line network. `lines` may be combined with `parts`. *Refines M14.* | Agreed |
+| M22 | Section `modifiers` change the stiffness only; self-weight and mass follow from the unmodified area. *Refines M18.* (Issue #39.) | Agreed |
 
 ## 8. Mass
 
@@ -168,6 +170,8 @@ an earlier one, the entry states what it replaces.
 | K11 | Gap, travel and yield parameters are magnitudes (≥ 0); the sign follows from the name. | Agreed |
 | K12 | Compression is negative deformation: `compression_only` acts when the deformation is negative, `tension_only` when it is positive. | Agreed |
 | K13 | A Spring Curve has a required `kind`: `force_displacement` or `moment_rotation`; using it on the wrong kind of DOF is an error. | Agreed |
+| K14 | `gap` and `lockup` have the same force-deformation relation; they differ in name and intent only. Speed-dependent lock-up belongs in an extension. (Issue #43.) | Agreed |
+| K15 | `elastic_plastic` and `curve` have no history: unloading follows the same line, also over steps, stages and `initial_case`. Plasticity with history belongs in an extension. *Refines K5 and R32.* (Issue #44.) | Agreed |
 
 ## 10. Constraints
 
@@ -325,6 +329,7 @@ an earlier one, the entry states what it replaces.
 | P25 | Result quantity `coupling_force` (`fx fy fz mx my mz`, global axes, location `node` on the `target_node` of an AnalysisCoupling): the force and moment that the coupling exerts on the target node. Entities are the couplings. | Agreed |
 | P26 | A static Case group has `completion` (`complete`, `limit_point`, `incomplete`, `not_converged`), required for `nonlinear_static` and for linear Cases with nonlinear springs; `nonlinear_static` also has `load_factor` (λ of the stored results) and `max_load_factor` (required with `limit_point`). When λ = 1 is not reached, the last converged step is stored. With a control DOF, an optional `path` dataset (λ, control displacement) per step. Missing attributes: a reader takes `complete` and 1, with a `warning`. (Issue #45.) | Agreed |
 | P27 | Optional Case attribute `springs_nonlinear` (0 or 1): 1 when a nonlinear spring DOF does not act with its k in the result, so superposition does not hold. (Issue #46.) | Agreed |
+| P28 | The root attributes of a `.smr` are `format_version`, `project`, `file`, `generator` and `created`. An entity list is one dataset `entities/<UUID>` of fixed-length 36-byte NUL-padded text; its order is the writer's and is always read through `entity_index`. *Refines G4 and P2.* (Issue #41.) | Agreed |
 
 ## 16. Files, serialization and versioning
 
@@ -347,6 +352,7 @@ an earlier one, the entry states what it replaces.
 | G14 | The Project Core may hold a `georeference`: EPSG code, optional vertical EPSG code, the position of the local origin and a rotation about Z from east. Calculation stays in local coordinates. | Agreed |
 | G15 | Every file in the `.smf` ZIP is compressed with Deflate. Writers should write compact JSON without indentation; readers accept any whitespace. | Agreed |
 | G16 | In an Analysis Model file, `analysis_nodes` and `analysis_elements` are tables: one array (column) per property, row *k* made of entry *k* of each column, no `type` column, `null` for a property a row does not have. All references stay UUIDs, including the `nodes` of an analysis element. Couplings, masses and Loads stay arrays of objects. *Refines G13.* | Agreed |
+| G17 | `external[].path` is relative to the folder that holds the package (for an unpacked package the parent of its folder), so it stays the same after packing. Recommended result file name: `<package>_task<number>.smr`. *Refines G12.* (Issue #42.) | Agreed |
 
 ## 17. Shells
 
@@ -398,6 +404,7 @@ an earlier one, the entry states what it replaces.
 | AM12 | In an Analysis Model without Structural Model, the stored `x_axis` and `y_axis` are authoritative and may be the axes of the source program, also when they differ from B25; offsets, releases, loads and results are in these axes, and a Section rotation is then usually 0. The rules for converting axes in the importer guide apply only to import as a Structural Model. *Refines AM4.* | Agreed |
 | AM13 | A package without Structural Model may hold Load Planes and Free Loads in `structural/model.json`. The analysis Loads distributed from a Free Load have `source` to it [AM5, F6]; the generation names the algorithm. *Refines AM2.* | Agreed |
 | AM14 | Shell analysis elements may have `material_angle` (degrees about local z from the stored `x_axis` to material axis 1); solid analysis elements may have `material_axes` (Orientation). Generation fills them from the Shell or Solid; a solver uses them without following `source`. Missing: axis 1 along `x_axis`, or global axes for solids. *Refines M17 and AM4.* (Issue #47.) | Agreed |
+| AM15 | The `releases_i`/`releases_j` columns are authoritative; without a value, the Beam Property releases apply at the ends that coincide with the source Beam ends (by `positions`; without `positions` or `source` both ends). *Refines AM8.* (Issue #40.) | Agreed |
 
 ## 20. Geometry Model
 

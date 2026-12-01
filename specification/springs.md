@@ -79,7 +79,7 @@ A DOF Behaviour is an object with a `behaviour` and its parameters [K4, K10]:
 | `compression_only` | `k` | Stiffness only under compression |
 | `tension_only` | `k` | Stiffness only under tension |
 | `gap` | `k`, `gap_pos`, `gap_neg` | No stiffness until the gap closes, then `k` |
-| `lockup` | `k`, `travel_pos`, `travel_neg` | Free travel, then `k` |
+| `lockup` | `k`, `travel_pos`, `travel_neg` | Free travel, then `k`; the same relation as `gap` [K14] |
 | `elastic_plastic` | `k`, `yield_pos`, `yield_neg` | Linear up to the yield force or moment, then constant |
 | `curve` | `curve` (UUID → Spring Curve) | Piecewise-linear curve [K5] |
 
@@ -98,6 +98,10 @@ Units: `k` in N/m for `x`, `y`, `z` and N·m/rad for `xx`, `yy`, `zz`. Gap and t
 - Spring deformation is u_J − u_I in local axes; positive is elongation [K6].
 - Ground Spring deformation is the Node displacement along the local axis [K6].
 - Compression is negative deformation [K12]. For a Ground Spring with local z up, a Node moving down compresses it. `compression_only` therefore acts when the deformation is negative, and `tension_only` when it is positive. The direction of the local axis therefore matters: a Ground Spring with local z pointing down would see tension when the Node moves down.
+
+`gap` and `lockup` have the same force–deformation relation: no force between −`gap_neg` and +`gap_pos` (or −`travel_neg` and +`travel_pos`), beyond that `k` times the deformation past the limit [K14]. Only the name and the intent differ: a `gap` is a contact that closes, a `lockup` a device with a free travel, such as the stroke of a bearing. Speed-dependent behaviour, such as a shock transmission unit that locks under fast loads, is outside the base format and MAY be stored in an extension [K7].
+
+`elastic_plastic` and `curve` have no history [K15]. The force follows the relation on the total deformation, and unloading follows the same line, so no permanent deformation remains. This also holds over load steps, stages and an `initial_case` ([`calculations.md`](calculations.md) §3.1) [R32]. Plasticity with history MAY be stored in an extension.
 
 Friction and hysteresis are outside the base format [K7].
 

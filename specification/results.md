@@ -17,8 +17,9 @@ Result values are always stored in external result files, whatever their size [P
     └─ <quantity>/                  positions, values, accompanying, governing
 ```
 
-- The root attributes are the format version, project UUID, file UUID, generator and creation date [G4].
+- The root attributes are the format version, project UUID, file UUID, generator and creation date [G4]. They are named `format_version`, `project`, `file`, `generator` and `created` (ISO 8601 date and time, UTC), all text [P28].
 - An entity list holds the UUIDs of the Analysis Model nodes, elements and, for `coupling_force`, couplings as 36-character text. It is stored once per file. Datasets index into it [G4, P2].
+- The entity list of an Analysis Model is one dataset `entities/<analysis-model-UUID>`: a one-dimensional array of fixed-length text of 36 bytes, padded with NUL (HDF5 `H5T_STR_NULLPAD`), holding lowercase UUIDs [P28]. A reader SHOULD also accept variable-length text. The order of the list is the writer's: a reader always goes through `entity_index` (§3.1) and never assumes an order. *Example:* a writer may list the nodes, then the elements, then the couplings, each in the order of their table.
 - Results refer to Analysis Model UUIDs, never to solver numbers [P2].
 - By default there is one `.smr` file per Analysis Task. Combinations and Envelopes may use their own file [G4a].
 
@@ -124,7 +125,7 @@ The names are short and follow the components of the Loads [P9, L17]:
 
 Sign conventions:
 
-- Beam forces act on the cut face with outward normal +x. They are positive in the positive local directions, so `n` > 0 is tension [P5].
+- Beam forces act on the cut face with outward normal +x. They are positive in the positive local directions, so `n` > 0 is tension [P5]. With `element_local`, the local y and z are those after the Section `rotation`, so `my` and `mz` are about the Section axes [B27].
 - A reaction is the sum of the Simple Support and the Ground Springs at the node [P5]. A global restraint of the Analysis Model gives no reaction [AM11].
 - A reaction is the force and moment that the supports exert **on the structure**, in global axes [P20]. *Example:* a load of −10 kN in Z on a cantilever gives `fz` = +10 kN at the fixed end; a tip load of −10 kN at 4 m gives `my` = −40 kN·m there.
 - With the local axes of [`conventions.md`](conventions.md) §4, a positive `my` gives tension at the +z side. A sagging beam along +X (z up) therefore has a negative `my` in the span and a positive `my` over an inner support, and dM/dx = `vz` [P5, B25].

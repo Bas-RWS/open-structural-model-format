@@ -57,10 +57,19 @@ def test_unpacked_folder(validator, tmp_path):
     folder = tmp_path / "zip" / "unpacked"
     with zipfile.ZipFile(smf) as zf:
         zf.extractall(folder)
-    (tmp_path / "zip" / "minimal.smr").rename(tmp_path / "zip" / "unpacked" / "minimal.smr")
     report = validator.validate_paths([folder])
-    # The .smr now sits inside the folder, where the manifest does not list it.
-    assert not report.has_errors, report.to_text()
+    # G17: the .smr stays next to the folder, so the manifest path is the same as for the .smf
+    assert report.findings == [], report.to_text()
+
+
+def test_unpacked_folder_smr_inside_is_missing(validator, tmp_path):
+    smf = mm.build_package(tmp_path / "zip")
+    folder = tmp_path / "zip" / "unpacked"
+    with zipfile.ZipFile(smf) as zf:
+        zf.extractall(folder)
+    (tmp_path / "zip" / "minimal.smr").rename(folder / "minimal.smr")
+    report = validator.validate_paths([folder])
+    assert "EXTERNAL_MISSING" in {f.code for f in report.findings}, report.to_text()
 
 
 def test_cli_exit_codes(tmp_path, capsys):

@@ -52,6 +52,17 @@ Combinations and Envelopes).
   `x_axis`, solid elements `material_axes`, so that a mesh without Structural
   Model keeps the material axes of orthotropic and stiffness Shells [AM14]
   (#47).
+- Clarifications from the BridgeFEM solver: offsets, Section centroid and
+  `element_local` Beam forces are in the axes after the Section `rotation`
+  [B27] (#38); Section modifiers change the stiffness, not self-weight or mass
+  [M22] (#39); a `beam2` without release columns takes the Beam Property
+  releases at the ends that coincide with the source Beam [AM15] (#40); the
+  `.smr` root attribute names and the entity list layout (fixed 36-byte
+  NUL-padded text, any order, always read via `entity_index`) [P28] (#41);
+  `external[].path` is relative to the folder that holds the package, also
+  for an unpacked folder, with a recommended `.smr` name per Task [G17] (#42);
+  `gap` and `lockup` have the same relation [K14] (#43); `elastic_plastic`
+  and `curve` have no history [K15] (#44).
 
 ### Tools
 ### Tools

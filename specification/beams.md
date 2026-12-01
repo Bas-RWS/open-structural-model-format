@@ -92,7 +92,7 @@ For `bar`, `strut` and `tie`, releases are ignored with a `warning`, because the
 
 ### 3.2 Offsets
 
-An offset is the vector from the Node to the actual member end (end = node + offset), in the local y and z axes of the node line I→J [B10]. There are no axial offsets. Offsets at I and J are independent. Node geometry is unchanged. Section alignments (such as "top flush") are converted to explicit offsets on input [B10].
+An offset is the vector from the Node to the actual member end (end = node + offset), in the local y and z axes of the node line I→J [B10]. These are the local axes after the Section `rotation` ([`conventions.md`](conventions.md) §4), as in GSA: with `rotation` = 90, an offset `[0, -0.5]` lies 0.5 m along the original +y [B27]. The centroid and the shear centre of the Section are in the same axes, so a Section and its offsets turn together. There are no axial offsets. Offsets at I and J are independent. Node geometry is unchanged. Section alignments (such as "top flush") are converted to explicit offsets on input [B10].
 
 Beam Loads and self-weight act on the member axis, the line between the member ends (node + offset), not on the node line [B26]. A load at position s acts at the point s of the node line ([`loads.md`](loads.md) §2.3), moved by the offset interpolated linearly between `offset_i` and `offset_j`. Relative to the node line, each load therefore has an extra moment: the offset × the load. A program that applies Beam Loads on the node line adds this moment.
 
